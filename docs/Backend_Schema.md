@@ -74,3 +74,7 @@ lekin saved cases database mein mehfooz rehte hain.
 - Account/consumer number database mein save nahi hota; state mein sirf
   masked last-4 rehta hai aur letter mein bhi wahi jata hai.
 - API key database ya files mein kabhi save nahi hoti.
+
+## Presentation-only state
+
+Database schema change nahi hua. `fact_sources`, `completeness`, `severity_reason`, `authority_reason`, `draft_urdu` aur `followup_dates` LangGraph/session state mein hain. Saved case mein existing cases, drafts, agent_traces aur escalation_events tables use hoti hain.

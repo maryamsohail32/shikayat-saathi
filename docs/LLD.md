@@ -97,3 +97,17 @@ threat words remove hote hain aur template dobara banta hai.
 | test_critic_loop_limit_routing | revision routing dono taraf |
 | test_banking_first_forum_and_45_day_note | level 1 + official 45-day note |
 | test_save_list_get_escalate | SQLite poora cycle |
+
+## 10. Presentation helpers
+
+| Module | Function | Purpose |
+|---|---|---|
+| `core/presentation.py` | `completeness_for(facts)` | Deterministic tracked-field count |
+| `core/presentation.py` | `fact_rows(state)` | Fact label, value aur source tag |
+| `core/presentation.py` | `regenerate_case(state, edited_facts, tone)` | Edited facts se authority, letter, critic aur plan regenerate |
+| `core/presentation.py` | `build_ics(state, start)` | Day 7 aur Day 15 personal follow-up reminders |
+| `core/presentation.py` | `build_printable_html(state)` | Printable case report |
+| `core/presentation.py` | `mermaid_diagram(graph)` | Generated Mermaid, fallback hand-maintained diagram |
+| `core/evaluation.py` | `run_evaluation()` | Actual 30-case evaluation summary for CLI/dashboard |
+
+Trace schema ab `node`, `input_summary`, `decision`, `output_summary`, `edge` aur `latency_ms` rakhta hai. State mein `fact_sources`, `completeness`, `severity_reason`, `authority_reason`, `draft_urdu` aur `followup_dates` add hain.

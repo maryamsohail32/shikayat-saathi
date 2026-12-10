@@ -111,3 +111,14 @@ refer-out message deta hai.
 - MVP v1: 3 categories, text input, letter + plan + trace, SQLite cases.
 - Future: gas/e-commerce categories, Urdu script letter, voice input,
   WhatsApp interface, Postgres + FastAPI backend.
+
+## 13. Outstanding experience requirements
+
+- AI ka kaam visible hona chahiye: live agent pipeline, result chips, latency aur trace.
+- User ko authority selection ki wajah, official source aur verified date nazar ani chahiye.
+- Completeness sirf deterministic field-count hogi; fake AI confidence nahi dikhaya jayega.
+- Facts editable honge aur har fact ka source tag hoga.
+- Letter English aur Urdu dono mein milega, copy/download/WhatsApp/print options ke sath.
+- Evidence checklist interactive hogi aur missing evidence warning degi.
+- Demo reliability ke liye one-click Demo mode aur category examples honge.
+- Evaluation dashboard actual run ke numbers aur self-labeled limitation dono dikhayega.

@@ -67,3 +67,19 @@ SQLite (core/db.py): cases, drafts, traces, escalation events
 SQLite -> Postgres, Streamlit -> FastAPI + frontend, KB admin review
 process, WhatsApp interface, zyada categories. Graph design waisa hi
 rahega, sirf checkpointer aur storage badlenge.
+
+## 6. Presentation layer
+
+```text
+Streamlit UI
+  |-- Live Agent Pipeline (LangGraph stream updates)
+  |-- Result: letter / plan / editable facts / agent trace
+  |-- Evaluation Dashboard (core/evaluation.py)
+  |-- How It Works (agent journey + generated Mermaid)
+  |
+  +-- core/presentation.py: exports, completeness, regeneration
+  +-- LangGraph workflow: safety, intake, triage, clarify, route, draft, critic, plan
+  +-- SQLite: saved cases, drafts, traces, escalation events
+```
+
+Presentation layer workflow ko replace nahi karti; woh graph ke real updates, decisions aur edges ko visible banati hai.

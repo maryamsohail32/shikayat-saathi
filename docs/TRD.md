@@ -108,3 +108,12 @@ karna ho to GROQ_API_KEY wahan ke secrets mein rakhein, repo mein nahi.
 | LLM fact badal de | critic check, template fallback, facts prompt mein exact |
 | Roman Urdu spelling variations | keyword lists + clarification sawal |
 | Infinite loop | hard counters dono loops par |
+
+## 13. Streaming, presentation and evaluation architecture
+
+- `app.py` LangGraph ko `stream_mode="updates"` se chalata hai. Har node update live stepper mein result chip aur latency ke sath render hota hai. Interrupt par stepper paused state dikhata hai; final state checkpointer snapshot se liya jata hai.
+- Trace entries mein `input_summary`, `output_summary`, `decision`, `edge` aur `latency_ms` hain taake conditional edges aur loops viva mein explain ho saken.
+- `core/presentation.py` deterministic helpers rakhta hai: completeness field-count, fact source rows, WhatsApp URL, ICS calendar, printable HTML, Mermaid diagram aur editable-facts regeneration.
+- Editable facts regeneration poora graph dobara nahi chalata; Authority Router, Drafter, Critic aur Action Planner rerun hote hain aur trace mein User Edit entry add hoti hai.
+- `core/evaluation.py` CLI aur Streamlit dashboard dono ke liye shared actual evaluation runner hai. 30 cases self-labeled hain, is liye results sanity/regression check hain, benchmark nahi.
+- Urdu letter template-based hai aur RTL Noto Nastaliq Urdu mein render hota hai. Urdu PDF shaping scope mein nahi; Urdu text download aur printable HTML available hai.
