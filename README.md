@@ -86,3 +86,18 @@ deadline ya legal claim baghair official source ke nahi likha gaya.
 Shikayat Saathi is a drafting and routing assistant. It is **not legal
 advice** and it does **not submit complaints** for you. Bhejne se pehle
 official website par channel aur details confirm karein.
+
+## Outstanding UI/UX upgrade
+
+- Live Agent Pipeline: LangGraph `stream_mode="updates"` se har agent ka step, result chip aur latency screen par dikhta hai.
+- One-click Demo mode aur bijli/telecom/banking example buttons.
+- Agent Trace panel: input, decision, output, conditional edge/loop highlight aur latency.
+- Why-this-authority card: reason, official source aur verified date.
+- Deterministic completeness meter: tracked fields ka count, AI confidence nahi.
+- Editable facts card with source tags; facts edit karke letter/plan regenerate hota hai.
+- English + Urdu letter, copy-ready text, WhatsApp share, printable HTML report, complaint pack aur calendar `.ics` reminders.
+- Interactive evidence checklist with progress aur missing-evidence warning.
+- Polite/firm tone selector, severity explanation, follow-up date calculator.
+- Evaluation dashboard: 30 self-labeled cases par actual run, failures aur limitations ke sath.
+- How It Works page: agent journey, generated Mermaid diagram aur viva-ready sawal.
+- Design system: deep green `#0F6B4F`, amber `#F2A33A`, off-white background, white cards, Inter/Poppins aur Noto Nastaliq Urdu RTL blocks.
