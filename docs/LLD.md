@@ -1,0 +1,99 @@
+# Low-Level Design: Shikayat Saathi
+
+Author: Maryam Sohail Ahmed | Version: 1.0 (MVP)
+
+## 1. Modules
+
+| Module | Function | Input | Output |
+|---|---|---|---|
+| `core/nodes.py` | `safety_router(state)` | raw_text | in_scope, refer_out_reason |
+| `core/nodes.py` | `intake(state)` | raw_text + answers | facts dict, language |
+| `core/nodes.py` | `triage(state)` | text + facts | category, company, severity, confidence |
+| `core/nodes.py` | `completeness_check(state)` | facts, category | missing_fields |
+| `core/nodes.py` | `clarifier(state)` | missing_fields | interrupt question; resume par answer, rounds+1 |
+| `core/nodes.py` | `authority_router(state)` | category, prior attempt | level, authority, ladder |
+| `core/nodes.py` | `drafter(state)` | facts, authority, tone | draft, draft_method, summary |
+| `core/nodes.py` | `critic(state)` | draft, facts | critic_passed, issues, revision_count |
+| `core/nodes.py` | `action_planner(state)` | category, level, ladder | action_plan, evidence_checklist |
+| `core/kb.py` | `authority_for(category, level)` | category, level | KB entry ya None |
+| `core/llm.py` | `polish_letter(letter, facts)` | letter, facts | polished text ya None (fallback) |
+| `core/db.py` | `save_case(state)` | final state | case_id |
+| `core/db.py` | `escalate_case(case_id)` | case_id | updated case |
+| `core/report.py` | `build_report(state)` | final state | Markdown pack |
+
+Har node return mein sirf apni updated fields aur ek trace entry deta hai.
+Trace entry: `{node, decision, latency_ms}`.
+
+## 2. State schema (summary)
+
+`ComplaintState` (`core/state.py`): input (raw_text, tone, language),
+safety (in_scope, refer_out_reason), facts, category, severity,
+confidence, missing_fields, clarification_rounds/answers, prior_attempt,
+escalation_level, authority, escalation_ladder, draft, draft_method,
+critic_passed/issues, revision_count, needs_review, action_plan,
+evidence_checklist, aur `trace` jis par `operator.add` reducer hai.
+
+## 3. Sequence (happy path)
+
+```text
+UI -> graph.invoke(initial_state, thread_id)
+  safety_router -> intake -> triage -> completeness_check
+    -> [missing?] clarifier --interrupt--> UI sawal -> Command(resume)
+       -> intake -> triage -> completeness_check (loop, max 2)
+    -> authority_router -> drafter -> critic
+       -> [issues?] drafter -> critic (loop, max 2 revisions)
+    -> action_planner -> END
+UI result dikhata hai; save par db.save_case(state)
+```
+
+## 4. Conditional edge logic
+
+- `_after_safety`: in_scope ? intake : refer_out
+- `_after_completeness`: missing_fields aur rounds < 2 ? clarifier : authority_router
+- `_after_critic`: passed ? planner : (revisions < 2 ? drafter : planner)
+
+## 5. Fact extraction rules (Intake)
+
+Regex-based, deterministic: amount (`Rs 28500`), units (`340 units`),
+duration/date (`2 mahine se`, month name, `dd/mm/yyyy`), reference number,
+account/consumer number (masked last 4), prior attempt yes/no phrases
+Roman Urdu + English dono.
+
+## 6. Classification rules (Triage)
+
+Har category ke keyword list par score; sab se zyada score wali category.
+Company hints list se naam match. Severity: disconnection/fraud/block ya
+amount >= 50000 par high; amount >= 5000 ya repeated/long duration par
+medium; warna low. Confidence = winning score / total score.
+
+## 7. Critic rules
+
+- Subject line maujood ho.
+- Company ka naam letter mein ho (agar facts mein hai).
+- Amount facts wala hi ho; letter mein koi aur rakam invented na ho.
+- Threat language na ho.
+- Clear request sentence ho.
+Fail honay par issues list Drafter ko wapas jati hai; revision mein
+threat words remove hote hain aur template dobara banta hai.
+
+## 8. Error handling
+
+- LLM exception/timeout: `polish_letter` None deta hai, template rehta hai.
+- Clarification jawab bekaar ho: rounds counter loop rok deta hai.
+- Critic limit: `needs_review=True`, UI warning dikhata hai.
+- DB: har operation apna connection kholta hai, schema `CREATE TABLE
+  IF NOT EXISTS` se idempotent hai.
+
+## 9. Testing map
+
+| Test | Kya verify hota hai |
+|---|---|
+| test_in_scope_complete_electricity_escalates | level 2 routing, NEPRA, critic pass, trace |
+| test_missing_info_clarification_loop | interrupt, resume, company fill |
+| test_clarification_loop_limit | 2 rounds par loop rukta hai, draft banta hai |
+| test_out_of_scope_referred | property/court case refer out |
+| test_threat_language_referred | threat par refer out |
+| test_critic_catches_invented_amount | invented rakam pakri jati hai |
+| test_critic_loop_limit_routing | revision routing dono taraf |
+| test_banking_first_forum_and_45_day_note | level 1 + official 45-day note |
+| test_save_list_get_escalate | SQLite poora cycle |
