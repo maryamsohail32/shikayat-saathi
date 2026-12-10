@@ -21,6 +21,11 @@ def build_report(state: Dict[str, Any]) -> str:
         f"- Send to: {authority.get('name', '')}",
         f"- Official source: {authority.get('source_url', '')} "
         f"(checked {authority.get('verified_on', '')})",
+        f"- Why this authority: {state.get('authority_reason') or ''}",
+        f"- Completeness: {(state.get('completeness') or {}).get('present_count', 0)}/"
+        f"{(state.get('completeness') or {}).get('total_count', 0)} tracked fields present "
+        "(field-count, not AI confidence)",
+        f"- Severity reason: {state.get('severity_reason') or ''}",
         "",
         "## Summary (Roman Urdu)",
         state.get("summary_roman_urdu") or "",
@@ -28,6 +33,11 @@ def build_report(state: Dict[str, Any]) -> str:
         "## Complaint Letter",
         "```text",
         state.get("draft") or "",
+        "```",
+        "",
+        "## Complaint Letter (Urdu)",
+        "```text",
+        state.get("draft_urdu") or "",
         "```",
         "",
         "## Evidence Checklist",
@@ -38,6 +48,9 @@ def build_report(state: Dict[str, Any]) -> str:
         lines.append(f"{step['step']}. {step['action']}")
         if step.get("source_url"):
             lines.append(f"   Official link: {step['source_url']}")
+    lines += ["", "## Follow-up Reminders"]
+    for item in state.get("followup_dates", []):
+        lines.append(f"- {item.get('label')}: {item.get('date')} - {item.get('note')}")
     lines += ["", "## Agent Trace"]
     for entry in state.get("trace", []):
         lines.append(f"- {entry.get('node')}: {entry.get('decision')} "

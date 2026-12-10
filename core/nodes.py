@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import time
+from datetime import date, timedelta
 from typing import Any, Dict, List
 
 from langgraph.types import interrupt
@@ -79,9 +80,30 @@ FIELD_QUESTIONS = {
 }
 
 
-def _trace(node: str, decision: str, started: float) -> Dict[str, Any]:
+def _trace(node: str, decision: str, started: float,
+           input_summary: str = "", output_summary: str = "",
+           edge: str = "") -> Dict[str, Any]:
     return {"node": node, "decision": decision,
+            "input_summary": input_summary,
+            "output_summary": output_summary or decision,
+            "edge": edge,
             "latency_ms": round((time.time() - started) * 1000, 1)}
+
+
+TRACKED_FIELDS = ["issue_summary", "company", "when_started",
+                  "prior_attempt_known", "amount_pkr", "reference_number"]
+
+
+def completeness_for(facts: Dict[str, Any]) -> Dict[str, Any]:
+    """Deterministic field-count meter. This is not AI confidence."""
+    present = [f for f in TRACKED_FIELDS if facts.get(f) not in (None, "", False)]
+    # prior_attempt_known=False is still an answered field when explicitly known.
+    if facts.get("prior_attempt_known") is False and "prior_attempt_known" not in present:
+        present.append("prior_attempt_known")
+    missing = [f for f in TRACKED_FIELDS if f not in present]
+    return {"present": present, "missing": missing,
+            "present_count": len(present), "total_count": len(TRACKED_FIELDS),
+            "ratio": round(len(present) / len(TRACKED_FIELDS), 3)}
 
 
 def _contains(text: str, phrases: List[str]) -> bool:
@@ -96,16 +118,16 @@ def safety_router(state: ComplaintState) -> Dict[str, Any]:
         return {"in_scope": False,
                 "refer_out_reason": "Message mein dhamki wali language hai. "
                 "Agar koi khatra hai to foran local police/emergency se rabta karein.",
-                "trace": [_trace("Safety Router", "out of scope: threat language", started)]}
+                "trace": [_trace("Safety Router", "out of scope: threat language", started, "User complaint text", "Refer out for safety", "safety_router -> refer_out")]}
     for reason, phrases in OUT_OF_SCOPE.items():
         if _contains(text, phrases):
             return {"in_scope": False,
                     "refer_out_reason": f"Ye {reason} lagta hai, jo is assistant ke scope "
                     "(bijli, telecom/internet, banking) se bahar hai. Mutaliqa idaray, "
                     "police, ya wakeel se rabta karein.",
-                    "trace": [_trace("Safety Router", f"out of scope: {reason}", started)]}
+                    "trace": [_trace("Safety Router", f"out of scope: {reason}", started, "User complaint text", "Refer out", "safety_router -> refer_out")]}
     return {"in_scope": True, "refer_out_reason": None,
-            "trace": [_trace("Safety Router", "in scope, aage barho", started)]}
+            "trace": [_trace("Safety Router", "in scope, aage barho", started, "User complaint text", "In scope", "safety_router -> intake")]}
 
 
 def refer_out(state: ComplaintState) -> Dict[str, Any]:
@@ -172,9 +194,20 @@ def intake(state: ComplaintState) -> Dict[str, Any]:
             facts[key] = old[key]
     roman = _contains(state["raw_text"].lower(),
                       [" hai", " nahi", " mera", " mujhe", " kar", " se "])
-    return {"facts": facts,
+    sources = dict(state.get("fact_sources", {}))
+    for key in facts:
+        if key == "issue_summary":
+            sources[key] = "User ne bataya"
+        elif answers and str(facts[key]).lower() in answers.lower():
+            sources[key] = "Clarification se aya"
+        elif sources.get(key) != "User ne edit kiya":
+            sources[key] = "System ne text se nikala"
+    return {"facts": facts, "fact_sources": sources,
+            "completeness": completeness_for(facts),
             "language": "roman_urdu" if roman else "english",
-            "trace": [_trace("Intake", f"facts nikale: {sorted(facts.keys())}", started)]}
+            "trace": [_trace("Intake", f"facts nikale: {sorted(facts.keys())}", started,
+                             "Complaint text + clarification answers",
+                             ", ".join(sorted(facts.keys())), "intake -> triage")]}
 
 
 # ---------------------------------------------------------------- Triage
@@ -201,9 +234,21 @@ def triage(state: ComplaintState) -> Dict[str, Any]:
                             "fraud", "account block", "paisay gayab"]) or amount >= 50000
     medium = amount >= 5000 or _contains(text, ["2 mahine", "3 mahine", "bar bar", "repeated"])
     severity = "high" if high else ("medium" if medium else "low")
+    if high:
+        severity_reason = "High: disconnection/fraud/account-block jaisi urgent nishani ya Rs 50,000 ya zyada amount mila."
+    elif medium:
+        severity_reason = "Medium: Rs 5,000 ya zyada amount, ya masla repeated/lamba arsa se hai."
+    else:
+        severity_reason = "Low: urgent nishani ya bari rakam nahi mili; phir bhi letter aur follow-up zaroori hai."
+    sources = dict(state.get("fact_sources", {}))
+    if facts.get("company") and not sources.get("company"):
+        sources["company"] = "System ne text se nikala"
     return {"category": category, "confidence": confidence, "severity": severity,
-            "facts": facts,
-            "trace": [_trace("Triage", f"category={category} severity={severity} confidence={confidence}", started)]}
+            "severity_reason": severity_reason, "facts": facts,
+            "fact_sources": sources, "completeness": completeness_for(facts),
+            "trace": [_trace("Triage", f"category={category} severity={severity} confidence={confidence}", started,
+                             "Extracted facts", f"{category}, {facts.get('company') or 'company missing'}, {severity}",
+                             "triage -> completeness_check")]}
 
 
 # ------------------------------------------------------- Completeness
@@ -212,9 +257,14 @@ def completeness_check(state: ComplaintState) -> Dict[str, Any]:
     facts = state.get("facts", {})
     required = REQUIRED_FIELDS.get(state.get("category") or "electricity", [])
     missing = [f for f in required if not facts.get(f)]
-    return {"missing_fields": missing,
+    meter = completeness_for(facts)
+    edge = ("completeness_check -> clarifier (conditional edge)" if missing
+            else "completeness_check -> authority_router (conditional edge)")
+    return {"missing_fields": missing, "completeness": meter,
             "trace": [_trace("Completeness Checker",
-                             f"missing={missing}" if missing else "info complete", started)]}
+                             f"missing={missing}" if missing else "info complete", started,
+                             f"Required fields: {required}",
+                             f"{meter['present_count']}/{meter['total_count']} tracked fields present", edge)]}
 
 
 def clarifier(state: ComplaintState) -> Dict[str, Any]:
@@ -228,7 +278,7 @@ def clarifier(state: ComplaintState) -> Dict[str, Any]:
     return {"clarification_rounds": rounds,
             "clarification_answers": answers,
             "pending_question": question,
-            "trace": [_trace("Clarifier", f"user se poocha (round {rounds}): {missing}", started)]}
+            "trace": [_trace("Clarifier", f"user se poocha (round {rounds}): {missing}", started, question, "User answer received; graph resumed", "clarifier -> intake (human-in-the-loop loop)")]}
 
 
 # ------------------------------------------------------- Authority Router
@@ -246,10 +296,22 @@ def authority_router(state: ComplaintState) -> Dict[str, Any]:
     level = max(level, int(state.get("escalation_level", 1)))
     ladder = ladder_for(category)
     authority = authority_for(category, level)
+    if level >= 2:
+        reason = ("Aap pehle company ko complaint kar chuke hain aur masla hal nahi hua, "
+                  "is liye ab regulator/ombudsman level select hua.")
+    elif prior:
+        reason = ("Pehli complaint ka zikr hai, lekin unresolved honay ki wazeh nishani nahi mili, "
+                  "is liye pehle company level par formal letter bhejna hai.")
+    else:
+        reason = ("Ye pehli formal complaint hai, is liye pehle company ko mauqa dena hai; "
+                  "jawab na aye to agla level regulator/ombudsman hoga.")
     return {"prior_attempt": prior, "escalation_level": level,
-            "authority": authority, "escalation_ladder": ladder,
+            "authority": authority, "authority_reason": reason,
+            "escalation_ladder": ladder,
             "trace": [_trace("Authority Router",
-                             f"level {level}: {authority['name'] if authority else 'n/a'}", started)]}
+                             f"level {level}: {authority['name'] if authority else 'n/a'}", started,
+                             f"Category={category}, prior_attempt={prior}, unresolved={unresolved}",
+                             reason, "authority_router -> drafter")]}
 
 
 # ---------------------------------------------------------------- Drafter
@@ -315,6 +377,38 @@ def _letter(state: ComplaintState) -> str:
     return letter
 
 
+def _letter_urdu(state: ComplaintState) -> str:
+    facts = state.get("facts", {})
+    company = facts.get("company") or "متعلقہ ادارہ"
+    authority = state.get("authority") or {}
+    level = state.get("escalation_level", 1)
+    category_urdu = {"electricity": "بجلی", "telecom": "ٹیلی کام / انٹرنیٹ",
+                     "banking": "بینکنگ"}.get(state.get("category") or "", "سروس")
+    lines = [f"موضوع: {category_urdu} سروس کے مسئلے کے بارے میں باضابطہ شکایت", ""]
+    if level >= 2:
+        lines.append(f"بخدمت: {authority.get('name', 'متعلقہ ریگولیٹر')}")
+        lines.append(f"شکایت برخلاف: {company}")
+    else:
+        lines.append(f"بخدمت: کسٹمر شکایات विभाग، {company}".replace("विभाग", "شعبہ"))
+    lines += ["", "محترم جناب / محترمہ،", "",
+              f"میں درج ذیل مسئلے کے بارے میں باضابطہ شکایت درج کروانا چاہتا/چاہتی ہوں: {facts.get('issue_summary', '').strip()}"]
+    details = []
+    if facts.get("when_started"):
+        details.append(f"یہ مسئلہ اس وقت سے ہے / اس تاریخ کو ہوا: {facts['when_started']}۔")
+    if facts.get("amount_pkr"):
+        details.append(f"متعلقہ رقم Rs {facts['amount_pkr']} ہے۔")
+    if facts.get("units"):
+        details.append(f"میٹر ریڈنگ {facts['units']} یونٹس بتائی گئی ہے۔")
+    if facts.get("reference_number"):
+        details.append(f"میری پچھلی شکایت / حوالہ نمبر {facts['reference_number']} ہے۔")
+    if level >= 2:
+        details.append("میں پہلے کمپنی کو شکایت کر چکا/چکی ہوں، لیکن مسئلہ حل نہیں ہوا، اس لیے یہ شکایت اگلے درجے پر بھیج رہا/رہی ہوں۔")
+    if details:
+        lines += [""] + details
+    lines += ["", "براہ کرم اس معاملے کی جانچ کر کے مسئلہ درست کریں اور تحریری جواب فراہم کریں۔ مستقبل کے حوالے کے لیے شکایت نمبر بھی فراہم کریں۔", "", "شکریہ۔", "", "مخلص،", "[آپ کا مکمل نام]", "[آپ کا فون نمبر]", "[آپ کا شہر]"]
+    return "\n".join(lines)
+
+
 def drafter(state: ComplaintState) -> Dict[str, Any]:
     started = time.time()
     letter = _letter(state)
@@ -328,9 +422,11 @@ def drafter(state: ComplaintState) -> Dict[str, Any]:
                + f". Level {state.get('escalation_level', 1)} par bhejni hai: "
                + f"{(state.get('authority') or {}).get('name', '')}. "
                "Letter tayyar hai, evidence checklist aur action plan bhi sath hai.")
-    return {"draft": letter, "draft_method": method,
-            "summary_roman_urdu": summary,
-            "trace": [_trace("Drafter", f"letter likha ({method})", started)]}
+    return {"draft": letter, "draft_urdu": _letter_urdu(state),
+            "draft_method": method, "summary_roman_urdu": summary,
+            "trace": [_trace("Drafter", f"letter likha ({method})", started,
+                             "Facts + authority + tone", "English letter + Urdu letter",
+                             "drafter -> critic")]}
 
 
 # ---------------------------------------------------------------- Critic
@@ -359,7 +455,7 @@ def critic(state: ComplaintState) -> Dict[str, Any]:
     return {"critic_passed": passed, "critic_issues": issues,
             "revision_count": revisions,
             "needs_review": (not passed and revisions >= MAX_REVISIONS),
-            "trace": [_trace("Critic", "pass" if passed else f"issues: {issues}", started)]}
+            "trace": [_trace("Critic", "pass" if passed else f"issues: {issues}", started, "Draft letter + facts", "Pass" if passed else f"Revision needed: {issues}", "critic -> action_planner" if passed else "critic -> drafter (revision loop)")]}
 
 
 # ---------------------------------------------------------- Action Planner
@@ -398,6 +494,15 @@ def action_planner(state: ComplaintState) -> Dict[str, Any]:
         plan.append({"step": "4",
                      "action": f"Agar masla hal na ho to escalate karein: {nxt['name']}.{extra}",
                      "channel": nxt.get("channel", ""), "source_url": nxt.get("source_url", "")})
-    return {"action_plan": plan,
+    today = date.today()
+    followups = [
+        {"label": "Pehla follow-up", "date": (today + timedelta(days=7)).isoformat(),
+         "note": "Complaint number se status check karein."},
+        {"label": "Doosra follow-up", "date": (today + timedelta(days=15)).isoformat(),
+         "note": "Jawab na aye to escalation par ghaur karein."},
+    ]
+    return {"action_plan": plan, "followup_dates": followups,
             "evidence_checklist": CHECKLISTS.get(category, []),
-            "trace": [_trace("Action Planner", f"{len(plan)} steps ka plan banaya", started)]}
+            "trace": [_trace("Action Planner", f"{len(plan)} steps ka plan banaya", started,
+                             "Authority + category + level", "Action plan, evidence checklist, follow-up dates",
+                             "action_planner -> END")]}

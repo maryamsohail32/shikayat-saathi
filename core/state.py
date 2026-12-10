@@ -18,8 +18,11 @@ class ComplaintState(TypedDict, total=False):
 
     # Intake / Triage
     facts: Dict[str, Any]
+    fact_sources: Dict[str, str]
+    completeness: Dict[str, Any]
     category: Optional[Literal["electricity", "telecom", "banking"]]
     severity: Optional[Literal["low", "medium", "high"]]
+    severity_reason: Optional[str]
     confidence: float
 
     # Completeness / Clarifier loop (human-in-the-loop)
@@ -32,10 +35,12 @@ class ComplaintState(TypedDict, total=False):
     prior_attempt: bool
     escalation_level: int  # 1 = company, 2 = regulator / ombudsman forum
     authority: Optional[Dict[str, Any]]
+    authority_reason: Optional[str]
     escalation_ladder: List[Dict[str, Any]]
 
     # Drafter / Critic loop
     draft: Optional[str]
+    draft_urdu: Optional[str]
     summary_roman_urdu: Optional[str]
     draft_method: str  # "template" or "groq-llm-polished"
     critic_passed: bool
@@ -46,6 +51,7 @@ class ComplaintState(TypedDict, total=False):
     # Action Planner
     action_plan: List[Dict[str, str]]
     evidence_checklist: List[str]
+    followup_dates: List[Dict[str, str]]
 
     # Trace: reducer appends instead of overwriting, so every node can log.
     trace: Annotated[List[Dict[str, Any]], operator.add]
@@ -60,8 +66,11 @@ def initial_state(raw_text: str, tone: str = "polite", case_id: str = "") -> Com
         in_scope=True,
         refer_out_reason=None,
         facts={},
+        fact_sources={},
+        completeness={},
         category=None,
         severity=None,
+        severity_reason=None,
         confidence=0.0,
         missing_fields=[],
         clarification_rounds=0,
@@ -70,8 +79,10 @@ def initial_state(raw_text: str, tone: str = "polite", case_id: str = "") -> Com
         prior_attempt=False,
         escalation_level=1,
         authority=None,
+        authority_reason=None,
         escalation_ladder=[],
         draft=None,
+        draft_urdu=None,
         summary_roman_urdu=None,
         draft_method="template",
         critic_passed=False,
@@ -80,5 +91,6 @@ def initial_state(raw_text: str, tone: str = "polite", case_id: str = "") -> Com
         needs_review=False,
         action_plan=[],
         evidence_checklist=[],
+        followup_dates=[],
         trace=[],
     )
