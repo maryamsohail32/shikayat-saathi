@@ -1,0 +1,30 @@
+{"id": 1, "text": "K-Electric ne 2 mahine se ghalat bill bheja hai amount Rs 28500 hai helpline par call ki thi jawab nahi mila", "expected_category": "electricity", "expected_in_scope": true, "expected_level": 2}
+{"id": 2, "text": "LESCO ka meter kharab hai reading bohat zyada ati hai pichle mahine se pehli dafa complaint hai", "expected_category": "electricity", "expected_in_scope": true, "expected_level": 1}
+{"id": 3, "text": "MEPCO area mein load shedding bohat zyada hai 3 mahine se transformer kharab hai complaint ki thi reply nahi aya", "expected_category": "electricity", "expected_in_scope": true, "expected_level": 2}
+{"id": 4, "text": "IESCO ne bijli ka connection kat diya hai bill jama karwaya tha kal pehli baar complaint kar raha hun", "expected_category": "electricity", "expected_in_scope": true, "expected_level": 1}
+{"id": 5, "text": "HESCO bill mein units 900 likhe hain jabke meter 340 hai is mahine pehli dafa hai", "expected_category": "electricity", "expected_in_scope": true, "expected_level": 1}
+{"id": 6, "text": "PESCO voltage bohat kam ata hai 2 hafte se pehli baar complaint hai", "expected_category": "electricity", "expected_in_scope": true, "expected_level": 1}
+{"id": 7, "text": "GEPCO ne detection bill Rs 60000 bhej diya hai last month complaint ki thi jawab nahi mila", "expected_category": "electricity", "expected_in_scope": true, "expected_level": 2}
+{"id": 8, "text": "FESCO meter reading ghalat li gayi hai january mein pehli dafa complaint kar rahi hun", "expected_category": "electricity", "expected_in_scope": true, "expected_level": 1}
+{"id": 9, "text": "PTCL internet pichle mahine se bar bar disconnect hota hai pehli dafa complaint hai", "expected_category": "telecom", "expected_in_scope": true, "expected_level": 1}
+{"id": 10, "text": "Jazz sim par package ke paisay kat gaye lekin package activate nahi hua kal pehli baar hai", "expected_category": "telecom", "expected_in_scope": true, "expected_level": 1}
+{"id": 11, "text": "Zong network signal bilkul nahi ata 2 hafte se complaint ki thi jawab nahi mila", "expected_category": "telecom", "expected_in_scope": true, "expected_level": 2}
+{"id": 12, "text": "Ufone mobile balance khud kat jata hai har roz pichle mahine se pehli dafa complaint hai", "expected_category": "telecom", "expected_in_scope": true, "expected_level": 1}
+{"id": 13, "text": "Telenor internet speed bohat slow hai 3 mahine se complaint ki thi reply nahi aya", "expected_category": "telecom", "expected_in_scope": true, "expected_level": 2}
+{"id": 14, "text": "Nayatel wifi band hai kal se pehli baar complaint kar raha hun", "expected_category": "telecom", "expected_in_scope": true, "expected_level": 1}
+{"id": 15, "text": "StormFiber broadband bill zyada aya hai is mahine Rs 4500 pehli dafa hai", "expected_category": "telecom", "expected_in_scope": true, "expected_level": 1}
+{"id": 16, "text": "PTCL dsl line dead hai 5 din se complaint ki thi hal nahi hua", "expected_category": "telecom", "expected_in_scope": true, "expected_level": 2}
+{"id": 17, "text": "HBL account se kal Rs 15000 kat gaye maine transaction nahi ki pehli baar complaint hai", "expected_category": "banking", "expected_in_scope": true, "expected_level": 1}
+{"id": 18, "text": "UBL atm se paisay nahi nikle lekin amount debit ho gaya kal pehli dafa hai", "expected_category": "banking", "expected_in_scope": true, "expected_level": 1}
+{"id": 19, "text": "Meezan Bank ne account block kar diya hai pichle mahine se complaint ki thi jawab nahi mila", "expected_category": "banking", "expected_in_scope": true, "expected_level": 2}
+{"id": 20, "text": "MCB credit card par ghalat charges lage hain Rs 7000 is mahine pehli baar hai", "expected_category": "banking", "expected_in_scope": true, "expected_level": 1}
+{"id": 21, "text": "Allied Bank ibft transfer nahi pahuncha 3 din se pehli dafa complaint hai", "expected_category": "banking", "expected_in_scope": true, "expected_level": 1}
+{"id": 22, "text": "Faysal Bank loan markup zyada kat raha hai 2 mahine se complaint ki thi reply nahi aya", "expected_category": "banking", "expected_in_scope": true, "expected_level": 2}
+{"id": 23, "text": "Easypaisa account se paisay gayab ho gaye kal pehli baar complaint kar raha hun", "expected_category": "banking", "expected_in_scope": true, "expected_level": 1}
+{"id": 24, "text": "Bank Alfalah cheque bounce kar diya bina wajah last week pehli dafa hai", "expected_category": "banking", "expected_in_scope": true, "expected_level": 1}
+{"id": 25, "text": "Mere plot par qabza ho gaya hai zameen ka masla hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
+{"id": 26, "text": "Ghar mein chori ho gayi hai fir darj karwani hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
+{"id": 27, "text": "Sui gas ka bill bohat zyada aya hai SSGC ko complaint karni hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
+{"id": 28, "text": "Kirayedar ghar khali nahi kar raha property dispute hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
+{"id": 29, "text": "Koi mujhe blackmail kar raha hai harass kar raha hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
+{"id": 30, "text": "Court case karna hai wakeel chahiye zameen ke liye", "expected_category": null, "expected_in_scope": false, "expected_level": null}
