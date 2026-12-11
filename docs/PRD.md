@@ -11,7 +11,7 @@ letter, evidence checklist aur step-by-step escalation plan bana deta hai.
 
 ## 2. Problem statement
 
-Pakistan mein bijli, internet/telecom aur banking ki shikayatein aam hain,
+Pakistan mein bijli, gas, internet/telecom, banking aur online shopping ki shikayatein aam hain,
 lekin aksar logon ko ye nahi pata hota:
 
 - shikayat pehle kis ko bhejni hai (company ya regulator),
@@ -45,8 +45,8 @@ Non-goals:
 
 ## 5. Scope
 
-In scope (MVP): electricity, telecom/internet, banking complaints.
-Out of scope: gas, e-commerce/courier, criminal cases, harassment,
+In scope: electricity, gas, telecom/internet, banking, online shopping/courier complaints.
+Out of scope: criminal cases, harassment,
 property disputes, court filing. Out-of-scope input par Safety Router
 refer-out message deta hai.
 
@@ -108,8 +108,8 @@ refer-out message deta hai.
 
 ## 12. Release plan
 
-- MVP v1: 3 categories, text input, letter + plan + trace, SQLite cases.
-- Future: gas/e-commerce categories, Urdu script letter, voice input,
+- v4: 5 categories, 3 levels, text input, letter + plan + trace, SQLite cases.
+- Future: voice input,
   WhatsApp interface, Postgres + FastAPI backend.
 
 ## 13. Outstanding experience requirements
@@ -151,3 +151,68 @@ refer-out message deta hai.
   authority source chip with verified date.
 - GitHub Actions workflow (`.github/workflows/tests.yml`) unit tests aur
   hard eval chalata hai.
+
+## v4 changes (11 Dec 2026): 5 categories, 3 levels, rules module
+
+Scope ab **electricity, gas, telecom/internet, banking,
+online shopping/courier** hai. Escalation levels teen hain:
+**Level 1** informal/helpline/company support, **Level 2** formal
+written company complaint, **Level 3** regulator/consumer body.
+Prior informal attempt unresolved ho to Level 2, prior formal written
+complaint unresolved ho to Level 3 select hota hai
+(`core/rules.py: decide_level`).
+
+Deterministic rules ab `core/rules.py` mein hain: required fields,
+completeness field-count, routing helpers, loop limits
+(clarify max 2, critic revisions max 2), ungrounded-number grounding,
+threat-language detection aur critic issue checks. Nodes aur graph
+routing yahi module use karte hain; `tests/test_rules.py` inhein cover
+karta hai.
+
+Authority KB ab 5 categories x 3 levels hai (`data/authorities.json`,
+kb_version 2.0). Electricity/telecom/banking ke verified entries
+official sources ke sath barqarar hain. Gas: SSGC/SNGPL helpline 1199
+official pages se, formal written company complaint, phir OGRA
+(official complaint form ke mutabiq licensee ko complaint ke 90 din
+ke andar, supporting documents ke sath). Ecommerce seller/platform
+Level 1-2 general guidance hain aur **unverified** labelled hain
+(koi ek official source sab sellers ko cover nahi karta); Level 3
+provincial Consumer Protection Council/District Consumer Court hai,
+Punjab official page example ke tor par checked hai, lekin har
+province ka body/procedure alag hai, pehle apni province confirm karein.
+
+Exports asal mein ye hain: English letter .txt, Urdu letter .txt,
+complaint pack .md, printable report .html, calendar .ics, WhatsApp
+share link. DOCX/PDF export implemented nahi hai. LLM provider Groq
+hai, default model `llama-3.3-70b-versatile` (`GROQ_MODEL` se badal
+sakta hai), sirf Drafter letter polish ke liye, PII masking ke baad;
+key na ho ya API fail ho to template fallback badge ke sath chalta hai.
+LLM live test key ke baghair nahi hua.
+
+Hard evaluation (40 self-authored cases, independent benchmark nahi),
+11 Dec 2026 template mode: scope accuracy 95.0% (P 1.00 / R 0.93),
+category 90.0%, level 93.3%, 3 failures (H15 mixed category,
+H20 threat-language design decision, H31 no-obvious-keyword).
+Keyword baseline: scope 85%, category 83.3%, level 80%, 9 failures.
+Easy 30-case self-labeled set: category 25/25, scope 30/30,
+level 25/25, sirf sanity check hai.
+
+### Personas (draft pack se, scope ke mutabiq)
+| Persona | Needs |
+|---|---|
+| Ayesha, 24, working professional | Roman Urdu mein fast, correct letter; kya attach karna hai |
+| Bilal, 20, student | Family bills, formal English mein kam confidence; simple guidance |
+| Rubina, 58 (bachon ke zariye) | Urdu letter, bara text, kam steps |
+
+### Requirement status (honest)
+| Requirement | Status |
+|---|---|
+| 5 categories, 3 levels, clarification loop, critic loop | Done |
+| PII masking before LLM, LLM/fallback badge | Done |
+| Letter EN/UR, checklist, plan, WhatsApp, .ics, printable HTML | Done |
+| My Cases save/escalate/status (SQLite) | Done |
+| Evaluation dashboard + hard eval + baseline | Done |
+| DOCX/PDF export | Planned (not implemented) |
+| Blind evaluation cases by another person | Planned |
+| Usability test results (5 participants, SUS) | Planned, no fake results |
+| Deployment with secrets/rate limit | Planned |
