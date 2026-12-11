@@ -193,3 +193,44 @@ H20 threat-language design decision, H31 no-obvious-keyword).
 Keyword baseline: scope 85%, category 83.3%, level 80%, 9 failures.
 Easy 30-case self-labeled set: category 25/25, scope 30/30,
 level 25/25, sirf sanity check hai.
+
+
+## v5 changes: Saathi Guide aur lively UI
+
+Home page aur sidebar mein **Saathi Guide** naam ka chhota guide chatbot
+hai. Ye users ko Roman Urdu/English mein batata hai ke start kaise karein,
+category kaise choose karein, kya info chahiye, 3 escalation levels kya
+hain, privacy kaise kaam karti hai, LLM/fallback mode kya hai, letter
+download/share kaise ho, reply na aye to kya karein, aur class demo ka
+best order kya hai.
+
+Guide deterministic rule-based hai (`core/guide.py`): API key ke baghair
+chalta hai, quick-reply chips aur chat history session state mein rehti
+hai, aur ye authority contacts ya legal claims invent nahi karta. Ye main
+LangGraph complaint workflow se alag hai, is liye clarification, demo,
+evaluation aur My Cases flow disturb nahi hota.
+
+UI ko zyada lively banaya gaya hai: animated gradient hero, CSS/SVG
+Saathi Guide mascot, playful microcopy, hover states, guide chat bubbles
+aur delightful empty state. Dark projector contrast aur responsive layout
+barqarar rakha gaya hai; reduced-motion preference par animations band ho
+jati hain.
+
+
+### Language toggle, typography aur wide layout
+
+Sidebar mein **Roman Urdu / English / اردو** language toggle hai. Hero,
+Saathi Guide, quick replies, sidebar navigation, examples, complaint form
+aur page headings selected language mein switch hote hain; complaint letter
+English/Urdu dono mein rehta hai. Kuch deep result/evaluation labels abhi
+Roman Urdu/English mix mein hain, ye limitation honestly note ki gayi hai.
+
+English typography Inter hai, display headings Bricolage Grotesque mein
+hain. Urdu font **Noto Nastaliq Urdu 400/600/700** hai, wahi family aur
+Google Fonts loading approach jo local Pakistan AQI app v11 mein use hua
+tha. Urdu blocks RTL aur zyada line-height ke sath render hote hain.
+
+Layout wide hai: content max-width `min(1720px, 97vw)`, sidebar
+330-380px branded panel, responsive clamp typography/spacing, wrapping
+buttons/cards, aur zoom par cut-off kam karne ke liye fixed heights avoid
+ki gayi hain.

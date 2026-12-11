@@ -24,9 +24,11 @@ from core.evaluation import run_evaluation
 from core.graph import build_graph
 from core.diagram import show_diagram
 from core.llm import llm_available
-from core.theme import (category_picker, chip_html, hero_html, inject_theme,
-                        mask_badge_html, mode_badge_html, paper_html,
-                        pipeline_html, show)
+from core.guide import (answer_guide_localized, quick_replies_for,
+                        welcome_for)
+from core.theme import (category_picker, chip_html, guide_mascot_html, hero_html,
+                        inject_theme, mask_badge_html, mode_badge_html,
+                        paper_html, pipeline_html, show)
 from core.presentation import (
     build_ics,
     build_printable_html,
@@ -46,12 +48,11 @@ st.set_page_config(page_title="Shikayat Saathi", page_icon="🧭", layout="wide"
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap');
 :root{--green:#0F6B4F;--amber:#F2A33A;--bg:#F7F8F5;--surface:#FFFFFF;--text:#1B2B27;}
 html,body,[class*="css"]{font-family:'Inter',system-ui,sans-serif;color:var(--text);}
 .stApp{background:var(--bg);}
 #MainMenu,footer,header[data-testid="stHeader"]{visibility:hidden;height:0;}
-.block-container{padding-top:1.1rem;padding-bottom:3rem;max-width:1200px;}
+.block-container{padding-top:1rem;padding-bottom:2.6rem;}
 :focus-visible{outline:3px solid var(--amber)!important;outline-offset:2px;}
 .hero{position:relative;overflow:hidden;border-radius:26px;color:#fff;padding:2.5rem 2.7rem 2.2rem;margin-bottom:1.25rem;background:radial-gradient(560px 300px at 88% -10%,rgba(242,163,58,.42),transparent 60%),radial-gradient(720px 380px at -10% 115%,rgba(46,158,107,.5),transparent 60%),linear-gradient(122deg,#073b2b 0%,#0F6B4F 52%,#12805c 100%);box-shadow:0 22px 48px rgba(15,107,79,.26);}
 .hero::after{content:"";position:absolute;right:-70px;bottom:-125px;width:320px;height:320px;border-radius:50%;border:44px solid rgba(255,255,255,.08);}
@@ -128,6 +129,11 @@ section[data-testid="stSidebar"] *{color:#F2F8F5!important;}
 .agentcard{background:#12291F;border:1px solid #24503F;border-radius:16px;padding:1rem 1.1rem;min-height:150px;}
 .agentcard h4{margin:.1rem 0 .45rem;color:#F2F8F5;}
 .agentcard p{margin:0;color:#C3D6CC;line-height:1.55;font-size:.95rem;}
+.jstep{transition:transform .16s ease,border-color .16s ease;}
+.jstep:hover{transform:translateY(-2px) rotate(-.4deg);border-color:#FFB84D;}
+.agent{transition:transform .16s ease,border-color .16s ease;}
+.agent:hover{transform:translateY(-2px);border-color:#2EE6A8;}
+.guide-empty{border:1.5px dashed rgba(98,204,255,.55);border-radius:18px;padding:1rem 1.1rem;background:rgba(98,204,255,.07);color:#C3D6CC;line-height:1.6;}
 </style>""", unsafe_allow_html=True)
 
 SAMPLES = {
@@ -157,6 +163,66 @@ ICONS = {
     "wifi": '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.4" r="1.4" fill="rgba(255,255,255,.95)" stroke="none"/></svg>',
     "bank": '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>',
 }
+
+
+TEXT = {
+    "roman": {
+        "hero_sub": "Aap ki shikayat, sahi jagah, sahi tareeqay se. Bijli, gas, internet, banking ya online shopping ki shikayat Roman Urdu mein likhein. LangGraph agents formal letter, evidence checklist aur escalation plan bana denge.",
+        "guide_title": "Saathi Guide se poochein",
+        "guide_sub": "Confused hain ke kya likhna hai? Category, privacy, escalation ya letter download, main Roman Urdu mein simple guide kar dunga.",
+        "guide_ask": "Saathi Guide se sawal poochein",
+        "guide_button": "Guide se poochein",
+        "guide_clear": "Guide chat clear karein",
+        "examples": "Misaal try karein",
+        "complaint": "Aap ki shikayat kya hai?",
+        "tone": "Letter ka tone",
+        "run": "Agents chalao",
+        "nav": ["✍️ New Complaint", "🗂️ My Cases", "📊 Evaluation", "🧭 How It Works"],
+        "cases": "My Cases", "evaluation": "Evaluation Dashboard",
+        "how": "Ye kaise kaam karta hai?",
+        "language": "Language / Zuban",
+    },
+    "en": {
+        "hero_sub": "Your complaint, sent to the right place in the right way. Describe an electricity, gas, internet, banking, or online-shopping problem and LangGraph agents will build a formal letter, evidence checklist, and escalation plan.",
+        "guide_title": "Ask Saathi Guide",
+        "guide_sub": "Not sure what to write? I can guide you on categories, privacy, escalation, and letter downloads in simple English.",
+        "guide_ask": "Ask Saathi Guide a question",
+        "guide_button": "Ask the guide",
+        "guide_clear": "Clear guide chat",
+        "examples": "Try an example",
+        "complaint": "What is your complaint?",
+        "tone": "Letter tone",
+        "run": "Run agents",
+        "nav": ["✍️ New Complaint", "🗂️ My Cases", "📊 Evaluation", "🧭 How It Works"],
+        "cases": "My Cases", "evaluation": "Evaluation Dashboard",
+        "how": "How does it work?",
+        "language": "Language",
+    },
+    "ur": {
+        "hero_sub": "آپ کی شکایت، صحیح جگہ اور صحیح طریقے سے۔ بجلی، گیس، انٹرنیٹ، بینکنگ یا آن لائن شاپنگ کی شکایت لکھیں، ایجنٹس رسمی خط، ثبوت کی فہرست اور اسکیلیشن منصوبہ بنائیں گے۔",
+        "guide_title": "ساتھی گائیڈ سے پوچھیں",
+        "guide_sub": "سمجھ نہیں آ رہا کیا لکھنا ہے؟ کیٹیگری، پرائیویسی، اسکیلیشن یا خط ڈاؤن لوڈ پر میں آسان اردو میں رہنمائی کروں گا۔",
+        "guide_ask": "ساتھی گائیڈ سے سوال پوچھیں",
+        "guide_button": "گائیڈ سے پوچھیں",
+        "guide_clear": "گائیڈ چیٹ صاف کریں",
+        "examples": "مثال آزمائیں",
+        "complaint": "آپ کی شکایت کیا ہے؟",
+        "tone": "خط کا لہجہ",
+        "run": "ایجنٹس چلائیں",
+        "nav": ["✍️ نئی شکایت", "🗂️ میرے کیسز", "📊 ایویلیوایشن", "🧭 یہ کیسے کام کرتا ہے؟"],
+        "cases": "میرے کیسز", "evaluation": "ایویلیوایشن ڈیش بورڈ",
+        "how": "یہ کیسے کام کرتا ہے؟",
+        "language": "زبان / Language",
+    },
+}
+
+
+def lang() -> str:
+    return st.session_state.get("ui_language", "roman")
+
+
+def t(key: str) -> str:
+    return TEXT[lang()][key]
 
 
 @st.cache_resource
@@ -249,12 +315,71 @@ def resume_case(answer: str) -> None:
     st.session_state.saved_case_id = None
 
 
+
+def _guide_messages() -> List[Dict[str, str]]:
+    if "guide_messages" not in st.session_state:
+        st.session_state.guide_messages = [{"role": "assistant", "content": welcome_for(lang())}]
+    return st.session_state.guide_messages
+
+
+def _ask_guide(question: str) -> None:
+    question = question.strip()
+    if not question:
+        return
+    messages = _guide_messages()
+    messages.append({"role": "user", "content": question})
+    messages.append({"role": "assistant", "content": answer_guide_localized(question, lang())})
+
+
+def render_guide(location: str, compact: bool = False) -> None:
+    """Friendly deterministic guide; separate from LangGraph workflow."""
+    messages = _guide_messages()
+    if compact:
+        st.markdown(f"### 💬 {t('guide_title')}")
+        st.caption(t("guide_sub"))
+    else:
+        show(
+            '<div class="ss-guide-card"><div class="ss-guide-head">'
+            + guide_mascot_html(78)
+            + '<div><div class="ss-sparkles">✦ ✦ ✦</div>'
+              f'<h3>{html.escape(t("guide_title"))}</h3>'
+              f'<p>{html.escape(t("guide_sub"))}</p></div></div></div>'
+        )
+    visible = messages[-6:] if compact else messages[-8:]
+    for message in visible:
+        avatar = "🧭" if message["role"] == "assistant" else "🙂"
+        with st.chat_message(message["role"], avatar=avatar):
+            st.write(message["content"])
+    quick_all = quick_replies_for(lang())
+    quick = quick_all[:4] if compact else quick_all
+    cols = st.columns(2 if compact else 4)
+    for index, question in enumerate(quick):
+        with cols[index % len(cols)]:
+            if st.button(question, key=f"guide_{location}_quick_{index}"):
+                _ask_guide(question)
+                st.rerun()
+    with st.form(f"guide_{location}_form", clear_on_submit=True):
+        question = st.text_input(
+            t("guide_ask"),
+            placeholder="Masalan: reply na aye to kya karun?",
+            key=f"guide_{location}_question",
+            label_visibility="collapsed" if compact else "visible",
+        )
+        asked = st.form_submit_button(t("guide_button"), type="primary")
+    if asked:
+        if question.strip():
+            _ask_guide(question)
+            st.rerun()
+        else:
+            st.warning("Pehle sawal likhein ya quick sawal choose karein.")
+    if st.button(t("guide_clear"), key=f"guide_{location}_clear"):
+        st.session_state.guide_messages = [{"role": "assistant", "content": welcome_for(lang())}]
+        st.rerun()
+
 def hero() -> None:
     show(hero_html(
         "Shikayat Saathi",
-        "Aap ki shikayat, sahi jagah, sahi tareeqay se. Bijli, gas, internet, "
-        "banking ya online shopping ki shikayat Roman Urdu mein likhein. LangGraph agents formal "
-        "letter, evidence checklist aur escalation plan bana denge.",
+t("hero_sub"),
         chips=["9 LangGraph agents", "Live agent pipeline",
                "Human-in-the-loop", "Critic-checked letter",
                "Authority source links"],
@@ -538,6 +663,7 @@ def show_result(result: Dict[str, Any]) -> None:
 
 def page_new() -> None:
     hero()
+    render_guide("home")
     category_cards()
     if llm_available():
         st.caption("LLM mode: Groq key mili hai. Letter polish LLM se hoga, "
@@ -545,7 +671,7 @@ def page_new() -> None:
     else:
         st.caption("Fallback template mode: API key nahi mili, letter deterministic "
                    "template se banega. API fail ho to bhi system crash nahi karta.")
-    st.markdown("**Misaal try karein**")
+    st.markdown(f"### ✨ {t('examples')}")
     labels = list(SAMPLES) + ["Demo mode"]
     cols = [c for _ in range(2) for c in st.columns(3)][:len(labels)]
     for col, label in zip(cols, labels):
@@ -560,10 +686,10 @@ def page_new() -> None:
 
     with st.form("complaint_form"):
         text = st.text_area(
-            "Aap ki shikayat kya hai?", height=145, key="complaint_text",
+            t("complaint"), height=145, key="complaint_text",
             placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
-        tone = st.radio("Letter ka tone", ["polite", "firm"], horizontal=True)
-        submitted = st.form_submit_button("Agents chalao", type="primary")
+        tone = st.radio(t("tone"), ["polite", "firm"], horizontal=True)
+        submitted = st.form_submit_button(t("run"), type="primary")
     st.caption("Keyboard: text area mein likh kar Ctrl+Enter se bhi submit kar sakte hain. "
                "CNIC, OTP, PIN ya full account number na likhein.")
     if submitted:
@@ -604,11 +730,14 @@ def page_new() -> None:
         else:
             show_result(result)
     else:
-        st.info("Abhi koi case nahi. Pehli shikayat se shuru karein ya Demo mode dabayein.")
+        st.markdown('<div class="guide-empty">🌱 <strong>Abhi koi case nahi.</strong> '
+                    'Ek example choose karein, agents ko kaam par lagayein, aur '
+                    'live pipeline ka maza dekhein. Confusion ho to upar Saathi '
+                    'Guide hazir hai.</div>', unsafe_allow_html=True)
 
 
 def page_cases() -> None:
-    st.header("My Cases")
+    st.header(t("cases"))
     cases = db.list_cases()
     if not cases:
         st.info("Abhi koi case save nahi hai. Pehle New Complaint se case banayein.")
@@ -673,7 +802,7 @@ def _confusion_rows(confusion):
 
 
 def page_evaluation() -> None:
-    st.header("Evaluation Dashboard")
+    st.header(t("evaluation"))
     st.write("Do sets hain: 30 asaan self-labeled cases (sanity check) aur "
              "40 hard cases (Roman Urdu variants, Urdu script, mixed category, "
              "keyword traps, vague text). Hard cases bhi self-authored hain, "
@@ -763,7 +892,7 @@ def page_evaluation() -> None:
 
 
 def page_how() -> None:
-    st.header("Ye kaise kaam karta hai?")
+    st.header(t("how"))
     st.write("Shikayat Saathi ek LangGraph multi-agent workflow hai. Har agent ka ek "
              "clear kaam hai aur sab shared typed state par kaam karte hain.")
     agents = [
@@ -809,15 +938,51 @@ def page_how() -> None:
                "mapping database, logs ya checkpointer mein save nahi hoti.")
 
 
-st.sidebar.markdown("## 🧭 Shikayat Saathi")
-st.sidebar.caption("Consumer Complaint Escalation Assistant")
-page = st.sidebar.radio("Menu", ["✍️ New Complaint", "🗂️ My Cases", "📊 Evaluation", "🧭 How It Works"])
-st.sidebar.caption(DISCLAIMER)
-if page.endswith("New Complaint"):
+with st.sidebar:
+    show(
+        '<div class="ss-sidebar-brand">'
+        + guide_mascot_html(76)
+        + '<h2>Shikayat Saathi</h2>'
+          '<p>Consumer Complaint<br>Escalation Assistant</p>'
+          '<div class="ss-sparkles">✦ ✦ ✦</div></div>'
+    )
+    language_choice = st.radio(
+        TEXT[st.session_state.get("ui_language", "roman")]["language"],
+        ["Roman Urdu", "English", "اردو"],
+        index={"roman": 0, "en": 1, "ur": 2}[
+            st.session_state.get("ui_language", "roman")],
+        horizontal=True,
+        key="language_toggle",
+    )
+    selected_language = {"Roman Urdu": "roman", "English": "en",
+                         "اردو": "ur"}[language_choice]
+    if selected_language != st.session_state.get("ui_language", "roman"):
+        st.session_state.ui_language = selected_language
+        st.session_state.guide_messages = [
+            {"role": "assistant", "content": welcome_for(selected_language)}]
+        st.rerun()
+    st.session_state.ui_language = selected_language
+    page = st.radio("Menu", TEXT[selected_language]["nav"],
+                    label_visibility="collapsed")
+    show(mode_badge_html(llm_available()) +
+         chip_html("PII masking ON", "sky"))
+    st.markdown(
+        '<div class="ss-sidebar-note"><strong>5 categories · 3 levels</strong><br>'
+        'Bijli · Gas · Telecom · Banking · Online Shopping<br>'
+        'Helpline → Formal complaint → Regulator</div>',
+        unsafe_allow_html=True)
+    st.divider()
+    render_guide("sidebar", compact=True)
+    st.divider()
+    st.markdown(
+        f'<div class="ss-sidebar-note">⚖️ {html.escape(DISCLAIMER)}</div>',
+        unsafe_allow_html=True)
+
+if page == TEXT[lang()]["nav"][0]:
     page_new()
-elif page.endswith("My Cases"):
+elif page == TEXT[lang()]["nav"][1]:
     page_cases()
-elif page.endswith("Evaluation"):
+elif page == TEXT[lang()]["nav"][2]:
     page_evaluation()
 else:
     page_how()
