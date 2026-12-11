@@ -128,3 +128,7 @@ Added `tests/test_voice.py` with mocked Groq transcription: success uses `whispe
 ## v14 changes (11 Dec 2026): official source finder tests
 
 Added `tests/test_source_finder.py`: verified electricity panel uses the KB K-Electric source/date; unverified ecommerce guidance is labelled with no source URL; banking search links contain official domains and no invented email/phone; missing company is flagged; email draft has no recipient; Saathi Guide answers where/how-to-send questions in Roman Urdu, English, and Urdu with the no-submission note. AppTest and screenshot QA cover the result panel. Search-link destinations still require user confirmation on the official site; automated tests do not claim live web accuracy.
+
+## v15 changes (11 Dec 2026): typing/voice toggle tests
+
+AppTest coverage: default home shows Likh kar selected with textbox/tone/CTA and no mic; Bol kar toggle shows mic/upload/transcribe; slider fill switches to typing with filled textbox; demo/result, guide and language states still pass. Live mic/Whisper still needs Maryam's PC check.

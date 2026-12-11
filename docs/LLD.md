@@ -461,3 +461,7 @@ Module: `core/voice.py`. `transcribe_audio(audio_bytes, filename, language)` inp
 ## v14 changes (11 Dec 2026): official source finder module
 
 Module: `core/source_finder.py`. `is_verified_authority(authority)` requires `source_url`, `verified_on`, and a non-unverified status. `official_search_links(category, company, language)` returns curated official-domain query links and an optional company search link; labels never contain invented phone numbers or email addresses. `build_source_panel(result, language)` returns category, company/missing flag, authority, level, reason, channel, source/date/status, verified flag, localized note/steps, search links, and no-submission note. `email_draft_url(letter)` returns a recipient-free mailto URL. UI function `render_source_finder(result)` in `app.py` renders the panel and buttons; copy reveals a native copy-ready code block. Guide intent `send_where` answers where/how-to-send questions in Roman Urdu, English, and Urdu without inventing contacts.
+
+## v15 changes (11 Dec 2026): typing/voice toggle
+
+UI state: `input_mode` defaults to `write`. `render_input_toggle()` in `app.py` returns the mode and reruns on pill click. Write branch owns `complaint_text` widget, tone and CTA; voice branch owns `render_voice_input()`. Transcription success writes `complaint_text`, flips `input_mode` to `write`, sets `voice_notice`, and reruns; `render_voice_notice()` shows the success message above the textbox. Slider/demo callbacks flip to `write` before filling text.

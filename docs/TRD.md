@@ -316,3 +316,7 @@ and Urdu Nastaliq.
 ## v14 changes (11 Dec 2026): official source finder implementation
 
 `core/source_finder.py: build_source_panel(result, language)` is deterministic and display-only. It reads the existing Authority Router result and KB fields (`name`, `channel`, `source_url`, `verified_on`, `verification_status`), marks an entry verified only when source/date exist and status is not unverified, and returns localized send steps plus curated official-domain search links. `official_search_links()` builds Google query links restricted to curated regulator domains where applicable, plus a company official-complaint search link when a company fact exists. No HTTP request, scraping, API key, or LLM call is used. `email_draft_url()` creates a `mailto:` draft with subject/body only and no invented recipient. The Streamlit panel is rendered before the result tabs so the destination is prominent while the straight flow remains intact.
+
+## v15 changes (11 Dec 2026): typing/voice toggle
+
+`st.session_state.input_mode` (`write` default / `voice`) controls the home main column. `render_input_toggle()` renders language-aware large pills. Write mode renders textbox/privacy/tone/CTA/Demo; voice mode renders `render_voice_input()` only. Successful transcription sets `complaint_text`, sets `input_mode='write'`, stores a success notice and reruns so the textbox is shown for review. `_fill_category()` and `_load_sample()` also set `input_mode='write'` in callbacks before widgets instantiate.

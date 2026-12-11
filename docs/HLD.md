@@ -269,3 +269,7 @@ High-level flow adds an optional input adapter before the existing LangGraph wor
 ## v14 changes (11 Dec 2026): official source finder
 
 High-level flow adds a result-page guidance adapter after the existing LangGraph workflow: case result + verified authority KB -> source-finder panel -> official source/search links and user-controlled send actions. It is not a graph node and does not change state, routing, letter generation, or submission behaviour. Internet use is limited to links the user explicitly opens; there is no background web search or scraping.
+
+## v15 changes (11 Dec 2026): typing/voice toggle
+
+Input layer now has an explicit mode toggle before the LangGraph flow: typed text directly, or voice audio -> Whisper transcript -> same textbox review. Downstream agents, authority routing, source finder and storage are unchanged.

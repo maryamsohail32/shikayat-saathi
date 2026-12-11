@@ -305,3 +305,7 @@ A compact cream/navy voice card sits directly above the complaint textbox so the
 ## v14 changes (11 Dec 2026): official source finder UI
 
 A cream/navy source-finder card sits prominently on the result page before the tabs. Heading: "Complaint kahan aur kaisay bhejein?" (language-aware, Nastaliq in Urdu mode). Verified entries show a verified badge and source-checked date; unverified entries show a magenta unverified-guidance badge. The card shows authority, level, why, channel, four send steps, and a no-submission note. Large buttons provide official source, copy letter, WhatsApp share, email draft, and follow-up reminder; official-domain search links are separate secondary buttons. Projector sizes and the one-magenta-action hierarchy are retained.
+
+## v15 changes (11 Dec 2026): typing/voice toggle
+
+Approved preview implemented: heading "Complaint kaisay likhni hai?", two large pill buttons Likh kar / Bol kar, typing selected by default. This fixes the voice card pushing the typing box below the fold. Bol kar reveals mic/upload/transcribe; transcript returns to the typing box for edit, then tone and magenta CTA. Right examples slider unchanged; filling an example switches to Likh kar.

@@ -331,3 +331,7 @@ Requirement added for users who cannot write/type a complaint: a prominent langu
 ## v14 changes (11 Dec 2026): official source finder requirement
 
 Requirement: after the letter is prepared, the user must clearly see where and how to send the complaint. The result page shows a prominent language-aware source-finder panel with authority, level, routing reason, channel guidance, official source, verified date, send steps, copy/WhatsApp/email-draft/reminder actions, and curated official-domain search links. Success criteria: verified KB data is used first; unverified ecommerce guidance is labelled; no contact/deadline is invented; no submission claim is made. Limitation: search links require internet and user confirmation on the official site; the app does not live-scrape or auto-submit.
+
+## v15 changes (11 Dec 2026): typing/voice toggle
+
+Requirement: typing and voice must both be obvious on the first screen. The home flow now asks "Complaint kaisay likhni hai?" with large Likh kar / Bol kar pills, defaulting to Likh kar. Voice remains available one tap away; transcript review happens in the same textbox after switching back to typing. Example-slider fill also returns to typing mode. No auto-submit and no fake transcript.
