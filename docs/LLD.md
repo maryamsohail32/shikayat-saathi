@@ -185,3 +185,29 @@ H20 threat-language design decision, H31 no-obvious-keyword).
 Keyword baseline: scope 85%, category 83.3%, level 80%, 9 failures.
 Easy 30-case self-labeled set: category 25/25, scope 30/30,
 level 25/25, sirf sanity check hai.
+
+
+## v5 addendum: guide module
+
+`core/guide.py` exposes `WELCOME`, `QUICK_REPLIES`, and
+`answer_guide(question)`. Ordered regex intents route questions about
+starting, category, required information, escalation levels, privacy,
+LLM/fallback mode, download/share, no-reply handling, demo tips, safety,
+greetings, and thanks. Unknown questions receive a bounded fallback that
+lists supported topics. `app.py: render_guide(location, compact)` renders
+home and sidebar variants with unique widget keys and shared session
+history. `core/theme.py: guide_mascot_html()` returns the inline SVG
+mascot.
+
+
+## v5 language, typography, and layout addendum
+
+Roman Urdu / English / Urdu UI toggle is stored in session state. It covers
+hero, guide chatbot and quick replies, sidebar navigation, examples,
+complaint form, and page headings; some deep result/evaluation labels remain
+Roman Urdu/English mix. English uses Inter with Bricolage Grotesque display
+headings. Urdu uses Noto Nastaliq Urdu 400/600/700, matching the local
+Pakistan AQI app v11 font family/loading approach, with RTL blocks and
+generous line-height. Layout uses a wide `min(1720px, 97vw)` content area,
+330-380px designed sidebar, clamp-based responsive type/spacing, wrapping
+controls, and no fixed-height content areas that would clip at browser zoom.

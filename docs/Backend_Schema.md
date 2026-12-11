@@ -164,3 +164,11 @@ clarifications graph/session state mein hain, authorities
 `eval/results/` files mein hain. Saved case ka `raw_text` ab
 PII-masked store hota hai; placeholder mapping kabhi persist nahi hoti.
 Escalation level ab 1-3 hai, My Cases escalate Level 3 tak jata hai.
+
+
+## v5 addendum: guide data
+
+Saathi Guide adds no database table. Guide messages live only in Streamlit
+session state for the current browser session and are cleared by the
+clear-chat button or session end. No guide question is written to SQLite,
+logs, or the LangGraph checkpointer by the application code.

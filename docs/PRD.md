@@ -216,3 +216,27 @@ level 25/25, sirf sanity check hai.
 | Blind evaluation cases by another person | Planned |
 | Usability test results (5 participants, SUS) | Planned, no fake results |
 | Deployment with secrets/rate limit | Planned |
+
+
+## v5 addendum: Saathi Guide
+
+New user story: as a first-time user, I can ask a small in-app guide
+chatbot how to start, which category to choose, what information is
+needed, how privacy works, and what to do if there is no reply. The guide
+is deterministic, works without an API key, and does not provide legal
+advice or invented authority contacts. Success is measured by whether a
+new user can start a complaint without external help; no usability result
+is claimed until tested with real participants.
+
+
+## v5 language, typography, and layout addendum
+
+Roman Urdu / English / Urdu UI toggle is stored in session state. It covers
+hero, guide chatbot and quick replies, sidebar navigation, examples,
+complaint form, and page headings; some deep result/evaluation labels remain
+Roman Urdu/English mix. English uses Inter with Bricolage Grotesque display
+headings. Urdu uses Noto Nastaliq Urdu 400/600/700, matching the local
+Pakistan AQI app v11 font family/loading approach, with RTL blocks and
+generous line-height. Layout uses a wide `min(1720px, 97vw)` content area,
+330-380px designed sidebar, clamp-based responsive type/spacing, wrapping
+controls, and no fixed-height content areas that would clip at browser zoom.

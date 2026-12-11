@@ -201,3 +201,27 @@ level 25/25, sirf sanity check hai.
 | Provincial consumer body L3 | Consumer protection provincial hai; Punjab example checked, baqi confirm karein |
 | Template fallback | Demo reliability; API fail ho to crash nahi |
 | Masked raw_text storage | Saved case mein sensitive identifiers na rahen |
+
+
+## v5 addendum: guide chatbot architecture
+
+`core/guide.py` contains deterministic intent patterns, quick replies, and
+Roman Urdu/English answers. It has no LangGraph, database, or LLM
+dependency. Streamlit session state stores only the visible guide chat
+history. Optional LLM enhancement was intentionally not used for the
+guide, because deterministic answers are safer for instructions, privacy,
+and authority-related questions. Unit tests cover quick replies, intent
+routing, fallback, and absence of invented contacts.
+
+
+## v5 language, typography, and layout addendum
+
+Roman Urdu / English / Urdu UI toggle is stored in session state. It covers
+hero, guide chatbot and quick replies, sidebar navigation, examples,
+complaint form, and page headings; some deep result/evaluation labels remain
+Roman Urdu/English mix. English uses Inter with Bricolage Grotesque display
+headings. Urdu uses Noto Nastaliq Urdu 400/600/700, matching the local
+Pakistan AQI app v11 font family/loading approach, with RTL blocks and
+generous line-height. Layout uses a wide `min(1720px, 97vw)` content area,
+330-380px designed sidebar, clamp-based responsive type/spacing, wrapping
+controls, and no fixed-height content areas that would clip at browser zoom.
