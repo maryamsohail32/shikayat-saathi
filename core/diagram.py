@@ -51,8 +51,8 @@ NODE_KIND: dict[str, str] = {
 # kind -> (fill, border, legend naam, chip tone)
 KIND_STYLE: dict[str, tuple[str, str, str, str]] = {
     "llm": ("#103D31", "#2EE6A8", "LLM agent", "primary"),
-    "rule": ("#14273A", "#62CCFF", "Rule-based", "sky"),
-    "tool": ("#241C3D", "#B49BFF", "Tool / KB", "violet"),
+    "rule": ("#12291F", "#C3D6CC", "Rule-based", "neutral"),
+    "tool": ("#0C1D17", "#2EE6A8", "Tool / KB", "neutral"),
     "human": ("#3A2A0C", "#FFB84D", "Human-in-the-loop", "amber"),
 }
 
@@ -87,9 +87,9 @@ def build_dot(active: str | None = None, visited: Iterable[str] = ()) -> str:
         '  rankdir=TB; bgcolor="transparent"; nodesep=0.5; ranksep=0.55; pad=0.3;',
         '  node [shape=box style="rounded,filled" fontname="Helvetica-Bold" fontsize=15 '
         'fontcolor="#F2F8F5" penwidth=2 margin="0.3,0.16"];',
-        '  edge [color="#93AFA1" fontcolor="#C3D6CC" fontname="Helvetica" fontsize=12 penwidth=1.7 arrowsize=0.9];',
-        '  "__start__" [label="START" shape=circle fixedsize=true width=0.85 fillcolor="#0C1D17" color="#93AFA1"];',
-        '  "__end__" [label="END" shape=doublecircle fixedsize=true width=0.85 fillcolor="#0C1D17" color="#93AFA1"];',
+        '  edge [color="#C3D6CC" fontcolor="#C3D6CC" fontname="Helvetica" fontsize=12 penwidth=1.7 arrowsize=0.9];',
+        '  "__start__" [label="START" shape=circle fixedsize=true width=0.85 fillcolor="#0C1D17" color="#C3D6CC"];',
+        '  "__end__" [label="END" shape=doublecircle fixedsize=true width=0.85 fillcolor="#0C1D17" color="#C3D6CC"];',
     ]
     for key, label in LABELS.items():
         fill, border, _, _ = KIND_STYLE[NODE_KIND.get(key, "rule")]

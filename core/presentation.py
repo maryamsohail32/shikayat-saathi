@@ -110,11 +110,11 @@ def build_printable_html(state: Dict[str, Any]) -> str:
 <html lang="en"><head><meta charset="utf-8">
 <title>Shikayat Saathi Case Report</title>
 <style>
-body{{font-family:Arial,sans-serif;color:#1B2B27;max-width:900px;margin:32px auto;padding:0 24px;line-height:1.55}}
-h1{{color:#0F6B4F}} .card{{border:1px solid #dce8df;border-radius:14px;padding:16px;margin:14px 0}}
-.letter{{white-space:pre-wrap;background:#fffdf7;border:1px solid #eadfc8;padding:20px}}
-.urdu{{direction:rtl;text-align:right;white-space:pre-wrap;font-size:1.08rem;line-height:2.1}}
-table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #dce8df;padding:8px;text-align:left}}
+body{{font-family:Arial,sans-serif;color:#1A1A17;max-width:900px;margin:32px auto;padding:0 24px;line-height:1.55}}
+h1{{color:#06110D}} .card{{border:1px solid #2A4A3C;border-radius:14px;padding:16px;margin:14px 0}}
+.letter{{white-space:pre-wrap;background:#EFEBDD;border:1px solid #D8D0B8;padding:20px}}
+.urdu{{direction:rtl;text-align:right;white-space:pre-wrap;font-family:'Gulzar','Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:1.45rem;line-height:2.35}}
+table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #2A4A3C;padding:8px;text-align:left}}
 @media print{{button{{display:none}}}}
 </style></head><body>
 <h1>Shikayat Saathi Case Report</h1>
