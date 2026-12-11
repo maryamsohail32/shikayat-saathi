@@ -437,3 +437,19 @@ options live in a right-side panel beside the textbox as compact clickable
 rows (icon, name, example, path); clicking fills the textbox without
 scrolling down and back up. The 5-step strip is a footer and does not
 interrupt the flow. Columns stack on narrow screens.
+
+## v12 changes (11 Dec 2026): approved examples slider
+
+Maryam approved the slider preview before implementation. The right-side
+examples panel is now a clear slider instead of a long vertical list:
+heading "Misaal choose karein", a short instruction, one category card
+at a time, large circular previous/next arrows, dot/pill indicators and
+a counter such as "1 / 5 - Bijli". The active card has the magenta
+border and contains the navy line icon, large category name, example,
+bold authority path and the "Ye misaal bharein" button inside the card.
+Previous/next wrap around the five categories (Bijli, Gas, Telecom,
+Banking, Online order); filling an example updates the main complaint
+textbox and selected category without scrolling. The main flow remains
+hero, textbox, tone pills, magenta CTA + Demo, then result/letter
+directly below. Slider copy is language-aware in Roman Urdu, English
+and Urdu Nastaliq.
