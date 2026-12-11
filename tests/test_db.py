@@ -52,6 +52,29 @@ class TestDb(unittest.TestCase):
         db.update_status(case_id, "Resolved", self.path)
         self.assertEqual(db.get_case(case_id, self.path)["status"], "Resolved")
 
+    def test_raw_text_stored_masked_only(self):
+        state = sample_state()
+        state["raw_text"] = "Mera CNIC 35202-1234567-1 hai, bill ghalat hai"
+        case_id = db.save_case(state, self.path)
+        stored = db.get_case(case_id, self.path)["raw_text"]
+        self.assertNotIn("35202-1234567-1", stored)
+        self.assertIn("[[CNIC_1]]", stored)
+
+    def test_schema_sql_matches_implemented_tables(self):
+        import sqlite3
+        schema_path = os.path.join(os.path.dirname(__file__), "..",
+                                   "db", "schema.sql")
+        with open(schema_path, encoding="utf-8") as fh:
+            sql = fh.read()
+        conn = sqlite3.connect(":memory:")
+        conn.executescript(sql)
+        tables = {r[0] for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        self.assertTrue({"cases", "drafts", "agent_traces",
+                         "escalation_events"} <= tables)
+        # Draft-pack tables are planned only, not implemented.
+        self.assertNotIn("eval_runs", tables)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

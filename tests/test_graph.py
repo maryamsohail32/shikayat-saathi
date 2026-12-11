@@ -31,8 +31,8 @@ class TestGraphPaths(unittest.TestCase):
                      "jawab nahi mila.")
         self.assertTrue(result["in_scope"])
         self.assertEqual(result["category"], "electricity")
-        self.assertEqual(result["escalation_level"], 2)  # prior attempt, no reply
-        self.assertIn("NEPRA", result["authority"]["name"])
+        self.assertEqual(result["escalation_level"], 2)  # prior informal, unresolved -> formal written
+        self.assertIn("formal written", result["authority"]["name"])
         self.assertTrue(result["critic_passed"])
         self.assertIn("28500", result["draft"])
         self.assertTrue(result["action_plan"])
@@ -103,8 +103,34 @@ class TestGraphPaths(unittest.TestCase):
                      "pehli baar complaint kar raha hun")
         self.assertEqual(result["category"], "banking")
         self.assertEqual(result["escalation_level"], 1)
+        # Level 1 -> next step is formal written (level 2); the official
+        # Sunwai 45-day wording appears when escalating level 2 -> 3.
         plan_text = " ".join(s["action"] for s in result["action_plan"])
-        self.assertIn("45 din", plan_text)  # official Sunwai wording only
+        self.assertIn("Complaint Management Unit", plan_text)
+        formal = run("Meezan Bank ko written complaint di thi, account se "
+                     "Rs 8000 kat gaye, ek mahina ho gaya jawab nahi aya")
+        self.assertEqual(formal["escalation_level"], 3)
+        self.assertIn("Banking Mohtasib", formal["authority"]["name"])
+
+
+    def test_gas_formal_escalates_to_ogra(self):
+        result = run("SSGC ko written complaint di thi, gas ka bill "
+                     "Rs 6000 ghalat aya, ek mahina ho gaya jawab nahi aya")
+        self.assertTrue(result["in_scope"])
+        self.assertEqual(result["category"], "gas")
+        self.assertEqual(result["escalation_level"], 3)
+        self.assertIn("OGRA", result["authority"]["name"])
+        self.assertTrue(result["evidence_checklist"])
+
+    def test_ecommerce_first_contact_level1(self):
+        result = run("Daraz se phone order kiya tha, dabba khali aya, "
+                     "amount Rs 45000 tha, kal parcel mila, pehli baar complaint hai")
+        self.assertTrue(result["in_scope"])
+        self.assertEqual(result["category"], "ecommerce")
+        self.assertEqual(result["escalation_level"], 1)
+        self.assertEqual(len(result["escalation_ladder"]), 3)
+        # Seller/platform guidance is honestly labelled unverified.
+        self.assertIsNone(result["authority"]["verified_on"])
 
 
 if __name__ == "__main__":

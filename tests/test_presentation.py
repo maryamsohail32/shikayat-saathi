@@ -35,7 +35,7 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("when_started", meter["missing"])
 
     def test_result_has_trust_and_urdu_fields(self):
-        self.assertIn("regulator", self.result["authority_reason"])
+        self.assertIn("formal written", self.result["authority_reason"])
         self.assertIn("موضوع", self.result["draft_urdu"])
         self.assertEqual(len(self.result["followup_dates"]), 2)
         self.assertTrue(self.result["severity_reason"])
