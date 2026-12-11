@@ -102,7 +102,7 @@ _ANSWERS: Dict[str, str] = {
               "1. Category choose karein, ya example button dabayein.\n"
               "2. Shikayat Roman Urdu ya English mein 2-4 lines mein likhein.\n"
               "3. Tone choose karein: polite ya firm.\n"
-              "4. Bara 'Agents chalao' button dabayein.\n"
+              "4. Bara 'Shikayat tayyar karo' button dabayein.\n"
               "5. Agents sawal poochein to jawab dein. Phir letter, plan aur "
               "evidence checklist mil jayegi."),
     "category": ("Category is tarah choose karein:\n"
@@ -175,7 +175,7 @@ _ANSWERS_EN: Dict[str, str] = {
     "what_is": "Shikayat Saathi is a LangGraph multi-agent assistant. You describe a complaint in Roman Urdu or English, 9 agents understand it, ask for missing info, draft a formal letter, a critic checks it, and you get a 3-level escalation plan. It is not legal advice and does not submit complaints.",
     "agents": "There are 9 agents: Safety Router, Intake, Triage, Completeness Checker, Clarifier, Authority Router, Drafter, Critic, and Action Planner. Each has one clear job and they share one typed state.",
     "documents": "Documents are in the docs folder: PRD, TRD, UI/UX Brief, Backend Schema, HLD, and LLD. The README has the overview, run steps, and evaluation results.",
-    "start": "Easy steps:\n1. Choose a category or tap an example.\n2. Write your complaint in 2-4 lines.\n3. Choose polite or firm tone.\n4. Press the big 'Run agents' button.\n5. Answer any Clarifier question, then you get the letter, plan, and checklist.",
+    "start": "Easy steps:\n1. Tap an example or write directly.\n2. Write your complaint in 2-4 lines.\n3. Choose polite or firm tone.\n4. Press the big 'Prepare my complaint' button.\n5. Answer any Clarifier question, then you get the letter, plan, and checklist.",
     "category": "Electricity: wrong bill/meter. Gas: SSGC/SNGPL bill or low pressure. Telecom: slow internet or balance deduction. Banking: account deduction or ATM issue. Online Shopping: empty parcel, refund, late delivery.",
     "info": "Helpful details: company name, when it started, amount, date, a safe reference number, and whether you complained before. Never type CNIC, OTP, PIN, CVV, or full card number.",
     "levels": "Level 1: helpline/support. Level 2: formal written complaint to the company. Level 3: regulator or consumer body if the formal complaint does not resolve it.",

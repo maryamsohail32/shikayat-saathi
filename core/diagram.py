@@ -49,11 +49,12 @@ NODE_KIND: dict[str, str] = {
 }
 
 # kind -> (fill, border, legend naam, chip tone)
-KIND_STYLE: dict[str, tuple[str, str, str, str]] = {
-    "llm": ("#103D31", "#2EE6A8", "LLM agent", "primary"),
-    "rule": ("#12291F", "#C3D6CC", "Rule-based", "neutral"),
-    "tool": ("#0C1D17", "#2EE6A8", "Tool / KB", "neutral"),
-    "human": ("#3A2A0C", "#FFB84D", "Human-in-the-loop", "amber"),
+# kind -> (fill, border, legend naam, chip tone, font colour)
+KIND_STYLE: dict[str, tuple[str, str, str, str, str]] = {
+    "llm": ("#1B2A5C", "#1B2A5C", "LLM agent", "primary", "#F4EFE6"),
+    "rule": ("#F4EFE6", "#1B2A5C", "Rule-based", "neutral", "#14213D"),
+    "tool": ("#4A5675", "#4A5675", "Tool / KB", "neutral", "#FFFFFF"),
+    "human": ("#B5176B", "#B5176B", "Human-in-the-loop", "accent", "#FFFFFF"),
 }
 
 # (from, to, label, conditional?)  -- conditional edges dashed dikhte hain.
@@ -78,7 +79,7 @@ EDGES: list[tuple[str, str, str, bool]] = [
 
 def build_dot(active: str | None = None, visited: Iterable[str] = ()) -> str:
     """Graphviz DOT string banata hai.
-    active: jo node abhi chal raha hai (solid off-white fill se highlight).
+    active: jo node abhi chal raha hai (magenta border se highlight).
     visited: wo nodes jo run mein aa chuke (mota border).
     """
     visited_set = set(visited)
@@ -86,24 +87,24 @@ def build_dot(active: str | None = None, visited: Iterable[str] = ()) -> str:
         "digraph G {",
         '  rankdir=TB; bgcolor="transparent"; nodesep=0.5; ranksep=0.55; pad=0.3;',
         '  node [shape=box style="rounded,filled" fontname="Helvetica-Bold" fontsize=15 '
-        'fontcolor="#F2F8F5" penwidth=2 margin="0.3,0.16"];',
-        '  edge [color="#C3D6CC" fontcolor="#C3D6CC" fontname="Helvetica" fontsize=12 penwidth=1.7 arrowsize=0.9];',
-        '  "__start__" [label="START" shape=circle fixedsize=true width=0.85 fillcolor="#0C1D17" color="#C3D6CC"];',
-        '  "__end__" [label="END" shape=doublecircle fixedsize=true width=0.85 fillcolor="#0C1D17" color="#C3D6CC"];',
+        'fontcolor="#14213D" penwidth=2 margin="0.3,0.16"];',
+        '  edge [color="#4A5675" fontcolor="#4A5675" fontname="Helvetica" fontsize=13 penwidth=1.7 arrowsize=0.9];',
+        '  "__start__" [label="START" shape=circle fixedsize=true width=0.85 fillcolor="#FFFFFF" color="#1B2A5C"];',
+        '  "__end__" [label="END" shape=doublecircle fixedsize=true width=0.85 fillcolor="#FFFFFF" color="#1B2A5C"];',
     ]
     for key, label in LABELS.items():
-        fill, border, _, _ = KIND_STYLE[NODE_KIND.get(key, "rule")]
+        fill, border, _, _, font = KIND_STYLE[NODE_KIND.get(key, "rule")]
         penwidth = 4 if key in visited_set else 2
         if key == active:
-            lines.append(f'  "{key}" [label="{label}" fillcolor="#F2F8F5" fontcolor="#06110D" color="#FFB84D" penwidth=5];')
+            lines.append(f'  "{key}" [label="{label}" fillcolor="#FFFFFF" fontcolor="#14213D" color="#B5176B" penwidth=5];')
         else:
-            lines.append(f'  "{key}" [label="{label}" fillcolor="{fill}" color="{border}" penwidth={penwidth}];')
+            lines.append(f'  "{key}" [label="{label}" fillcolor="{fill}" fontcolor="{font}" color="{border}" penwidth={penwidth}];')
     for src, dst, label, conditional in EDGES:
         attrs = []
         if label:
             attrs.append(f'label="  {label}  "')
         if conditional:
-            attrs.append('style=dashed color="#FFB84D" fontcolor="#FFB84D"')
+            attrs.append('style=dashed color="#B5176B" fontcolor="#B5176B" penwidth=2.4')
         attr_text = f" [{' '.join(attrs)}]" if attrs else ""
         lines.append(f'  "{src}" -> "{dst}"{attr_text};')
     lines.append("}")
@@ -115,6 +116,6 @@ def show_diagram(active: str | None = None, visited: Iterable[str] = ()) -> None
     active / visited: build_dot jaise. Live run ke dauran inhein update karke dobara call kar sakti ho.
     """
     st.graphviz_chart(build_dot(active, visited), width="stretch")
-    legend = "".join(chip_html(name, tone) for _, _, name, tone in KIND_STYLE.values())
-    legend += chip_html("Dashed amber line = conditional edge", "amber")
+    legend = "".join(chip_html(name, tone) for _, _, name, tone, _ in KIND_STYLE.values())
+    legend += chip_html("Dashed magenta line = conditional edge", "accent")
     show(legend)
