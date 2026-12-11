@@ -327,3 +327,7 @@ and Urdu Nastaliq.
 ## v13 changes (11 Dec 2026): voice complaint input
 
 Requirement added for users who cannot write/type a complaint: a prominent language-aware "Bol kar shikayat likhein" section sits directly above the complaint textbox in the main flow. The user records with the mic or uploads wav/mp3/m4a/ogg/webm audio, explicitly clicks transcribe, reviews/edits the transcript in the textbox, chooses tone, and only then runs the agents. Success criteria: no auto-submit, no fake transcript, clear no-key/API-failure message, typed flow unchanged. Limitation: voice transcription needs a Groq API key and internet; accents, noise, and place/company names can cause transcript errors, so human review is required.
+
+## v14 changes (11 Dec 2026): official source finder requirement
+
+Requirement: after the letter is prepared, the user must clearly see where and how to send the complaint. The result page shows a prominent language-aware source-finder panel with authority, level, routing reason, channel guidance, official source, verified date, send steps, copy/WhatsApp/email-draft/reminder actions, and curated official-domain search links. Success criteria: verified KB data is used first; unverified ecommerce guidance is labelled; no contact/deadline is invented; no submission claim is made. Limitation: search links require internet and user confirmation on the official site; the app does not live-scrape or auto-submit.

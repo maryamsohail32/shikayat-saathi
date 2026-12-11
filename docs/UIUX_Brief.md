@@ -301,3 +301,7 @@ and Urdu Nastaliq.
 ## v13 changes (11 Dec 2026): voice complaint input
 
 A compact cream/navy voice card sits directly above the complaint textbox so the flow stays straight: speak/upload, transcribe, review text, tone, magenta CTA. Heading is "Bol kar shikayat likhein" (language-aware, Nastaliq in Urdu mode), with large Record/Upload pill choices, large audio control, and a large primary transcribe button. Privacy copy states audio is sent only after record/upload plus button click and warns not to speak CNIC/OTP/PIN/full account numbers. Success copy tells the user to read/correct the transcript before running agents. The examples slider, projector sizes, and one-magenta-CTA hierarchy remain unchanged.
+
+## v14 changes (11 Dec 2026): official source finder UI
+
+A cream/navy source-finder card sits prominently on the result page before the tabs. Heading: "Complaint kahan aur kaisay bhejein?" (language-aware, Nastaliq in Urdu mode). Verified entries show a verified badge and source-checked date; unverified entries show a magenta unverified-guidance badge. The card shows authority, level, why, channel, four send steps, and a no-submission note. Large buttons provide official source, copy letter, WhatsApp share, email draft, and follow-up reminder; official-domain search links are separate secondary buttons. Projector sizes and the one-magenta-action hierarchy are retained.

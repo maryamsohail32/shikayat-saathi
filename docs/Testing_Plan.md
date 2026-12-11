@@ -124,3 +124,7 @@ python -m streamlit run app.py --server.port 8502
 ## v13 changes (11 Dec 2026): voice complaint input tests
 
 Added `tests/test_voice.py` with mocked Groq transcription: success uses `whisper-large-v3` and Urdu hint for Roman Urdu, English hint for English UI, no-key returns `no_key` with no fake transcript, API failure returns `api_error`, and empty/unsupported audio is rejected. AppTest coverage includes home rendering with the voice panel, demo/result, guide, and language states. Live microphone/Whisper quality still needs Maryam's PC check with her own key and a real Urdu/Roman Urdu recording; automated tests do not claim transcription accuracy.
+
+## v14 changes (11 Dec 2026): official source finder tests
+
+Added `tests/test_source_finder.py`: verified electricity panel uses the KB K-Electric source/date; unverified ecommerce guidance is labelled with no source URL; banking search links contain official domains and no invented email/phone; missing company is flagged; email draft has no recipient; Saathi Guide answers where/how-to-send questions in Roman Urdu, English, and Urdu with the no-submission note. AppTest and screenshot QA cover the result panel. Search-link destinations still require user confirmation on the official site; automated tests do not claim live web accuracy.
