@@ -172,3 +172,6 @@ Saathi Guide adds no database table. Guide messages live only in Streamlit
 session state for the current browser session and are cleared by the
 clear-chat button or session end. No guide question is written to SQLite,
 logs, or the LangGraph checkpointer by the application code.
+
+## v6 update
+Spacious beige/navy/blue/magenta UI, simplified home page, side-button Saathi Guide with natural free-text answers (deterministic intents plus PII-masked Groq help for unmatched questions when a key is present), Fraunces/Inter/Noto Nastaliq Urdu typography. Core LangGraph workflow, 5 categories, 3 levels, PII masking, evaluation and exports unchanged.

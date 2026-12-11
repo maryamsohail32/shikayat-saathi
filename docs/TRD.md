@@ -225,3 +225,6 @@ Pakistan AQI app v11 font family/loading approach, with RTL blocks and
 generous line-height. Layout uses a wide `min(1720px, 97vw)` content area,
 330-380px designed sidebar, clamp-based responsive type/spacing, wrapping
 controls, and no fixed-height content areas that would clip at browser zoom.
+
+## v6 update
+Spacious beige/navy/blue/magenta UI, simplified home page, side-button Saathi Guide with natural free-text answers (deterministic intents plus PII-masked Groq help for unmatched questions when a key is present), Fraunces/Inter/Noto Nastaliq Urdu typography. Core LangGraph workflow, 5 categories, 3 levels, PII masking, evaluation and exports unchanged.
