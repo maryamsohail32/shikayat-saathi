@@ -43,6 +43,12 @@ class ComplaintState(TypedDict, total=False):
     draft_urdu: Optional[str]
     summary_roman_urdu: Optional[str]
     draft_method: str  # "template" or "groq-llm-polished"
+    llm_mode: str  # "llm" when LLM polish actually ran, else "fallback"
+    llm_fallback_reason: Optional[str]  # no_key / api_error / empty_response
+    pii_masked_count: int  # count only; the mapping is never stored in state
+    pii_missing_tokens: List[str]  # placeholder names the LLM dropped
+    draft_versions: List[Dict[str, Any]]  # every draft, for critic diff view
+    critic_history: List[Dict[str, Any]]
     critic_passed: bool
     critic_issues: List[str]
     revision_count: int
@@ -85,6 +91,12 @@ def initial_state(raw_text: str, tone: str = "polite", case_id: str = "") -> Com
         draft_urdu=None,
         summary_roman_urdu=None,
         draft_method="template",
+        llm_mode="fallback",
+        llm_fallback_reason=None,
+        pii_masked_count=0,
+        pii_missing_tokens=[],
+        draft_versions=[],
+        critic_history=[],
         critic_passed=False,
         critic_issues=[],
         revision_count=0,

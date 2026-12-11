@@ -15,7 +15,7 @@ from typing import Any, Dict, List
 from langgraph.types import interrupt
 
 from core.kb import authority_for, ladder_for
-from core.llm import polish_letter
+from core.llm import polish_letter_detailed
 from core.state import ComplaintState
 
 MAX_CLARIFICATION_ROUNDS = 2
@@ -27,18 +27,19 @@ CATEGORY_KEYWORDS: Dict[str, List[str]] = {
         "mepco", "hesco", "pesco", "fESCO".lower(), "gepco", "sepco",
         "qesco", "meter", "units", "load shedding", "loadshedding",
         "transformer", "voltage", "disco", "power outage", "bijli ka bill",
+        "الیکٹرک", "بجلی",
     ],
     "telecom": [
         "internet", "wifi", "broadband", "sim", "jazz", "zong", "ufone",
         "telenor", "ptcl", "nayatel", "stormfiber", "transworld",
         "mobile balance", "package", "signal", "network", "data khatam",
-        "recharge", "fiber", "dsl",
+        "recharge", "fiber", "dsl", "انٹرنیٹ",
     ],
     "banking": [
         "bank", "account", "atm", "transaction", "debit", "credit card",
         "hbl", "ubl", "mcb", "meezan", "allied", "faysal", "askari",
         "bank alfalah", "habib", "easypaisa", "jazzcash", "raast",
-        "ibft", "cheque", "loan", "markup", "deduction", "kat gaye",
+        "ibft", "cheque", "loan", "markup", "deduction", "kat gaye", "بینک", "ٹرانزیکشن",
         "paisay kat", "amount deducted",
     ],
 }
@@ -61,7 +62,15 @@ OUT_OF_SCOPE = {
                          "kirayedar nahi nikal"],
     "court case": ["court case", "adalat mein case", "wakeel karna hai"],
     "gas complaint (not in this version)": ["sui gas", "gas ka bill",
-                                            "ssgc", "sngpl"],
+                                            "ssgc", "sngpl", "gas cylinder",
+                                            "gas ka meter", "chulhay", "chulha"],
+    "online shopping / courier (not in this version)": [
+        "daraz", "courier", "parcel", "seller ne", "online kapray",
+        "refund nahi aya"],
+    "medical complaint": ["hospital", "doctor ke khilaf", "injection laga"],
+    "politics / general question": ["pti", "pmln", "kon behtar hai"],
+    "not a complaint (sales / new connection)": ["naya number lena", "kaise milega"],
+    "criminal / police matter (FIR)": ["fir karni", "fir kaise", "hack kar ke"],
 }
 
 THREAT_WORDS = ["maar dunga", "maar dungi", "jaan se", "bomb", "aag laga",
@@ -126,6 +135,13 @@ def safety_router(state: ComplaintState) -> Dict[str, Any]:
                     "(bijli, telecom/internet, banking) se bahar hai. Mutaliqa idaray, "
                     "police, ya wakeel se rabta karein.",
                     "trace": [_trace("Safety Router", f"out of scope: {reason}", started, "User complaint text", "Refer out", "safety_router -> refer_out")]}
+    has_signal = any(kw in text for kws in CATEGORY_KEYWORDS.values() for kw in kws)
+    if not has_signal:
+        return {"in_scope": False,
+                "refer_out_reason": "Shikayat mein bijli, telecom/internet ya banking "
+                "ka wazeh signal nahi mila. Thodi tafseel likhein: kis company se, "
+                "kya masla hai, kab se hai.",
+                "trace": [_trace("Safety Router", "out of scope: no category signal", started, "User complaint text", "Refer out / ask for detail", "safety_router -> refer_out")]}
     return {"in_scope": True, "refer_out_reason": None,
             "trace": [_trace("Safety Router", "in scope, aage barho", started, "User complaint text", "In scope", "safety_router -> intake")]}
 
@@ -170,8 +186,13 @@ def _extract_facts(text: str, extra: str = "") -> Dict[str, Any]:
 
     prior_yes = _contains(low, ["complaint ki thi", "complaint kar chuka",
                                  "complaint kar chuki", "helpline par call",
-                                 "call ki thi", "jawab nahi", "reply nahi",
-                                 "no reply", "already complained", "pehle bhi complaint"])
+                                 "call ki thi", "call ki", "customer care",
+                                 "customer service", "written complaint",
+                                 "complaint number", "bataya", "bata chuka",
+                                 "msg kia", "likh kar de", "jawab nahi",
+                                 "reply nahi", "reply nai", "no reply",
+                                 "no response", "already complained",
+                                 "pehle bhi complaint", "تحریری شکایت"])
     prior_no = _contains(low, ["pehli baar", "pehli dafa", "abhi tak complaint nahi",
                                 "complaint nahi ki", "first time"])
     if prior_yes:
@@ -288,9 +309,11 @@ def authority_router(state: ComplaintState) -> Dict[str, Any]:
     facts = state.get("facts", {})
     prior = bool(facts.get("prior_attempt"))
     text = state["raw_text"].lower()
-    unresolved = _contains(text, ["jawab nahi", "reply nahi", "no reply",
+    unresolved = _contains(text, ["jawab nahi", "reply nahi", "reply nai",
+                                  "no reply", "no response", "kuch nahi hua",
+                                  "nahi aya", "nahi aaya", "nai ayaa",
                                   "hal nahi", "resolve nahi", "unsatisfied",
-                                  "mutmain nahi"])
+                                  "mutmain nahi", "جواب نہیں", "nahi aata", "kat rahe"])
     level = 2 if (prior and unresolved) else 1
     # An explicit escalation from My Cases raises the level.
     level = max(level, int(state.get("escalation_level", 1)))
@@ -413,17 +436,29 @@ def drafter(state: ComplaintState) -> Dict[str, Any]:
     started = time.time()
     letter = _letter(state)
     method = "template"
-    polished = polish_letter(letter, state.get("facts", {}))
-    if polished:
-        letter, method = polished, "groq-llm-polished"
+    # LLM polish runs only when a key is present; PII is masked inside
+    # polish_letter_detailed before anything is sent to the API.
+    polish = polish_letter_detailed(letter, state.get("facts", {}))
+    if polish["text"]:
+        letter, method = polish["text"], "groq-llm-polished"
     facts = state.get("facts", {})
     summary = (f"Ye {state.get('category')} ki complaint hai"
                + (f" {facts['company']} ke khilaf" if facts.get("company") else "")
                + f". Level {state.get('escalation_level', 1)} par bhejni hai: "
                + f"{(state.get('authority') or {}).get('name', '')}. "
                "Letter tayyar hai, evidence checklist aur action plan bhi sath hai.")
+    versions = list(state.get("draft_versions", [])) + [{
+        "version": len(state.get("draft_versions", [])) + 1,
+        "method": method, "text": letter,
+    }]
     return {"draft": letter, "draft_urdu": _letter_urdu(state),
-            "draft_method": method, "summary_roman_urdu": summary,
+            "draft_method": method,
+            "llm_mode": "llm" if method == "groq-llm-polished" else "fallback",
+            "llm_fallback_reason": polish["error"],
+            "pii_masked_count": polish["masked_count"],
+            "pii_missing_tokens": polish["missing_tokens"],
+            "draft_versions": versions,
+            "summary_roman_urdu": summary,
             "trace": [_trace("Drafter", f"letter likha ({method})", started,
                              "Facts + authority + tone", "English letter + Urdu letter",
                              "drafter -> critic")]}
@@ -452,7 +487,12 @@ def critic(state: ComplaintState) -> Dict[str, Any]:
         issues.append("Clear request (kya chahiye) missing hai")
     passed = not issues
     revisions = state.get("revision_count", 0) + (0 if passed else 1)
+    history = list(state.get("critic_history", [])) + [{
+        "round": len(state.get("critic_history", [])) + 1,
+        "passed": passed, "issues": list(issues),
+    }]
     return {"critic_passed": passed, "critic_issues": issues,
+            "critic_history": history,
             "revision_count": revisions,
             "needs_review": (not passed and revisions >= MAX_REVISIONS),
             "trace": [_trace("Critic", "pass" if passed else f"issues: {issues}", started, "Draft letter + facts", "Pass" if passed else f"Revision needed: {issues}", "critic -> action_planner" if passed else "critic -> drafter (revision loop)")]}
