@@ -1,1 +1,136 @@
-{"categories":{"banking":[{"channel":"Approach your bank first in writing through its helpline, branch, app, or complaint unit, and keep the complaint number and copies of correspondence. The SBP Sunwai portal also routes general banking complaints to the bank first.","level":1,"name":"Your bank's Complaint Management Unit (first forum)","source_url":"https://sunwai.sbp.org.pk/about-us.html","verification_status":"official SBP Sunwai about page checked; it describes banks/MFBs/DFIs as the first forum.","verified_on":"2026-12-10"},{"channel":"Official SBP Sunwai guidance: if the bank does not reply within 45 days or you are unsatisfied with the outcome, you can lodge a complaint with Banking Mohtasib Pakistan. Sunwai can route the complaint; BMP also has its own complaint procedure. Microfinance banks are handled by SBP as the second forum, per Sunwai guidance.","level":2,"name":"Banking Mohtasib Pakistan (second forum) via SBP Sunwai or BMP","source_url":"https://sunwai.sbp.org.pk/faq.html","verification_status":"official SBP Sunwai FAQ checked, including the 45-day wording. BMP site: http://www.bankingmohtasib.gov.pk/","verified_on":"2026-12-10"}],"electricity":[{"channel":"Register the complaint with your own distribution company first and keep the complaint number. K-Electric lists 118 and 021-99000 for complaints/queries and customer.care@ke.com.pk on its official site.","level":1,"name":"Your electricity distribution company (for Karachi: K-Electric)","source_url":"https://ke.com.pk/report-theft/","verification_status":"official page checked; K-Electric contact details shown there. Other distribution companies: use the contact details on your bill or company website.","verified_on":"2026-12-10"},{"channel":"If the distribution company does not resolve the grievance, NEPRA's official material advises approaching the distribution company first, then filing an online complaint through NEPRA's Complaint Management System.","level":2,"name":"NEPRA (National Electric Power Regulatory Authority)","source_url":"https://nepra.org.pk/CAD-Database/CMS-CAD/tcomplaint.php","verification_status":"official NEPRA complaint system page checked; start from nepra.org.pk if the direct link changes.","verified_on":"2026-12-10"}],"telecom":[{"channel":"Complain to your operator first through its helpline, app, website, or service centre, and keep the complaint/reference number with date and time.","level":1,"name":"Your telecom operator / internet provider","source_url":"https://www.pta.gov.pk/category/contact-details-of-telecom-licenses-598675071-2023-05-30","verification_status":"official PTA page listing operator complaint contact modes checked; operator details can change, confirm on the operator's own site.","verified_on":"2026-12-10"},{"channel":"If the operator does not resolve the complaint or the reply is unsatisfactory, register the complaint with PTA through its official complaint channel and quote the operator reference number.","level":2,"name":"PTA (Pakistan Telecommunication Authority) Complaint Management System","source_url":"https://www.pta.gov.pk/category/register-complaint-to-pta-683510208-2025-09-29","verification_status":"official PTA register-complaint page checked.","verified_on":"2026-12-10"}]},"kb_version":"1.0","note":"Company-first, regulator-second. Every entry links to an official page checked on the verified_on date. No phone number, email, deadline, or legal claim is included unless it appeared on the official source listed."}
+{
+  "kb_version": "2.0",
+  "note": "Three levels: 1 informal/helpline/company support, 2 formal written company complaint, 3 regulator/consumer body. Entries link to official pages checked on verified_on. Ecommerce seller/platform entries have no single official source and are labelled unverified guidance; provincial consumer bodies vary by province. No contact detail is included unless it appeared on the official source listed.",
+  "categories": {
+    "electricity": [
+      {
+        "level": 1,
+        "name": "Your electricity distribution company helpline/support (for Karachi: K-Electric)",
+        "channel": "Register the complaint with your distribution company first and keep the complaint number. K-Electric lists 118 and 021-99000 for complaints/queries and customer.care@ke.com.pk on its official site.",
+        "source_url": "https://ke.com.pk/report-theft/",
+        "verification_status": "official page checked; K-Electric contact details shown there. Other distribution companies: use contact details on your bill or company website.",
+        "verified_on": "2026-12-10"
+      },
+      {
+        "level": 2,
+        "name": "Your electricity distribution company formal written complaint",
+        "channel": "Submit a formal written complaint to your distribution company's complaints/customer service office or official complaint channel, attach bill/meter evidence, and keep the complaint number and copies.",
+        "source_url": "https://ke.com.pk/report-theft/",
+        "verification_status": "official K-Electric page checked for company complaint contact route; formal written step is the escalation sequence, confirm your own distribution company's office/channel on its official site or bill.",
+        "verified_on": "2026-12-10"
+      },
+      {
+        "level": 3,
+        "name": "NEPRA (National Electric Power Regulatory Authority)",
+        "channel": "If the distribution company does not resolve the grievance after formal complaint, NEPRA's official material advises approaching the distribution company first, then filing an online complaint through NEPRA's Complaint Management System.",
+        "source_url": "https://nepra.org.pk/CAD-Database/CMS-CAD/tcomplaint.php",
+        "verification_status": "official NEPRA complaint system page checked; start from nepra.org.pk if the direct link changes.",
+        "verified_on": "2026-12-10"
+      }
+    ],
+    "gas": [
+      {
+        "level": 1,
+        "name": "Your gas company helpline/support (SSGC / SNGPL)",
+        "channel": "For emergencies and complaints SSGC lists call center 1199 round the clock; SNGPL official site also lists 1199 and Lodge Complaint. Keep the complaint number. Gas leak ho to pehle safety aur foran helpline.",
+        "source_url": "https://www.ssgc.com.pk/web/?page_id=111824",
+        "verification_status": "official SSGC FAQ checked (1199 round the clock). SNGPL official guidelines page also checked: https://www.sngpl.com.pk/page.jsp?pgids=4265&pgname=PAGES_NAME_a&secs=ss7xa852op845&cats=ct456712337&artcl=artuyh709123465",
+        "verified_on": "2026-12-11"
+      },
+      {
+        "level": 2,
+        "name": "Your gas company formal written complaint (SSGC / SNGPL)",
+        "channel": "Submit a formal written complaint through your gas company's official complaint form, customer facilitation/service centre, or official email channel shown on its website; attach bill/meter evidence and keep the complaint number.",
+        "source_url": "https://www.ssgc.com.pk/web/?page_id=5472",
+        "verification_status": "official SSGC Public Complaints Resolution Mechanism page checked. SNGPL official contact page lists billing@sngpl.com.pk and customerservices@sngpl.com.pk: https://www.sngpl.com.pk/page.jsp?pgids=0&pgname=contact+us",
+        "verified_on": "2026-12-11"
+      },
+      {
+        "level": 3,
+        "name": "OGRA (Oil and Gas Regulatory Authority)",
+        "channel": "If the gas company does not give desired redress after your complaint, OGRA's official complaint form says complaints must be submitted within 90 days of lodging the complaint with the licensee (SNGPL/SSGCL), with supporting documents such as NIC, gas bill and licensee review decision.",
+        "source_url": "https://complaint.ogra.org.pk/complaint",
+        "verification_status": "official OGRA complaint form checked, including 90-day and supporting-document wording. Consumer affairs overview: https://www.ogra.org.pk/consumer-affairs",
+        "verified_on": "2026-12-11"
+      }
+    ],
+    "telecom": [
+      {
+        "level": 1,
+        "name": "Your telecom operator / internet provider support/helpline",
+        "channel": "Complain to your operator first through its helpline, app, website, or service centre, and keep the complaint/reference number with date and time.",
+        "source_url": "https://www.pta.gov.pk/category/contact-details-of-telecom-licenses-598675071-2023-05-30",
+        "verification_status": "official PTA page listing operator complaint contact modes checked; operator details can change, confirm on the operator's own site.",
+        "verified_on": "2026-12-10"
+      },
+      {
+        "level": 2,
+        "name": "Your telecom operator / internet provider formal written complaint",
+        "channel": "Submit a formal written complaint to your operator/ISP through its official complaint channel, quote the earlier reference number, attach bill/screenshot evidence, and keep copies.",
+        "source_url": "https://www.pta.gov.pk/category/contact-details-of-telecom-licenses-598675071-2023-05-30",
+        "verification_status": "official PTA operator-contact page checked; formal written step is the escalation sequence, confirm your operator's written channel on its official site.",
+        "verified_on": "2026-12-10"
+      },
+      {
+        "level": 3,
+        "name": "PTA (Pakistan Telecommunication Authority) Complaint Management System",
+        "channel": "If the operator does not resolve the complaint or the reply is unsatisfactory after formal complaint, register the complaint with PTA through its official complaint channel and quote the operator reference number.",
+        "source_url": "https://www.pta.gov.pk/category/register-complaint-to-pta-683510208-2025-09-29",
+        "verification_status": "official PTA register-complaint page checked.",
+        "verified_on": "2026-12-10"
+      }
+    ],
+    "banking": [
+      {
+        "level": 1,
+        "name": "Your bank helpline/branch/app support (first contact)",
+        "channel": "Approach your bank first through its helpline, branch, app, or complaint unit, and keep the complaint number and copies of correspondence. The SBP Sunwai portal also routes general banking complaints to the bank first.",
+        "source_url": "https://sunwai.sbp.org.pk/about-us.html",
+        "verification_status": "official SBP Sunwai about page checked; it describes banks/MFBs/DFIs as the first forum.",
+        "verified_on": "2026-12-10"
+      },
+      {
+        "level": 2,
+        "name": "Your bank's Complaint Management Unit (formal written complaint)",
+        "channel": "Submit a formal written complaint to your bank's complaint management unit, attach statement/transaction evidence, and keep the complaint number and correspondence copies.",
+        "source_url": "https://sunwai.sbp.org.pk/about-us.html",
+        "verification_status": "official SBP Sunwai about page checked for bank-first forum; formal written step is the escalation sequence, confirm your bank's complaint unit channel on its official site.",
+        "verified_on": "2026-12-10"
+      },
+      {
+        "level": 3,
+        "name": "Banking Mohtasib Pakistan (second forum) via SBP Sunwai or BMP",
+        "channel": "Official SBP Sunwai guidance: if the bank does not reply within 45 days or you are unsatisfied with the outcome, you can lodge a complaint with Banking Mohtasib Pakistan. Sunwai can route the complaint; BMP also has its own complaint procedure. Microfinance banks are handled by SBP as the second forum, per Sunwai guidance.",
+        "source_url": "https://sunwai.sbp.org.pk/faq.html",
+        "verification_status": "official SBP Sunwai FAQ checked, including the 45-day wording. BMP site: http://www.bankingmohtasib.gov.pk/",
+        "verified_on": "2026-12-10"
+      }
+    ],
+    "ecommerce": [
+      {
+        "level": 1,
+        "name": "Seller / platform / courier support (first contact)",
+        "channel": "Contact seller, platform or courier support through the order page/app first; keep order ID, tracking, chat screenshots and payment proof. Ye general guidance hai, kisi ek official source se verified nahi.",
+        "source_url": null,
+        "verification_status": "unverified guidance: no single official source covers all sellers/platforms; confirm channel in your order/app.",
+        "verified_on": null
+      },
+      {
+        "level": 2,
+        "name": "Seller / platform / courier formal written complaint",
+        "channel": "Submit a formal written complaint to the seller/platform/courier through its official support email/form shown in the app/order page; attach order, payment and product/parcel evidence and keep copies. Ye general guidance hai.",
+        "source_url": null,
+        "verification_status": "unverified guidance: confirm the seller/platform/courier written channel from its official app/website before sending.",
+        "verified_on": null
+      },
+      {
+        "level": 3,
+        "name": "Provincial Consumer Protection Council / District Consumer Court (confirm your province)",
+        "channel": "Consumer protection is provincial: confirm the correct council/court and procedure for your province before filing. Punjab example: Punjab Consumer Protection Council says a consumer can submit a case/claim to the Consumer Court and may also complain to the Authority (DC) for specified violations. Do not assume Punjab procedure applies everywhere.",
+        "source_url": "https://cpd.gop.pk/profile",
+        "verification_status": "official Punjab Consumer Protection Council profile checked as an example only; other provinces have their own laws/bodies, confirm officially for your province.",
+        "verified_on": "2026-12-11"
+      }
+    ]
+  }
+}
