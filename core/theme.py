@@ -1,4 +1,4 @@
-"""Shikayat Saathi v9 FINAL UI FREEZE theme: navy ink on warm cream.
+"""Shikayat Saathi v11 Urdu Nastaliq bugfix theme: navy ink on warm cream.
 
 Design rule: few things, large, surrounded by space. Cream page, navy
 structure, magenta only for the current step or the one main action.
@@ -31,20 +31,18 @@ PALETTE = TOKENS
 FONT_IMPORT = (
     "@import url('https://fonts.googleapis.com/css2?"
     "family=Plus+Jakarta+Sans:wght@400;500;600;700;800"
-    "&family=Noto+Naskh+Arabic:wght@400;500;600;700"
-    "&family=Gulzar"
     "&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');"
 )
 
 _STATIC_CSS = """
 body{font-size:22px;}
-html,body,.stApp{font-family:'Plus Jakarta Sans',system-ui,'Segoe UI',sans-serif!important;}
+html,body,.stApp{font-family:'Plus Jakarta Sans','Noto Nastaliq Urdu',system-ui,'Segoe UI',sans-serif!important;}
 .stApp{background:var(--bg)!important;color:var(--text)!important;font-size:22px;}
 [data-testid="stAppViewContainer"],[data-testid="stMain"]{background:transparent!important;color:var(--text)!important;}
 .block-container{max-width:min(1320px,96vw)!important;padding:1rem clamp(1rem,2.4vw,2.5rem) 4rem!important;}
 footer,#MainMenu,[data-testid="stToolbar"]{visibility:hidden;height:0;}
 header[data-testid="stHeader"]{background:transparent!important;}
-h1,h2,h3,h4{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;color:var(--text)!important;letter-spacing:-.02em;}
+h1,h2,h3,h4{font-family:'Plus Jakarta Sans','Noto Nastaliq Urdu',system-ui,sans-serif!important;color:var(--text)!important;letter-spacing:-.02em;}
 h1{font-size:clamp(48px,5vw,64px)!important;line-height:1.05!important;font-weight:800!important;}
 h2{font-size:clamp(34px,3vw,40px)!important;line-height:1.15!important;font-weight:800!important;}
 h3{font-size:clamp(28px,2.4vw,34px)!important;line-height:1.2!important;font-weight:800!important;}
@@ -79,6 +77,7 @@ hr{border-color:var(--border)!important;border-width:2px!important;}
 [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) p{color:var(--primary)!important;}
 [data-testid="stSidebar"] [data-testid="stRadio"] label>div:first-child,[data-testid="stSidebar"] [data-testid="stRadio"] label>span:first-child{display:none!important;}
 [data-testid="stSidebar"] [data-testid="stRadio"] input{position:absolute!important;opacity:0!important;width:0!important;height:0!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:last-child p{font-family:'Plus Jakarta Sans','Noto Nastaliq Urdu',sans-serif!important;line-height:2!important;padding-block:4px;}
 /* Sidebar nav buttons */
 [data-testid="stSidebar"] .stButton>button{width:100%;justify-content:flex-start!important;text-align:left!important;background:transparent!important;color:var(--cream)!important;border:2px solid transparent!important;min-height:60px;font-size:21px!important;padding:12px 16px!important;margin:4px 0;}
 [data-testid="stSidebar"] .stButton>button:hover{background:rgba(255,255,255,.10)!important;border-color:rgba(244,239,230,.4)!important;color:#fff!important;}
@@ -88,7 +87,7 @@ hr{border-color:var(--border)!important;border-width:2px!important;}
 [data-testid="stSidebar"] [class*="st-key-nav_"][class*="_active"] button p{color:#fff!important;}
 
 /* Buttons and inputs: projector size. */
-.stButton>button,.stDownloadButton>button,.stLinkButton>a{min-height:60px;border-radius:12px!important;border:2px solid var(--primary)!important;background:var(--card)!important;color:var(--primary)!important;font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-weight:800!important;font-size:21px!important;line-height:1.3!important;padding:14px 22px!important;white-space:normal!important;box-shadow:0 3px 10px rgba(20,33,61,.08)!important;}
+.stButton>button,.stDownloadButton>button,.stLinkButton>a{min-height:60px;border-radius:12px!important;border:2px solid var(--primary)!important;background:var(--card)!important;color:var(--primary)!important;font-family:'Plus Jakarta Sans','Noto Nastaliq Urdu',system-ui,sans-serif!important;font-weight:800!important;font-size:21px!important;line-height:1.3!important;padding:14px 22px!important;white-space:normal!important;box-shadow:0 3px 10px rgba(20,33,61,.08)!important;}
 .stButton>button p,.stDownloadButton>button p,.stLinkButton>a p{color:inherit!important;font-weight:800!important;font-size:21px!important;line-height:1.3!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;}
 .stButton>button:hover,.stDownloadButton>button:hover,.stLinkButton>a:hover{background:#EEF0F7!important;border-color:var(--primary-hover)!important;color:var(--primary-hover)!important;}
 .stButton>button[kind="primary"],.stButton>button[data-testid="stBaseButton-primary"],.stFormSubmitButton>button[kind="primaryFormSubmit"],button[data-testid="stBaseButton-primaryFormSubmit"]{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;font-size:22px!important;min-height:64px!important;box-shadow:0 10px 24px rgba(181,23,107,.22)!important;}
@@ -182,10 +181,10 @@ hr{border-color:var(--border)!important;border-width:2px!important;}
 @media(prefers-reduced-motion:reduce){.ss-step.active{animation:none;}}
 
 /* Urdu */
-.ss-urdu-text,.urdu-text{font-family:'Noto Naskh Arabic','Noto Nastaliq Urdu',serif!important;direction:rtl;text-align:right;line-height:2.2!important;font-size:26px!important;color:var(--text);}
+.ss-urdu-text,.urdu-text{font-family:'Plus Jakarta Sans','Noto Nastaliq Urdu',sans-serif!important;direction:rtl;text-align:right;line-height:2.3!important;font-size:26px!important;color:var(--text);padding-block:.18em;overflow:visible;}
 .ss-paper *,[data-testid="stMarkdownContainer"] .ss-paper p{color:#1A1A1A!important;}
 .ss-paper{background:var(--paper);color:#1A1A1A;border:2px solid var(--border);border-radius:10px 10px 18px 18px;padding:36px 42px;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.7;box-shadow:0 16px 38px rgba(20,33,61,.16);white-space:pre-wrap;}
-.ss-paper.ss-urdu{font-family:'Gulzar','Noto Nastaliq Urdu','Noto Naskh Arabic',serif;direction:rtl;text-align:right;line-height:2.2;font-size:30px;white-space:pre-wrap;}
+.ss-paper.ss-urdu{font-family:'Plus Jakarta Sans','Noto Nastaliq Urdu',sans-serif;direction:rtl;text-align:right;line-height:2.35;font-size:30px;white-space:pre-wrap;padding-top:48px;padding-bottom:48px;overflow:visible;}
 @media(max-width:900px){
   .block-container{max-width:98vw!important;padding-inline:14px!important;}
   [data-testid="stSidebar"]{min-width:272px!important;width:86vw!important;}
@@ -197,16 +196,116 @@ hr{border-color:var(--border)!important;border-width:2px!important;}
 }
 """
 
+_URDU_CSS = """
+/* v11: Urdu mode uses Noto Nastaliq Urdu throughout, with room for its
+   tall ascenders/descenders so labels, buttons and cards do not clip. */
+html,body,.stApp,h1,h2,h3,h4,[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,label,[data-testid="stWidgetLabel"] p,
+.stButton>button,.stButton>button p,.stDownloadButton>button,
+.stDownloadButton>button p,.stLinkButton>a,.stLinkButton>a p,
+.stTextArea textarea,.stTextInput input,.stSelectbox div[data-baseweb="select"]>div,
+.stTabs [data-baseweb="tab"],[data-testid="stAlert"] p,
+[data-testid="stChatMessage"] p,[data-testid="stExpander"] summary p,
+.stCheckbox label p,[data-testid="stRadio"] label p,
+.ss-hero .ss-sub,.ss-supported,.ss-chip,.ss-card,.ss-card-title,.ss-card-body,
+.ss-guide-head p,.ss-stop-label,.ss-step-label,.ss-detail,.ss-sidebar-note,
+.card,.badge,.tl-body p,.agent,.agent small,.stepper-title,.step-row strong,
+.step-chip,.small,.agentcard p,.guide-empty,.ss-cat-heading,.ss-cat-name,
+.ss-cat-example,.ss-cat-path,.ss-privacy,.ss-tone-label,.ss-step-item,.ss-footer{
+  font-family:'Plus Jakarta Sans','Noto Nastaliq Urdu',sans-serif!important;
+  letter-spacing:0!important;
+}
+[data-testid="stMain"] h1,[data-testid="stMain"] h2,[data-testid="stMain"] h3,
+[data-testid="stMain"] h4,[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,label,[data-testid="stWidgetLabel"] p,
+.ss-hero,.ss-card,.card,.guide-empty,.ss-footer,.ss-privacy,.ss-tone-label,
+.ss-cat-heading,.ss-cat-name,.ss-cat-example,.ss-cat-path{
+  direction:rtl!important;text-align:right!important;
+}
+[data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li,
+.ss-card-body,.card,.tl-body p,.agentcard p,.guide-empty,.ss-guide-head p{
+  line-height:2.15!important;padding-block:.12em;
+}
+h1{line-height:1.85!important;padding-block:.12em;}
+h2,h3,h4{line-height:1.95!important;padding-block:.12em;}
+label,[data-testid="stWidgetLabel"] p,.ss-tone-label,.ss-cat-heading{
+  line-height:2!important;padding-block:.14em;
+}
+.stCaption,[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p,
+.ss-supported,.ss-privacy,.ss-footer,.small,.agent small{
+  line-height:2.05!important;padding-block:.12em;
+}
+.ss-hero .ss-sub{line-height:2.15!important;padding-block:.14em;}
+.ss-chip,.badge,.step-chip,.ss-detail{line-height:1.95!important;padding-top:12px!important;padding-bottom:12px!important;}
+.stButton>button,.stDownloadButton>button,.stLinkButton>a{
+  min-height:74px!important;height:auto!important;line-height:1.95!important;
+  padding:16px 22px!important;overflow:visible!important;
+}
+.stButton>button p,.stDownloadButton>button p,.stLinkButton>a p{
+  line-height:1.95!important;padding-block:.1em;overflow:visible!important;
+}
+[class*="st-key-tone_"] button,[class*="st-key-run_complaint"] button,
+[class*="st-key-demo_home"] button,[class*="st-key-category_"] button,
+[class*="st-key-guide_"][class*="_quick_"] button,
+[class*="st-key-open_guide_home"] button{
+  min-height:76px!important;height:auto!important;padding-top:16px!important;padding-bottom:16px!important;
+}
+[data-testid="stSidebar"] .stButton>button{
+  min-height:74px!important;text-align:right!important;justify-content:flex-end!important;
+}
+[data-testid="stSidebar"] .stButton>button>div{
+  justify-content:flex-end!important;text-align:right!important;
+}
+[data-testid="stSidebar"] .stButton>button p{
+  text-align:right!important;line-height:1.95!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{min-height:64px;padding-block:14px;}
+.ss-sidebar-note{line-height:2.05!important;text-align:right;}
+.stTextArea textarea{
+  direction:rtl!important;text-align:right!important;line-height:2.15!important;
+  min-height:220px!important;padding:26px 22px!important;
+}
+.stTextInput input{
+  direction:rtl!important;text-align:right!important;line-height:2!important;
+  min-height:74px!important;height:auto!important;padding:16px 18px!important;
+}
+.stTextInput>div,.stTextInput>div>div,.stTextInput .react-aria-TextField,
+.stTextInput .react-aria-TextField>div,.stTextInput div[data-baseweb="input"]{
+  min-height:74px!important;height:auto!important;
+}
+.stTextArea textarea::placeholder,.stTextInput input::placeholder{
+  font-family:'Plus Jakarta Sans','Noto Nastaliq Urdu',sans-serif!important;line-height:2!important;
+}
+[data-testid="stChatMessage"]{padding-top:18px;padding-bottom:18px;}
+[data-testid="stChatMessage"] p{line-height:2.15!important;text-align:right;direction:rtl;padding-block:.12em;}
+.stTabs [data-baseweb="tab"]{min-height:74px;line-height:1.95!important;padding-block:16px;}
+[data-testid="stExpander"] summary{min-height:74px;padding-block:14px;}
+[data-testid="stExpander"] summary p{line-height:1.95!important;text-align:right;direction:rtl;}
+.stCheckbox label,.stRadio label,[data-testid="stRadio"] label{min-height:64px;}
+.stCheckbox label p,[data-testid="stRadio"] label p{line-height:2!important;padding-block:.1em;}
+.ss-cat-example{min-height:0!important;line-height:2.05!important;padding-block:.12em;}
+.ss-cat-name,.ss-cat-path{line-height:2!important;padding-block:.12em;}
+[class*="st-key-catcard_"]{padding-top:30px;padding-bottom:30px;}
+.ss-steps{direction:rtl;}
+.ss-step-item{line-height:2!important;padding-block:.1em;}
+.ss-stop-label,.ss-step-label{line-height:2!important;padding-block:.1em;}
+.ss-ladder{direction:rtl;}
+"""
 
-def _build_css() -> str:
+
+def _build_css(language: str = "roman") -> str:
     root = ":root{" + "".join(
         f"--{name}:{value};" for name, value in TOKENS.items()) + "}"
-    return FONT_IMPORT + root + _STATIC_CSS
+    css = FONT_IMPORT + root + _STATIC_CSS
+    if language == "ur":
+        css += _URDU_CSS
+    return css
 
 
-def inject_theme() -> None:
-    """Apply the v9 frozen navy-on-cream theme. Call once near the top."""
-    st.markdown(f"<style>{_build_css()}</style>", unsafe_allow_html=True)
+def inject_theme(language: str = "roman") -> None:
+    """Apply the frozen theme; Urdu mode uses Noto Nastaliq Urdu."""
+    st.markdown(f"<style>{_build_css(language)}</style>",
+                unsafe_allow_html=True)
 
 
 def show(markup: str) -> None:

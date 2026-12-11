@@ -110,10 +110,11 @@ def build_printable_html(state: Dict[str, Any]) -> str:
 <html lang="en"><head><meta charset="utf-8">
 <title>Shikayat Saathi Case Report</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
 body{{font-family:Arial,sans-serif;color:#14213D;background:#F4EFE6;max-width:900px;margin:32px auto;padding:0 24px;line-height:1.55;font-size:19px}}
 h1{{color:#1B2A5C}} .card{{background:#FFFFFF;border:2px solid #CFC4B0;border-radius:14px;padding:20px;margin:16px 0}}
 .letter{{white-space:pre-wrap;background:#FFFDF8;color:#1A1A1A;border:2px solid #CFC4B0;padding:24px;font-family:Georgia,serif}}
-.urdu{{direction:rtl;text-align:right;white-space:pre-wrap;font-family:'Gulzar','Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:28px;line-height:2.2}}
+.urdu{{direction:rtl;text-align:right;white-space:pre-wrap;font-family:'Noto Nastaliq Urdu',serif;font-size:28px;line-height:2.35;padding-top:36px;padding-bottom:36px}}
 table{{border-collapse:collapse;width:100%}}td,th{{border:2px solid #CFC4B0;padding:10px;text-align:left;background:#FFFFFF}}
 @media print{{button{{display:none}}}}
 </style></head><body>
