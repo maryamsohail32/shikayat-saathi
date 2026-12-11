@@ -261,3 +261,7 @@ textbox and selected category without scrolling. The main flow remains
 hero, textbox, tone pills, magenta CTA + Demo, then result/letter
 directly below. Slider copy is language-aware in Roman Urdu, English
 and Urdu Nastaliq.
+
+## v13 changes (11 Dec 2026): voice complaint input
+
+High-level flow adds an optional input adapter before the existing LangGraph workflow: microphone recording or audio upload -> explicit transcribe click -> Groq Whisper -> transcript in complaint textbox -> user review/edit -> existing 9-agent graph. Voice is not a graph node and does not change state schema, routing, authority KB, or submission behaviour. If transcription is unavailable, the typed path remains fully available.

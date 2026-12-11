@@ -109,7 +109,7 @@ refer-out message deta hai.
 ## 12. Release plan
 
 - v4: 5 categories, 3 levels, text input, letter + plan + trace, SQLite cases.
-- Future: voice input,
+- Future: blind evaluation, usability test, deployment,
   WhatsApp interface, Postgres + FastAPI backend.
 
 ## 13. Outstanding experience requirements
@@ -323,3 +323,7 @@ textbox and selected category without scrolling. The main flow remains
 hero, textbox, tone pills, magenta CTA + Demo, then result/letter
 directly below. Slider copy is language-aware in Roman Urdu, English
 and Urdu Nastaliq.
+
+## v13 changes (11 Dec 2026): voice complaint input
+
+Requirement added for users who cannot write/type a complaint: a prominent language-aware "Bol kar shikayat likhein" section sits directly above the complaint textbox in the main flow. The user records with the mic or uploads wav/mp3/m4a/ogg/webm audio, explicitly clicks transcribe, reviews/edits the transcript in the textbox, chooses tone, and only then runs the agents. Success criteria: no auto-submit, no fake transcript, clear no-key/API-failure message, typed flow unchanged. Limitation: voice transcription needs a Groq API key and internet; accents, noise, and place/company names can cause transcript errors, so human review is required.

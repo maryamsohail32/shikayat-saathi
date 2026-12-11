@@ -297,3 +297,7 @@ textbox and selected category without scrolling. The main flow remains
 hero, textbox, tone pills, magenta CTA + Demo, then result/letter
 directly below. Slider copy is language-aware in Roman Urdu, English
 and Urdu Nastaliq.
+
+## v13 changes (11 Dec 2026): voice complaint input
+
+A compact cream/navy voice card sits directly above the complaint textbox so the flow stays straight: speak/upload, transcribe, review text, tone, magenta CTA. Heading is "Bol kar shikayat likhein" (language-aware, Nastaliq in Urdu mode), with large Record/Upload pill choices, large audio control, and a large primary transcribe button. Privacy copy states audio is sent only after record/upload plus button click and warns not to speak CNIC/OTP/PIN/full account numbers. Success copy tells the user to read/correct the transcript before running agents. The examples slider, projector sizes, and one-magenta-CTA hierarchy remain unchanged.

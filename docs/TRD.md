@@ -308,3 +308,7 @@ textbox and selected category without scrolling. The main flow remains
 hero, textbox, tone pills, magenta CTA + Demo, then result/letter
 directly below. Slider copy is language-aware in Roman Urdu, English
 and Urdu Nastaliq.
+
+## v13 changes (11 Dec 2026): voice complaint input
+
+`core/voice.py: transcribe_audio(audio_bytes, filename, language)` validates non-empty audio, supported extension (wav/mp3/m4a/ogg/webm), and 25 MB maximum before calling Groq Whisper. Model defaults to `whisper-large-v3` and can be overridden with `GROQ_WHISPER_MODEL`; the key comes only from `GROQ_API_KEY` in `.env` and is never logged/shown. Language hint is `ur` for Roman Urdu/Urdu UI and `en` for English UI. The UI uses `st.audio_input` for mic recording with file-upload fallback. Audio leaves the machine only on explicit transcribe click. Errors return stable codes (`no_key`, `api_error`, `empty_transcript`, `unsupported_format`, `too_large`, `empty_audio`) mapped to friendly localized messages. Transcript text fills `complaint_text` for review; LangGraph state and submission behaviour are unchanged.

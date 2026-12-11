@@ -453,3 +453,7 @@ textbox and selected category without scrolling. The main flow remains
 hero, textbox, tone pills, magenta CTA + Demo, then result/letter
 directly below. Slider copy is language-aware in Roman Urdu, English
 and Urdu Nastaliq.
+
+## v13 changes (11 Dec 2026): voice complaint input
+
+Module: `core/voice.py`. `transcribe_audio(audio_bytes, filename, language)` inputs raw bytes, original filename for extension validation, and UI language (`roman`/`en`/`ur`); outputs `{text, error, model}`. It rejects empty/unsupported/over-25MB audio before any API call, returns `no_key` without inventing a transcript, maps Groq exceptions to `api_error` without surfacing exception text, and returns `empty_transcript` for blank Whisper output. UI function `render_voice_input()` in `app.py` renders record/upload mode pills, `st.audio_input` or `st.file_uploader`, audio preview, transcribe button, localized notices, and privacy copy. On success it sets `st.session_state.complaint_text` before the textbox widget is created; it does not call `run_new_case`.
