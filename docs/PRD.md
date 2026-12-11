@@ -252,7 +252,7 @@ Full dark UI applied: background `#06110D`, card `#12291F`, text `#F2F8F5`, seco
 
 Palette replaced across theme, diagram, pipeline, mode badge and `.streamlit/config.toml`: page `#F4EFE6`, white cards with 2px `#CFC4B0` borders and shadow, text `#14213D`, secondary `#4A5675`, navy primary `#1B2A5C`, magenta accent `#B5176B` only for the active step or one main CTA per screen, success `#1F7A4D` only for ticks/small labels, error `#B3261E` with text, letter paper `#FFFDF8`. Solid navy hero and sidebar with cream text; rail motif is navy done, magenta active, empty pending. Green removed from UI code and config.
 
-Typography is one UI family, Plus Jakarta Sans, at projector sizes: body 22px, buttons/chips 20px, captions minimum 18px, section headings 34-40px, hero 56-64px, button height about 60px. Urdu UI uses Noto Naskh Arabic; Urdu letter uses Gulzar/Noto Nastaliq at 30px with line-height 2.2 RTL. Fonts load from Google Fonts with system fallbacks, so open once online before an offline demo.
+Typography is one UI family, Plus Jakarta Sans, at projector sizes: body 22px, buttons/chips 20px, captions minimum 18px, section headings 34-40px, hero 56-64px, button height about 60px. Urdu UI, guide, labels, buttons and Urdu letter use Noto Nastaliq Urdu 400/600/700 RTL with generous line-height (letter 30px, line-height 2.35). Fonts load from Google Fonts with system fallbacks, so open once online before an offline demo.
 
 Home first screen is reduced to mode/PII badges, small Help button, compact navy hero, large complaint box with placeholder, one magenta “Shikayat tayyar karo” CTA, secondary outline Demo, supported-categories line and one even example row. Sidebar contains only four navigation buttons, a small RU/EN/Urdu language pill, mode badge and disclaimer; active navigation is correct and Guide highlights no menu item. Guide is a wide chat with greeting bubble, equal-height quick replies, large input and Ask button in one row, consistent language, masking and legal disclaimer. Pipeline rows are large with navy ticks and one magenta active step; letter paper, escalation ladder, Agent Trace conditional cards, evaluation metrics and How It Works diagram use the same tokens. Copy never claims the app sends or submits a complaint; verified-source claims appear only where the KB has `verified_on`, and ecommerce guidance stays labelled unverified where applicable.
 
@@ -291,3 +291,19 @@ where the KB entry has `source_url` and `verified_on`; ecommerce
 Level 1-2 remain labelled unverified guidance. `docs/Testing_Plan.md`
 was added and `docs/LLD.md` completed against the actual code.
 
+## v11 changes (11 Dec 2026): Urdu Nastaliq font bugfix
+
+Bug fix only, UI otherwise frozen. All Urdu text now uses **Noto Nastaliq
+Urdu 400/600/700** from Google Fonts: Urdu UI toggle, sidebar, labels,
+buttons, category cards, Saathi Guide, Urdu summary/letter blocks and the
+printable Urdu letter. Urdu remains RTL/right-aligned where appropriate,
+with larger line-height and button/input/card padding so Nastaliq does not
+clip. English/Roman UI typography is unchanged.
+
+Home/result flow is straight and linear: left sidebar navigation stays;
+the main column runs hero, complaint textbox, tone pills, magenta CTA +
+Demo, then clarification/result letter directly below. Category/example
+options live in a right-side panel beside the textbox as compact clickable
+rows (icon, name, example, path); clicking fills the textbox without
+scrolling down and back up. The 5-step strip is a footer and does not
+interrupt the flow. Columns stack on narrow screens.
