@@ -110,8 +110,8 @@ CSS = """
 [class*="st-key-guide_"][class*="_quick_"] button{min-height:76px!important;height:100%;font-size:20px!important;padding:16px 18px!important;}
 [class*="st-key-guide_"][class*="_quick_"] button p{font-size:20px!important;}
 [class*="st-key-open_guide_home"] button{min-height:56px!important;}
-/* v11 straight flow: main complaint column + right examples panel. */
-[class*="st-key-examples_panel"]{position:sticky;top:16px;background:#FFFCF6;border:2px solid #CFC4B0;border-radius:20px;padding:22px;box-shadow:0 8px 24px rgba(20,33,61,.08);}
+/* v12 approved slider: main complaint column + right examples slider. */
+[class*="st-key-examples_panel"]{position:sticky;top:16px;background:#FFFCF6;border:2px solid #CFC4B0;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(20,33,61,.08);}
 [class*="st-key-examples_panel"] .ss-cat-heading{font-size:29px;margin:0 0 16px;line-height:1.35;}
 [class*="st-key-examples_panel"] [class*="st-key-catcard_"]{padding:16px 18px;margin-bottom:14px;border-radius:16px;}
 [class*="st-key-examples_panel"] [class*="st-key-catcard_"]>div{gap:7px;}
@@ -119,6 +119,18 @@ CSS = """
 [class*="st-key-examples_panel"] .ss-cat-name{font-size:25px;}
 [class*="st-key-examples_panel"] .ss-cat-example{font-size:19px;min-height:0;}
 [class*="st-key-examples_panel"] .ss-cat-path{font-size:20px;}
+.ss-slider-heading{font-size:27px;white-space:nowrap;font-weight:900;color:#14213D;line-height:1.35;margin:0 0 6px;}
+.ss-slider-instruction{font-size:18px;color:#4A5675;line-height:1.55;margin:0 0 16px;font-weight:600;}
+.ss-slider-dots{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0 8px;}
+.ss-slider-dot{width:11px;height:11px;border-radius:50%;background:#CFC4B0;display:inline-block;}
+.ss-slider-dot.active{width:28px;border-radius:999px;background:#B5176B;}
+.ss-slider-counter{text-align:center;font-size:18px;color:#4A5675;font-weight:800;line-height:1.5;}
+[class*="st-key-examples_panel"] [class*="st-key-catcard_"]{border-color:#B5176B;background:#FFF7FB;box-shadow:0 0 0 4px rgba(181,23,107,.14);margin-bottom:0;min-height:245px;}
+[class*="st-key-slider_prev"] button,[class*="st-key-slider_next"] button{width:52px!important;min-width:52px!important;flex:0 0 52px!important;aspect-ratio:1/1;height:52px!important;min-height:52px!important;border-radius:50%!important;padding:0!important;font-size:34px!important;font-weight:900!important;line-height:1!important;}
+[class*="st-key-slider_prev"] button{background:#FFFFFF!important;color:#1B2A5C!important;border:2px solid #1B2A5C!important;}
+[class*="st-key-slider_next"] button{background:#1B2A5C!important;color:#FFFFFF!important;border:2px solid #1B2A5C!important;}
+[class*="st-key-slider_prev"] button p,[class*="st-key-slider_next"] button p{font-size:34px!important;line-height:1!important;}
+[class*="st-key-slider_arrow_"]{display:flex;align-items:center;justify-content:center;min-height:245px;}
 @media(max-width:1000px){
  [class*="st-key-home_layout"] [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}
  [class*="st-key-home_layout"] [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:100%!important;}
@@ -175,6 +187,10 @@ TEXT = {
         "how": "Ye kaise kaam karta hai?",
         "language": "Language / Zuban",
         "categories_heading": "Aap in masalon par shikayat likh sakte hain",
+        "slider_heading": "Misaal choose karein",
+        "slider_instruction": "Arrow se category badlein, phir misaal bhar dein.",
+        "slider_previous": "Pichli category",
+        "slider_next": "Agli category",
         "fill_example": "Ye misaal bharein",
         "tone_polite": "Polite (naram lehja)",
         "tone_firm": "Firm (sakht lehja)",
@@ -202,6 +218,10 @@ TEXT = {
         "how": "How does it work?",
         "language": "Language",
         "categories_heading": "Complaints you can write about",
+        "slider_heading": "Choose an example",
+        "slider_instruction": "Use the arrows to change category, then fill the example.",
+        "slider_previous": "Previous category",
+        "slider_next": "Next category",
         "fill_example": "Fill this example",
         "tone_polite": "Polite",
         "tone_firm": "Firm",
@@ -229,6 +249,10 @@ TEXT = {
         "how": "یہ کیسے کام کرتا ہے؟",
         "language": "زبان / Language",
         "categories_heading": "آپ ان مسائل پر شکایت لکھ سکتے ہیں",
+        "slider_heading": "مثال منتخب کریں",
+        "slider_instruction": "تیر سے کیٹیگری بدلیں، پھر مثال بھر دیں۔",
+        "slider_previous": "پچھلی کیٹیگری",
+        "slider_next": "اگلی کیٹیگری",
         "fill_example": "یہ مثال بھریں",
         "tone_polite": "نرم لہجہ",
         "tone_firm": "سخت لہجہ",
@@ -471,13 +495,28 @@ def _fill_category(key: str) -> None:
     st.session_state.complaint_text = SAMPLES[CATEGORY_SAMPLES[key]]
 
 
+def _move_category_slider(delta: int) -> None:
+    total = len(CATEGORY_CARDS[lang()])
+    current = int(st.session_state.get("category_slider_index", 0))
+    st.session_state.category_slider_index = (current + delta) % total
+
+
 def render_category_cards() -> None:
-    """Right-panel category/example rows; click fills the main textbox."""
-    show(f'<div class="ss-cat-heading">{html.escape(t("categories_heading"))}</div>')
-    selected = st.session_state.get("selected_category")
-    for key, name, example, path in CATEGORY_CARDS[lang()]:
-        state = "selected" if key == selected else "idle"
-        with st.container(key=f"catcard_{key}_{state}"):
+    """Approved right-panel slider: one category card at a time."""
+    cards = CATEGORY_CARDS[lang()]
+    index = int(st.session_state.get("category_slider_index", 0)) % len(cards)
+    st.session_state.category_slider_index = index
+    key, name, example, path = cards[index]
+    show(f'<div class="ss-slider-heading">{html.escape(t("slider_heading"))}</div>'
+         f'<div class="ss-slider-instruction">'
+         f'{html.escape(t("slider_instruction"))}</div>')
+    prev_col, card_col, next_col = st.columns([0.72, 3.4, 0.72], gap="small")
+    with prev_col:
+        with st.container(key="slider_arrow_prev"):
+            st.button("\u2039", key="slider_prev", help=t("slider_previous"),
+                      on_click=_move_category_slider, args=(-1,))
+    with card_col:
+        with st.container(key=f"catcard_{key}_selected"):
             show(
                 f'<div class="ss-cat-icon">{category_icon_html(key)}</div>'
                 f'<div class="ss-cat-name">{html.escape(name)}</div>'
@@ -486,6 +525,16 @@ def render_category_cards() -> None:
             st.button(t("fill_example"), key=f"category_{key}",
                       width="stretch", on_click=_fill_category,
                       args=(key,))
+    with next_col:
+        with st.container(key="slider_arrow_next"):
+            st.button("\u203a", key="slider_next", help=t("slider_next"),
+                      on_click=_move_category_slider, args=(1,))
+    dots = "".join(
+        f'<span class="ss-slider-dot{" active" if i == index else ""}"></span>'
+        for i in range(len(cards)))
+    show(f'<div class="ss-slider-dots" aria-hidden="true">{dots}</div>'
+         f'<div class="ss-slider-counter">{index + 1} / {len(cards)}'
+         f' \u00b7 {html.escape(name)}</div>')
 
 
 def render_step_strip() -> None:
@@ -760,7 +809,7 @@ def page_new() -> None:
             st.rerun()
     hero()
     with st.container(key="home_layout"):
-        main_col, side_col = st.columns([2.35, 1.0], gap="large")
+        main_col, side_col = st.columns([2.05, 1.15], gap="large")
         with side_col:
             with st.container(key="examples_panel"):
                 render_category_cards()
