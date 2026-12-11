@@ -44,40 +44,46 @@ from core.state import initial_state
 
 load_dotenv()
 
-st.set_page_config(page_title="Shikayat Saathi", layout="wide")
+st.set_page_config(page_title="Shikayat Saathi", page_icon="🚉", layout="wide",
+                   initial_sidebar_state="expanded")
 
 CSS = """
 <style>
-.card{border:1px solid #2A4A3C;border-radius:16px;padding:1.05rem 1.2rem;background:#12291F;margin-bottom:.9rem;color:#F2F8F5;}
-.card-soft{background:#0C1D17}.card-warn{background:#241C0C;border-color:#FFB84D;}
-.badge{display:inline-block;padding:.34rem .8rem;border-radius:999px;font-size:.98rem;font-weight:800;background:#0C1D17;color:#2EE6A8;border:1px solid #2EE6A8;}
-.badge-warn,.badge-amber{background:#FFB84D;color:#2A1A00;border-color:#FFB84D;}
-.timeline{margin:.6rem 0 1rem}.tl-item{display:flex;gap:1rem;position:relative;padding-bottom:1.3rem;}
-.tl-item::before{content:"";position:absolute;left:17px;top:40px;bottom:0;width:3px;background:#2A4A3C;}
+.card{border:2px solid #CFC4B0;border-radius:16px;padding:24px 28px;background:#FFFFFF;margin-bottom:24px;color:#14213D;box-shadow:0 5px 16px rgba(20,33,61,.07);font-size:21px;line-height:1.55;}
+.card-soft{background:#FFFFFF}.card-warn{background:#FFF7FB;border-color:#CFC4B0;border-left:8px solid #B5176B;}
+.badge{display:inline-block;padding:7px 15px;border-radius:999px;font-size:18px;font-weight:800;background:#EEF0F7;color:#1B2A5C;border:2px solid #1B2A5C;}
+.badge-warn,.badge-amber{background:#B5176B;color:#FFFFFF;border-color:#B5176B;}
+.timeline{margin:12px 0 24px}.tl-item{display:flex;gap:20px;position:relative;padding-bottom:28px;}
+.tl-item::before{content:"";position:absolute;left:21px;top:48px;bottom:0;width:4px;background:#CFC4B0;}
 .tl-item:last-child::before{display:none}
-.tl-dot{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#0C1D17;color:#C3D6CC;border:2px solid #2A4A3C;z-index:1;}
-.tl-active .tl-dot{background:#FFB84D;color:#2A1A00;border-color:#FFB84D;box-shadow:0 0 0 7px rgba(255,184,77,.22);}
-.tl-body h4{margin:.3rem 0;color:#F2F8F5}.tl-body p{margin:0;color:#C3D6CC;line-height:1.55;font-size:1.04rem;}
-.tl-body a{color:#2EE6A8;font-weight:750;}
-.agentflow{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.4rem 0 1rem;}
-.agent{background:#12291F;color:#F2F8F5;border:1px solid #2EE6A8;border-radius:12px;padding:.58rem .85rem;font-size:.95rem;font-weight:800;}
-.agent small{display:block;font-weight:650;color:#C3D6CC;font-size:.8rem;}
-.aarrow{color:#FFB84D;font-weight:900;}
-.stepper{background:#0C1D17;border:1px solid #2A4A3C;border-radius:18px;padding:1.05rem 1.15rem;margin:.8rem 0;}
-.stepper-title{font-size:1.35rem;font-weight:850;color:#F2F8F5;margin-bottom:.25rem;}
-.step-row{display:flex;gap:.8rem;align-items:flex-start;padding:.62rem 0;border-bottom:1px solid #2A4A3C}
+.tl-dot{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;background:#FFFFFF;color:#4A5675;border:3px solid #CFC4B0;z-index:1;}
+.tl-active .tl-dot{background:#B5176B;color:#FFFFFF;border-color:#B5176B;box-shadow:0 0 0 8px rgba(181,23,107,.20);}
+.tl-body h4{margin:6px 0;color:#14213D}.tl-body p{margin:0;color:#4A5675;line-height:1.55;font-size:20px;}
+.tl-body a{color:#1B2A5C;font-weight:800;}
+.agentflow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 24px;}
+.agent{background:#FFFFFF;color:#14213D;border:2px solid #1B2A5C;border-radius:12px;padding:12px 16px;font-size:19px;font-weight:800;}
+.agent small{display:block;font-weight:700;color:#4A5675;font-size:17px;}
+.aarrow{color:#1B2A5C;font-weight:900;font-size:24px;}
+.stepper{background:#FFFFFF;border:2px solid #CFC4B0;border-radius:18px;padding:28px;margin:20px 0;box-shadow:0 5px 16px rgba(20,33,61,.07);}
+.stepper-title{font-size:32px;font-weight:800;color:#14213D;margin-bottom:8px;}
+.step-row{display:flex;gap:18px;align-items:flex-start;padding:16px 0;border-bottom:2px solid #E7DFCF}
 .step-row:last-child{border-bottom:none}
-.step-icon{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#12291F;color:#2EE6A8;border:1px solid #2EE6A8;font-weight:900;font-size:1.05rem;}
-.step-pending{opacity:.72}.step-chip{display:inline-block;background:rgba(46,230,168,.14);color:#2EE6A8;border:1px solid rgba(46,230,168,.55);border-radius:999px;padding:.16rem .65rem;font-size:.92rem;font-weight:800;margin-left:.4rem;}
-.small{font-size:1.02rem;color:#C3D6CC;line-height:1.58;}
-.agentgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:.8rem 0 1.2rem;}
+.step-row strong{font-size:23px;color:#14213D;}
+.step-icon{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#FFFFFF;color:#1B2A5C;border:3px solid #1B2A5C;font-weight:900;font-size:22px;}
+.step-active .step-icon{background:#B5176B;color:#fff;border-color:#B5176B;box-shadow:0 0 0 7px rgba(181,23,107,.20);}
+.step-pending{opacity:.78}.step-chip{display:inline-block;background:#EEF0F7;color:#1B2A5C;border:2px solid #1B2A5C;border-radius:999px;padding:4px 13px;font-size:18px;font-weight:800;margin-left:10px;}
+.small{font-size:20px;color:#4A5675;line-height:1.55;}
+.agentgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:20px 0 32px;}
 @media(max-width:900px){.agentgrid{grid-template-columns:1fr}}
-.agentcard{background:#12291F;border:1px solid #2A4A3C;border-radius:18px;padding:1.15rem 1.25rem;min-height:142px;}
-.agentcard h4{margin:.1rem 0 .5rem;color:#F2F8F5;font-size:1.22rem;}
-.agentcard p{margin:0;color:#C3D6CC;line-height:1.6;font-size:1.04rem;}
-.guide-empty{border:1.5px dashed #FFB84D;border-radius:18px;padding:1.05rem 1.2rem;background:#0C1D17;color:#C3D6CC;line-height:1.65;font-size:1.06rem;}
-.guide-empty strong{color:#F2F8F5;}
-.example-label{font-size:1.08rem;font-weight:800;color:#F2F8F5;margin:.85rem 0 .45rem;}
+.agentcard{background:#FFFFFF;border:2px solid #CFC4B0;border-radius:16px;padding:24px;min-height:170px;box-shadow:0 5px 16px rgba(20,33,61,.07);}
+.agentcard h4{margin:0 0 10px;color:#14213D;}
+.agentcard p{margin:0;color:#4A5675;line-height:1.55;font-size:20px;}
+.guide-empty{border:2px dashed #CFC4B0;border-radius:16px;padding:26px 30px;background:#FFFFFF;color:#4A5675;line-height:1.6;font-size:21px;margin-top:32px;}
+.guide-empty strong{color:#14213D;}
+.example-label{font-size:22px;font-weight:800;color:#14213D;margin:28px 0 14px;}
+/* Equal-height example + quick-reply chips */
+[class*="st-key-example_"] button,[class*="st-key-guide_"][class*="_quick_"] button{min-height:72px!important;height:100%;font-size:19px!important;padding:12px 14px!important;}
+[class*="st-key-open_guide_home"] button{min-height:56px!important;}
 </style>
 """
 inject_theme()
@@ -118,7 +124,12 @@ TEXT = {
         "examples": "Misaal try karein",
         "complaint": "Aap ki shikayat kya hai?",
         "tone": "Letter ka tone",
-        "run": "Agents chalao",
+        "run": "Shikayat tayyar karo",
+        "demo": "Demo chalao",
+        "help": "Help",
+        "back": "Wapas New Complaint",
+        "guide_placeholder": "Masalan: reply na aye to kya karun?",
+        "guide_empty": "Pehle sawal likhein ya quick sawal choose karein.",
         "nav": ["New Complaint", "My Cases", "Evaluation", "How It Works"],
         "cases": "My Cases", "evaluation": "Evaluation Dashboard",
         "how": "Ye kaise kaam karta hai?",
@@ -134,7 +145,12 @@ TEXT = {
         "examples": "Try an example",
         "complaint": "What is your complaint?",
         "tone": "Letter tone",
-        "run": "Run agents",
+        "run": "Prepare my complaint",
+        "demo": "Run demo",
+        "help": "Help",
+        "back": "Back to New Complaint",
+        "guide_placeholder": "Example: what if they do not reply?",
+        "guide_empty": "Write a question first, or choose a quick question.",
         "nav": ["New Complaint", "My Cases", "Evaluation", "How It Works"],
         "cases": "My Cases", "evaluation": "Evaluation Dashboard",
         "how": "How does it work?",
@@ -150,7 +166,12 @@ TEXT = {
         "examples": "مثال آزمائیں",
         "complaint": "آپ کی شکایت کیا ہے؟",
         "tone": "خط کا لہجہ",
-        "run": "ایجنٹس چلائیں",
+        "run": "شکایت تیار کریں",
+        "demo": "ڈیمو چلائیں",
+        "help": "مدد",
+        "back": "نئی شکایت پر واپس",
+        "guide_placeholder": "مثلاً: جواب نہ آئے تو کیا کروں؟",
+        "guide_empty": "پہلے سوال لکھیں یا فوری سوال منتخب کریں۔",
         "nav": ["نئی شکایت", "میرے کیسز", "ایویلیوایشن", "یہ کیسے کام کرتا ہے؟"],
         "cases": "میرے کیسز", "evaluation": "ایویلیوایشن ڈیش بورڈ",
         "how": "یہ کیسے کام کرتا ہے؟",
@@ -204,7 +225,7 @@ def render_stepper(events: List[Dict[str, Any]], paused: bool = False) -> str:
             f'<span class="small">{html.escape(event.get("decision", ""))} '
             f'({event.get("latency_ms", 0)} ms)</span></div></div>')
     if paused:
-        rows.append('<div class="step-row"><div class="step-icon">?</div><div>'
+        rows.append('<div class="step-row step-active"><div class="step-icon">?</div><div>'
                     '<strong>Clarifier</strong><span class="step-chip">Aap ke jawab ka intezar</span><br>'
                     '<span class="small">Graph pause hai. Jawab milte hi agents resume honge.</span></div></div>')
     else:
@@ -274,18 +295,22 @@ def _ask_guide(question: str) -> None:
 
 
 def render_guide(location: str, compact: bool = False) -> None:
-    """Friendly deterministic guide; separate from LangGraph workflow."""
+    """Natural-question guide; separate from LangGraph workflow.
+
+    Greeting is a chat bubble, not a card. Quick replies are equal-height
+    chips. Input and the large Ask button share one row.
+    """
     messages = _guide_messages()
     if compact:
         st.markdown(f"### {t('guide_title')}")
         st.caption(t("guide_sub"))
     else:
         show(
-            '<div class="ss-guide-card"><div class="ss-guide-head">'
+            '<div class="ss-guide-head">'
             + guide_mascot_html(72)
             + '<div>'
               f'<h3>{html.escape(t("guide_title"))}</h3>'
-              f'<p>{html.escape(t("guide_sub"))}</p></div></div></div>'
+              f'<p>{html.escape(t("guide_sub"))}</p></div></div>'
         )
     visible = messages[-6:] if compact else messages[-8:]
     for message in visible:
@@ -296,23 +321,29 @@ def render_guide(location: str, compact: bool = False) -> None:
     cols = st.columns(2 if compact else 4)
     for index, question in enumerate(quick):
         with cols[index % len(cols)]:
-            if st.button(question, key=f"guide_{location}_quick_{index}"):
+            if st.button(question, key=f"guide_{location}_quick_{index}",
+                         width="stretch"):
                 _ask_guide(question)
                 st.rerun()
     with st.form(f"guide_{location}_form", clear_on_submit=True):
-        question = st.text_input(
-            t("guide_ask"),
-            placeholder="Masalan: reply na aye to kya karun?",
-            key=f"guide_{location}_question",
-            label_visibility="collapsed" if compact else "visible",
-        )
-        asked = st.form_submit_button(t("guide_button"), type="primary")
+        input_col, ask_col = st.columns([3.2, 1.2])
+        with input_col:
+            question = st.text_input(
+                t("guide_ask"),
+                placeholder=t("guide_placeholder"),
+                key=f"guide_{location}_question",
+                label_visibility="collapsed",
+            )
+        with ask_col:
+            asked = st.form_submit_button(t("guide_button"), type="primary",
+                                          width="stretch")
     if asked:
         if question.strip():
             _ask_guide(question)
             st.rerun()
         else:
-            st.warning("Pehle sawal likhein ya quick sawal choose karein.")
+            st.warning(t("guide_empty"))
+    st.caption(DISCLAIMER)
     if st.button(t("guide_clear"), key=f"guide_{location}_clear"):
         st.session_state.guide_messages = [{"role": "assistant", "content": welcome_for(lang())}]
         st.rerun()
@@ -451,8 +482,11 @@ def show_result(result: Dict[str, Any]) -> None:
             <div class="card card-soft"><strong>Ye authority kyun?</strong><br>
             <span class="small">{html.escape(result.get('authority_reason') or '')}</span><br>
             <strong>{html.escape(authority.get('name', ''))}</strong><br>
-            <span class="badge">Source ↗ verified {html.escape(authority.get('verified_on', ''))}</span><br>
-            <a href="{html.escape(authority.get('source_url', ''))}" target="_blank">{html.escape(authority.get('source_url', ''))}</a></div>
+            {('<span class="badge">Source checked ' + html.escape(authority.get('verified_on', '')) + '</span><br>'
+              '<a href="' + html.escape(authority.get('source_url', '')) + '" target="_blank">'
+              + html.escape(authority.get('source_url', '')) + '</a>')
+             if authority.get('verified_on') and authority.get('source_url')
+             else '<span class="badge">Unverified guidance: apne province / seller channel confirm karein</span>'}</div>
             """, unsafe_allow_html=True)
     with right:
         st.markdown("**Completeness meter**")
@@ -576,27 +610,35 @@ def show_result(result: Dict[str, Any]) -> None:
         st.rerun()
 
 
+def _load_sample(label: str, demo: bool) -> None:
+    """Callback: runs before widgets instantiate, so state edit is safe."""
+    st.session_state.complaint_text = SAMPLES[label]
+    if demo:
+        st.session_state.demo_requested = True
+
+
 def page_new() -> None:
-    top_left, top_demo, top_guide = st.columns([3.2, 1.15, 1.15])
+    top_left, top_guide = st.columns([4.2, 1.0])
     with top_left:
         show(mode_badge_html(llm_available()) +
              chip_html("PII masking ON", "neutral"))
-    with top_demo:
-        if st.button("Demo mode chalao", key="demo_home", type="primary", width="stretch"):
-            st.session_state.complaint_text = SAMPLES["Bijli bill (K-Electric)"]
-            run_new_case(st.session_state.complaint_text, "polite")
-            st.rerun()
     with top_guide:
-        if st.button("Saathi Guide", key="open_guide_home", width="stretch"):
+        if st.button(t("help"), key="open_guide_home", width="stretch"):
             st.session_state.show_guide = True
             st.rerun()
     hero()
-    with st.form("complaint_form"):
-        text = st.text_area(
-            t("complaint"), height=128, key="complaint_text",
-            placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
-        tone = st.radio(t("tone"), ["polite", "firm"], horizontal=True)
-        submitted = st.form_submit_button(t("run"), type="primary", width="stretch")
+    text = st.text_area(
+        t("complaint"), height=150, key="complaint_text",
+        placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
+    tone = st.radio(t("tone"), ["polite", "firm"], horizontal=True)
+    cta_col, demo_col = st.columns([2.2, 1.2])
+    with cta_col:
+        submitted = st.button(t("run"), key="run_complaint", type="primary",
+                              width="stretch")
+    with demo_col:
+        st.button(t("demo"), key="demo_home", width="stretch",
+                  on_click=_load_sample,
+                  args=("Bijli bill (K-Electric)", True))
     st.markdown(
         '<div class="ss-supported"><strong>Supported:</strong> '
         'Bijli · Gas · Telecom / Internet · Banking · Online Shopping / Courier</div>',
@@ -607,12 +649,13 @@ def page_new() -> None:
     cols = st.columns(len(labels))
     for col, label in zip(cols, labels):
         with col:
-            if st.button(label, key=f"example_{label}", width="stretch"):
-                st.session_state.complaint_text = SAMPLES[label]
-                st.rerun()
+            st.button(label, key=f"example_{label}", width="stretch",
+                      on_click=_load_sample, args=(label, False))
     st.caption("CNIC, OTP, PIN ya full account number na likhein. "
                "Sensitive details LLM se pehle mask ho jati hain.")
-    if submitted:
+    if st.session_state.pop("demo_requested", False):
+        run_new_case(SAMPLES["Bijli bill (K-Electric)"], "polite")
+    elif submitted:
         if len(text.strip()) < 15:
             st.error("Thodi tafseel likhein taake agents sahi kaam kar saken.")
         else:
@@ -652,19 +695,15 @@ def page_new() -> None:
     else:
         st.markdown('<div class="guide-empty"><strong>Abhi koi case nahi.</strong> '
                     'Ek example choose karein, agents ko kaam par lagayein, aur '
-                    'live pipeline dekhein. Confusion ho to side wala Saathi '
+                    'live pipeline dekhein. Confusion ho to upar wala Help '
                     'Guide button dabayein.</div>', unsafe_allow_html=True)
 
 
 def page_guide() -> None:
-    st.header("Saathi Guide")
-    st.write("Apne words mein sawal likhein. Main app chalane, category, "
-             "privacy, escalation aur demo par step by step guide karunga.")
-    if st.button("Wapas New Complaint", key="close_guide"):
+    if st.button(t("back"), key="close_guide"):
         st.session_state.show_guide = False
         st.rerun()
     render_guide("page")
-
 
 def page_cases() -> None:
     st.header(t("cases"))
@@ -843,7 +882,7 @@ def page_how() -> None:
     st.markdown("### LangGraph diagram")
     st.caption("Rang node ki qisam batata hai: sirf Drafter LLM call karta hai "
                "(Groq polish, optional). Baqi nodes rules, tools ya human-in-the-loop "
-               "hain. Dashed amber lines conditional edges hain.")
+               "hain. Dashed magenta lines conditional edges hain.")
     show_diagram()
     with st.expander("Mermaid code (installed graph se generate hota hai)"):
         st.code(mermaid_diagram(get_graph()), language="mermaid")
@@ -871,20 +910,21 @@ def page_how() -> None:
 with st.sidebar:
     show(
         '<div class="ss-sidebar-brand">'
-        + guide_mascot_html(72)
+        + guide_mascot_html(72, on_dark=True)
         + '<h2>Shikayat Saathi</h2>'
           '<p>Consumer Complaint<br>Escalation Assistant</p>'
           '</div>'
     )
     language_choice = st.radio(
         TEXT[st.session_state.get("ui_language", "roman")]["language"],
-        ["Roman Urdu", "English", "اردو"],
+        ["RU", "EN", "اردو"],
         index={"roman": 0, "en": 1, "ur": 2}[
             st.session_state.get("ui_language", "roman")],
         horizontal=True,
         key="language_toggle",
+        label_visibility="collapsed",
     )
-    selected_language = {"Roman Urdu": "roman", "English": "en",
+    selected_language = {"RU": "roman", "EN": "en",
                          "اردو": "ur"}[language_choice]
     if selected_language != st.session_state.get("ui_language", "roman"):
         st.session_state.ui_language = selected_language
@@ -892,30 +932,27 @@ with st.sidebar:
             {"role": "assistant", "content": welcome_for(selected_language)}]
         st.rerun()
     st.session_state.ui_language = selected_language
-    page = st.radio("Menu", TEXT[selected_language]["nav"],
-                    label_visibility="collapsed")
-    st.markdown(
-        '<div class="ss-sidebar-note"><strong>5 categories · 3 levels</strong><br>'
-        'Bijli · Gas · Telecom · Banking · Online Shopping<br>'
-        'Helpline → Formal complaint → Regulator</div>',
-        unsafe_allow_html=True)
-    st.divider()
-    if st.button("Saathi Guide", key="open_guide_sidebar", type="primary"):
-        st.session_state.show_guide = True
-        st.rerun()
-    st.caption("Confusion ho to guide se apne words mein poochein.")
-    st.divider()
+    page_index = int(st.session_state.get("page_index", 0))
+    for index, label in enumerate(TEXT[selected_language]["nav"]):
+        active = (index == page_index
+                  and not st.session_state.get("show_guide"))
+        if st.button(label, key=f"nav_{index}_{'active' if active else 'idle'}",
+                     width="stretch"):
+            st.session_state.page_index = index
+            st.session_state.show_guide = False
+            st.rerun()
+    show(mode_badge_html(llm_available()))
     st.markdown(
         f'<div class="ss-sidebar-note">{html.escape(DISCLAIMER)}</div>',
         unsafe_allow_html=True)
 
 if st.session_state.get("show_guide"):
     page_guide()
-elif page == TEXT[lang()]["nav"][0]:
+elif int(st.session_state.get("page_index", 0)) == 0:
     page_new()
-elif page == TEXT[lang()]["nav"][1]:
+elif int(st.session_state.get("page_index", 0)) == 1:
     page_cases()
-elif page == TEXT[lang()]["nav"][2]:
+elif int(st.session_state.get("page_index", 0)) == 2:
     page_evaluation()
 else:
     page_how()
