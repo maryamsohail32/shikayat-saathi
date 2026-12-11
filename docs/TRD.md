@@ -257,7 +257,7 @@ Home order is fixed: navy hero, large complaint textbox, magenta
 category cards below the textbox (2px navy border, navy line SVG icons,
 28px names, 20px examples, Company/Operator/Bank/Seller to regulator path
 lines; clicking fills the textbox with that category example; selected
-card gets the one magenta border), example chips, then the 5-step strip
+card gets the one magenta border), then the 5-step strip
 (Shikayat likhein, Agents samjhein, Sawal ka jawab, Letter tayyar,
 Escalation plan) as footer. No gradient cards. Sidebar menu items are all
 left-aligned in one button style with a lighter active highlight, the

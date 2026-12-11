@@ -28,7 +28,7 @@ visible hain, sirf final letter nahi.
 
 ### New Complaint
 
-- Premium hero, journey strip, bijli/gas/telecom/banking/online-shopping category cards.
+- Premium hero, journey strip, bijli/gas/telecom/banking/online-order category cards.
 - Example buttons aur one-click Demo mode.
 - Roman Urdu friendly microcopy, disclaimer aur privacy note.
 - Keyboard-friendly form submit.
@@ -238,7 +238,7 @@ Home order is fixed: navy hero, large complaint textbox, magenta
 category cards below the textbox (2px navy border, navy line SVG icons,
 28px names, 20px examples, Company/Operator/Bank/Seller to regulator path
 lines; clicking fills the textbox with that category example; selected
-card gets the one magenta border), example chips, then the 5-step strip
+card gets the one magenta border), then the 5-step strip
 (Shikayat likhein, Agents samjhein, Sawal ka jawab, Letter tayyar,
 Escalation plan) as footer. No gradient cards. Sidebar menu items are all
 left-aligned in one button style with a lighter active highlight, the
@@ -256,4 +256,11 @@ Level 3 regulator/consumer body. Verified-source claims appear only
 where the KB entry has `source_url` and `verified_on`; ecommerce
 Level 1-2 remain labelled unverified guidance. `docs/Testing_Plan.md`
 was added and `docs/LLD.md` completed against the actual code.
+## v10 changes (11 Dec 2026): category card bugfix
 
+Bug fix only, UI otherwise frozen. Category cards now use a 3+2 grid
+with auto height (no fixed-height clipping), short labels (Bijli, Gas,
+Telecom, Banking, Online order), bold 20px path lines fully visible,
+and the example button inside each card border. The duplicate example
+chips section below the cards was removed; cards fill the textbox.
+The sidebar tagline was removed.
