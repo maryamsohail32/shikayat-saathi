@@ -1,5 +1,21 @@
 # High-Level Design: Shikayat Saathi
 
+
+![Shikayat Saathi High-Level Design diagram](diagrams/hld-diagram.png)
+
+*Class presentation HLD: user text/voice input, Streamlit UI, LangGraph agents, Whisper/LLM/KB/SQLite services, letter and Source Finder output. Animated version: [animated-hld-lld.html](diagrams/animated-hld-lld.html). Vector version: [hld-diagram.svg](diagrams/hld-diagram.svg).*
+
+```mermaid
+flowchart LR
+    U[User: Likh kar / Bol kar] --> UI[Streamlit UI<br/>toggle + slider + review]
+    UI --> G[LangGraph<br/>9 working agents]
+    G -->|out of scope| R[Refer Out]
+    G --> W[Whisper<br/>voice to text]
+    G --> L[Groq LLM<br/>PII-masked polish / fallback]
+    G --> KB[Authority KB<br/>verified sources]
+    G --> DB[(SQLite<br/>cases + trace)]
+    G --> O[Letter + Source Finder<br/>evidence + escalation]
+```
 Author: Maryam Sohail Ahmed | Version: 1.0 (MVP)
 
 ## 1. System context
@@ -273,3 +289,7 @@ High-level flow adds a result-page guidance adapter after the existing LangGraph
 ## v15 changes (11 Dec 2026): typing/voice toggle
 
 Input layer now has an explicit mode toggle before the LangGraph flow: typed text directly, or voice audio -> Whisper transcript -> same textbox review. Downstream agents, authority routing, source finder and storage are unchanged.
+
+## v16 visual diagrams (11 Dec 2026)
+
+Polished projector-readable HLD image and animated HTML were added under `docs/diagrams/`. The diagram reflects the current system: typing/voice toggle, examples slider, transcript review, 9 working LangGraph agents plus terminal `refer_out`, Whisper, PII-masked Groq letter polish with template fallback, verified authority KB, SQLite, Source Finder, evidence checklist and escalation ladder. It does not claim complaint submission.

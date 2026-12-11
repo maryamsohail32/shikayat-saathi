@@ -1,5 +1,22 @@
 # Low-Level Design: Shikayat Saathi
 
+
+![Shikayat Saathi Low-Level Design diagram](diagrams/lld-diagram.png)
+
+*Class presentation LLD: UI/input modules, shared ComplaintState, core modules, and LangGraph conditional-edge flow. Animated version: [animated-hld-lld.html](diagrams/animated-hld-lld.html). Vector version: [lld-diagram.svg](diagrams/lld-diagram.svg).*
+
+```mermaid
+flowchart LR
+    S[Safety Router] -->|in scope| I[Intake]
+    S -->|out of scope| R[Refer Out]
+    I --> T[Triage] --> C{Completeness}
+    C -->|missing, max 2| CL[Clarifier]
+    CL --> I
+    C -->|complete| A[Authority Router]
+    A --> D[Drafter] --> CR{Critic}
+    CR -->|issues, max 2| D
+    CR -->|passed / limit| P[Action Planner]
+```
 Author: Maryam Sohail Ahmed | Version: 1.0 (MVP)
 
 ## 1. Modules
@@ -465,3 +482,7 @@ Module: `core/source_finder.py`. `is_verified_authority(authority)` requires `so
 ## v15 changes (11 Dec 2026): typing/voice toggle
 
 UI state: `input_mode` defaults to `write`. `render_input_toggle()` in `app.py` returns the mode and reruns on pill click. Write branch owns `complaint_text` widget, tone and CTA; voice branch owns `render_voice_input()`. Transcription success writes `complaint_text`, flips `input_mode` to `write`, sets `voice_notice`, and reruns; `render_voice_notice()` shows the success message above the textbox. Slider/demo callbacks flip to `write` before filling text.
+
+## v16 visual diagrams (11 Dec 2026)
+
+Polished projector-readable LLD image and animated HTML were added under `docs/diagrams/`. The diagram shows `app.py`, `core/voice.py`, `core/guide.py`, shared `ComplaintState`, trace reducer, `core/graph.py`, `core/nodes.py`, `core/rules.py`, `core/privacy.py`, `core/llm.py`, `core/source_finder.py`, `core/kb.py` and `core/db.py`, followed by the LangGraph flow with Safety, Clarifier and Critic conditional edges/loops.
