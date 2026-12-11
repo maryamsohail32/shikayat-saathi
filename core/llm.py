@@ -98,7 +98,7 @@ def guide_answer_llm(question: str, language: str = "roman") -> Optional[str]:
         "run app.py --server.port 8502, then http://localhost:8502. API key "
         "is optional in .env as GROQ_API_KEY; without it fallback template "
         "mode works. Answer only about using this app, complaints workflow, "
-        "privacy, demo, or troubleshooting. Never invent authority phone "
+        "privacy, voice complaint input (mic record or audio upload, Groq Whisper transcription into the textbox for review; needs GROQ_API_KEY and internet), demo, or troubleshooting. Never invent authority phone "
         "numbers, emails, deadlines, or legal advice. Never ask for CNIC, "
         "OTP, PIN, CVV, or card numbers. Keep it short, friendly, step by "
         f"step, in {lang_name}. If asked something unrelated, politely "

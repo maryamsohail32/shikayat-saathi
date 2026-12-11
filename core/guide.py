@@ -158,6 +158,7 @@ _ANSWERS: Dict[str, str] = {
                  "mein pooch sakte hain, masalan app kaise run karun, category "
                  "konsi hai, ya reply na aye to kya karun."),
     "thanks": "Khushi hui madad karke. Ab ek example choose karke agents chala kar dekhein.",
+    "voice": ("Bol kar shikayat likhne ke liye home page par complaint box se pehle 'Bol kar shikayat likhein' wala hissa hai. Mic se record karein ya wav/mp3/m4a/ogg/webm audio upload karein, phir 'Bolay hue ko text mein badlein' dabayein. Transcript text box mein aa jayega; pehle check karke phir agents chalao. Voice ke liye GROQ_API_KEY aur internet chahiye, typed shikayat bina key ke bhi chalti hai. CNIC, OTP, PIN ya full account number na bolen."),
     "fallback": ("Main is par madad kar sakta hun: app run/install karna, API "
                  "key, category choose karna, required info, escalation levels, "
                  "privacy, letter download/share, reply na aye to next step, "
@@ -187,6 +188,7 @@ _ANSWERS_EN: Dict[str, str] = {
     "safety": "This is a drafting and routing assistant, not legal advice. It does not submit complaints. Crime, harassment, threats, and court matters are out of scope.",
     "greeting": "Wa Alaikum Assalam! I am Saathi Guide. Ask me in your own words how to run the app, which category fits, or what to do if there is no reply.",
     "thanks": "Happy to help. Now pick an example and run the agents.",
+    "voice": "Use the 'Speak your complaint' section above the complaint box. Record with the mic or upload wav/mp3/m4a/ogg/webm audio, then press 'Turn speech into text'. The transcript fills the text box for review before you run the agents. Voice needs a GROQ_API_KEY and internet; typed complaints still work without a key. Do not speak your CNIC, OTP, PIN, or full account number.",
     "fallback": "I can help with running/installing the app, API keys, categories, required info, escalation levels, privacy, downloads, no-reply steps, and demo tips. Tell me a little more and I will guide you step by step.",
 }
 
@@ -212,11 +214,13 @@ _ANSWERS_UR: Dict[str, str] = {
     "safety": "یہ قانونی مشورہ نہیں ہے اور شکایت خود جمع نہیں کرتا۔",
     "greeting": "وعلیکم السلام! میں ساتھی گائیڈ ہوں۔ اپنے الفاظ میں سوال پوچھیں۔",
     "thanks": "خوشی ہوئی مدد کر کے۔ اب ایک مثال منتخب کریں۔",
+    "voice": "شکایت خانے سے پہلے 'بول کر شکایت لکھیں' والا حصہ استعمال کریں۔ مائیک سے ریکارڈ کریں یا wav/mp3/m4a/ogg/webm آڈیو اپ لوڈ کریں، پھر متن میں بدلنے والا بٹن دبائیں۔ متن خانے میں آ جائے گا، پہلے دیکھ کر پھر ایجنٹس چلائیں۔ آواز کے لیے GROQ_API_KEY اور انٹرنیٹ چاہیے، لکھی شکایت بغیر key کے بھی چلتی ہے۔ شناختی کارڈ، او ٹی پی، پن یا مکمل اکاؤنٹ نمبر نہ بولیں۔",
     "fallback": "میں ایپ چلانے، API key، کیٹیگری، معلومات، لیول، پرائیویسی، ڈاؤن لوڈ اور ڈیمو پر مدد کر سکتا ہوں۔ تھوڑی تفصیل بتائیں۔",
 }
 
 # Order matters: specific operational intents before broad category words.
 _PATTERNS = [
+    ("voice", r"(voice|bol kar|bol ke|mic|microphone|audio|record|transcri|whisper|likh nahi sak|type nahi|بول کر|آواز|ریکارڈ)"),
     ("run", r"(how (do i|to) run|run (this|the) app|app kaise (run|chal)|chalao|chalana|start the app|launch|streamlit run|ایپ کیسے چل)"),
     ("install", r"(install|pip|requirements|setup|dependencies|انسٹال)"),
     ("api", r"(api key|groq key|\.env|key kahan|key kaise|key lag)"),
@@ -241,7 +245,7 @@ _PATTERNS = [
 ]
 
 _URDU_INTENTS = [
-    ("run", "چلاؤں"), ("api", "key"), ("category", "کیٹیگری"),
+    ("voice", "بول کر"), ("voice", "آواز"), ("run", "چلاؤں"), ("api", "key"), ("category", "کیٹیگری"),
     ("info", "معلومات"), ("levels", "لیول"), ("privacy", "پرائیویسی"),
     ("download", "ڈاؤن"), ("no_reply", "جواب نہ"), ("demo", "ڈیمو"),
     ("start", "شروع"),
