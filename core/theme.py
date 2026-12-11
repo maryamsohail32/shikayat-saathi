@@ -44,15 +44,17 @@ PALETTE: dict[str, str] = {
     "paper": "#EFEBDD",      # letter preview (warm, bright nahi)
 }
 
+# English: Inter (same family as Pakistan AQI v11) with Bricolage display.
+# Urdu: Noto Nastaliq Urdu 400/600/700, exactly as Pakistan AQI app v11.
 FONT_IMPORT = (
     "@import url('https://fonts.googleapis.com/css2?"
     "family=Bricolage+Grotesque:wght@600;700;800"
-    "&family=Figtree:wght@400;500;700"
-    "&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');"
+    "&family=Inter:wght@400;500;600;700;800;900"
+    "&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');"
 )
 
 _STATIC_CSS = """
-html, body, .stApp { font-family:'Figtree', system-ui, 'Segoe UI', sans-serif; }
+html, body, .stApp { font-family:'Inter', system-ui, 'Segoe UI', sans-serif; }
 .stApp {
   background:
     radial-gradient(900px 480px at 8% -8%, rgba(46,230,168,.13), transparent 62%),
@@ -60,7 +62,7 @@ html, body, .stApp { font-family:'Figtree', system-ui, 'Segoe UI', sans-serif; }
   color: var(--text);
 }
 h1, h2, h3, .ss-display {
-  font-family:'Bricolage Grotesque','Figtree',system-ui,sans-serif;
+  font-family:'Bricolage Grotesque','Inter',system-ui,sans-serif;
   letter-spacing:-.01em; color: var(--text);
 }
 [data-testid="stMarkdownContainer"] p { font-size:1.12rem; line-height:1.65; color: var(--text-mid); }
@@ -145,6 +147,110 @@ header[data-testid="stHeader"] { background:transparent; }
 .ss-detail { font-size:.97rem; padding:.18rem .65rem; border-radius:8px; background: rgba(46,230,168,.12); color: var(--primary); font-weight:600; }
 @keyframes ss-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,184,77,0); } 50% { box-shadow:0 0 22px 2px rgba(255,184,77,.35); } }
 @media (prefers-reduced-motion: reduce) { .ss-step.active { animation:none; } }
+
+/* v5 playful layer: lively, but still projector-readable */
+.ss-hero { position:relative; overflow:hidden; }
+.ss-hero::before {
+  content:""; position:absolute; inset:-45% -15% auto auto; width:430px; height:430px;
+  border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle, rgba(255,184,77,.34), rgba(98,204,255,.14) 48%, transparent 70%);
+  animation:ss-float 7s ease-in-out infinite;
+}
+.ss-hero h1 {
+  background:linear-gradient(92deg,#F2F8F5 0%,#2EE6A8 48%,#FFB84D 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  position:relative; z-index:1;
+}
+.ss-hero .ss-sub, .ss-hero .ss-ladder, .ss-hero div { position:relative; z-index:1; }
+@keyframes ss-float { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(18px) scale(1.05); } }
+.ss-mascot { filter:drop-shadow(0 14px 24px rgba(0,0,0,.38)); animation:ss-bob 3.6s ease-in-out infinite; }
+@keyframes ss-bob { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-7px) rotate(1.5deg); } }
+.ss-guide-card {
+  border:1px solid rgba(98,204,255,.48); border-radius:24px; padding:1.15rem 1.25rem;
+  background:linear-gradient(135deg,rgba(46,230,168,.14),rgba(98,204,255,.10) 52%,rgba(180,155,255,.14));
+  box-shadow:0 18px 42px rgba(0,0,0,.28); margin:.4rem 0 1rem;
+}
+.ss-guide-head { display:flex; align-items:center; gap:1rem; }
+.ss-guide-head h3 { margin:.1rem 0 .25rem; font-size:1.55rem; }
+.ss-guide-head p { margin:0; color:var(--text-mid); line-height:1.55; }
+.ss-sparkles { color:var(--amber); letter-spacing:.35em; font-weight:900; }
+.stButton > button { transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.stButton > button:hover { transform:translateY(-2px); box-shadow:0 12px 26px rgba(0,0,0,.28); }
+[data-testid="stChatMessage"] {
+  border:1px solid var(--border); border-radius:18px; background:rgba(18,41,31,.72);
+  padding:.35rem .65rem; margin-bottom:.55rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-hero::before, .ss-mascot { animation:none; }
+  .stButton > button:hover { transform:none; }
+}
+
+
+/* v5 wide layout + strong typography + designed sidebar */
+.block-container{
+  max-width:min(1720px,97vw)!important;
+  padding:1rem clamp(.7rem,1.6vw,2rem) 2.6rem!important;
+}
+[data-testid="stAppViewContainer"]{overflow-x:hidden;}
+[data-testid="stSidebar"]{
+  min-width:330px!important;max-width:380px!important;width:clamp(330px,22vw,380px)!important;
+}
+[data-testid="stSidebar"] > div:first-child{padding:1.1rem 1rem 1.4rem;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{
+  display:flex;align-items:center;gap:.55rem;width:100%;box-sizing:border-box;
+  padding:.72rem .85rem;margin:.28rem 0;border:1px solid transparent;border-radius:14px;
+  font-weight:800;font-size:1.02rem;line-height:1.25;cursor:pointer;
+  transition:transform .15s ease,background .15s ease,border-color .15s ease;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{
+  transform:translateX(3px);background:rgba(46,230,168,.09);border-color:rgba(46,230,168,.35);
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked){
+  background:linear-gradient(92deg,rgba(46,230,168,.24),rgba(98,204,255,.16));
+  border-color:rgba(46,230,168,.65);color:#fff;
+  box-shadow:0 10px 24px rgba(0,0,0,.24);
+}
+.ss-sidebar-brand{
+  border:1px solid rgba(98,204,255,.45);border-radius:22px;padding:1rem;
+  background:linear-gradient(145deg,rgba(46,230,168,.16),rgba(98,204,255,.10),rgba(180,155,255,.14));
+  margin-bottom:1rem;
+}
+.ss-sidebar-brand h2{font-size:1.75rem;line-height:1.05;margin:.35rem 0 .3rem;}
+.ss-sidebar-brand p{margin:0;color:var(--text-mid);line-height:1.5;font-weight:600;}
+.ss-sidebar-note{
+  border:1px solid var(--border);border-radius:16px;padding:.85rem .95rem;
+  background:rgba(255,255,255,.035);color:var(--text-mid);line-height:1.55;font-size:.98rem;
+}
+h1{font-size:clamp(2.35rem,4.6vw,4.4rem)!important;line-height:1.02!important;font-weight:800!important;}
+h2{font-size:clamp(1.65rem,2.5vw,2.35rem)!important;line-height:1.12!important;font-weight:800!important;}
+h3{font-size:clamp(1.28rem,1.8vw,1.65rem)!important;line-height:1.2!important;font-weight:800!important;}
+[data-testid="stMarkdownContainer"] p{font-size:clamp(1rem,1.05vw,1.13rem);line-height:1.62;}
+.stButton > button,.stDownloadButton > button,.stLinkButton > a{
+  min-height:3rem;white-space:normal!important;line-height:1.25!important;
+  font-family:'Inter',system-ui,sans-serif!important;font-weight:800!important;
+}
+[data-testid="stMetricValue"]{font-size:clamp(1.55rem,2.4vw,2.3rem)!important;font-weight:900!important;}
+[data-testid="stMetricLabel"]{font-size:1rem!important;font-weight:800!important;}
+.ss-hero{padding:clamp(1.45rem,3vw,2.7rem)!important;margin-bottom:1rem!important;}
+.ss-hero h1{font-size:clamp(2.7rem,5.2vw,4.8rem)!important;}
+.ss-hero .ss-sub{font-size:clamp(1.08rem,1.45vw,1.34rem)!important;max-width:58rem!important;}
+.ss-guide-card{padding:clamp(.95rem,1.8vw,1.35rem)!important;}
+.ss-guide-head{flex-wrap:wrap;}
+.ss-guide-head > div{min-width:min(100%,280px);flex:1;}
+.ss-urdu-text,.urdu-text{
+  font-family:'Noto Nastaliq Urdu',serif!important;direction:rtl;text-align:right;
+  line-height:2.25!important;font-size:1.18rem;
+}
+@media(max-width:1100px){
+  [data-testid="stSidebar"]{min-width:300px!important;width:320px!important;}
+  .block-container{max-width:98vw!important;padding-inline:.65rem!important;}
+}
+@media(max-width:760px){
+  [data-testid="stSidebar"]{min-width:270px!important;width:86vw!important;}
+  .ss-hero{border-radius:22px!important;}
+  .ss-ladder{flex-wrap:wrap;gap:.6rem;}
+  .ss-rail{display:none;}
+}
 
 /* letter preview: warm paper, pure white nahi (dark room mein glare) */
 .ss-paper {
@@ -333,3 +439,37 @@ for update in graph.stream(initial_state, config, stream_mode="updates"):
     placeholder.markdown(pipeline_html(active=next_node_guess(done), done=done, details=details),
                          unsafe_allow_html=True)
 '''
+
+
+def guide_mascot_html(size: int = 86) -> str:
+    """Friendly Saathi Guide mascot as inline SVG (no external image)."""
+    return f"""
+    <svg width="{size}" height="{size}" viewBox="0 0 120 120" role="img"
+         aria-label="Saathi Guide mascot" class="ss-mascot">
+      <defs>
+        <linearGradient id="ssGuideBody" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2EE6A8"/>
+          <stop offset=".55" stop-color="#62CCFF"/>
+          <stop offset="1" stop-color="#B49BFF"/>
+        </linearGradient>
+        <linearGradient id="ssGuideHat" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#FFB84D"/>
+          <stop offset="1" stop-color="#FF7A7A"/>
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="63" r="43" fill="url(#ssGuideBody)"/>
+      <path d="M24 47 Q60 8 96 47 Q60 34 24 47Z" fill="url(#ssGuideHat)"/>
+      <circle cx="60" cy="25" r="8" fill="#FFB84D"/>
+      <circle cx="45" cy="62" r="6" fill="#06110D"/>
+      <circle cx="75" cy="62" r="6" fill="#06110D"/>
+      <circle cx="47" cy="60" r="2" fill="#fff"/>
+      <circle cx="77" cy="60" r="2" fill="#fff"/>
+      <path d="M43 78 Q60 94 77 78" fill="none" stroke="#06110D"
+            stroke-width="5" stroke-linecap="round"/>
+      <circle cx="34" cy="74" r="6" fill="rgba(255,122,122,.55)"/>
+      <circle cx="86" cy="74" r="6" fill="rgba(255,122,122,.55)"/>
+      <path d="M91 72 Q108 62 104 45" fill="none" stroke="#2EE6A8"
+            stroke-width="8" stroke-linecap="round"/>
+      <circle cx="104" cy="43" r="7" fill="#FFB84D"/>
+    </svg>
+    """
