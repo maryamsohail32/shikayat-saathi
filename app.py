@@ -110,9 +110,23 @@ CSS = """
 [class*="st-key-guide_"][class*="_quick_"] button{min-height:76px!important;height:100%;font-size:20px!important;padding:16px 18px!important;}
 [class*="st-key-guide_"][class*="_quick_"] button p{font-size:20px!important;}
 [class*="st-key-open_guide_home"] button{min-height:56px!important;}
+/* v11 straight flow: main complaint column + right examples panel. */
+[class*="st-key-examples_panel"]{position:sticky;top:16px;background:#FFFCF6;border:2px solid #CFC4B0;border-radius:20px;padding:22px;box-shadow:0 8px 24px rgba(20,33,61,.08);}
+[class*="st-key-examples_panel"] .ss-cat-heading{font-size:29px;margin:0 0 16px;line-height:1.35;}
+[class*="st-key-examples_panel"] [class*="st-key-catcard_"]{padding:16px 18px;margin-bottom:14px;border-radius:16px;}
+[class*="st-key-examples_panel"] [class*="st-key-catcard_"]>div{gap:7px;}
+[class*="st-key-examples_panel"] .ss-cat-icon svg{width:28px;height:28px;}
+[class*="st-key-examples_panel"] .ss-cat-name{font-size:25px;}
+[class*="st-key-examples_panel"] .ss-cat-example{font-size:19px;min-height:0;}
+[class*="st-key-examples_panel"] .ss-cat-path{font-size:20px;}
+@media(max-width:1000px){
+ [class*="st-key-home_layout"] [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}
+ [class*="st-key-home_layout"] [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:100%!important;}
+ [class*="st-key-examples_panel"]{position:static;}
+}
 </style>
 """
-inject_theme()
+inject_theme(st.session_state.get("ui_language", "roman"))
 st.markdown(CSS, unsafe_allow_html=True)
 
 SAMPLES = {
@@ -458,25 +472,20 @@ def _fill_category(key: str) -> None:
 
 
 def render_category_cards() -> None:
+    """Right-panel category/example rows; click fills the main textbox."""
     show(f'<div class="ss-cat-heading">{html.escape(t("categories_heading"))}</div>')
     selected = st.session_state.get("selected_category")
-    cards = CATEGORY_CARDS[lang()]
-    # 3 + 2 grid on the same three tracks, so cards stay wide enough
-    # for 20px+ text and the second row aligns with the first.
-    for row in (cards[:3], cards[3:]):
-        cols = st.columns(3)
-        for col, (key, name, example, path) in zip(cols, row):
-            with col:
-                state = "selected" if key == selected else "idle"
-                with st.container(key=f"catcard_{key}_{state}"):
-                    show(
-                        f'<div class="ss-cat-icon">{category_icon_html(key)}</div>'
-                        f'<div class="ss-cat-name">{html.escape(name)}</div>'
-                        f'<div class="ss-cat-example">{html.escape(example)}</div>'
-                        f'<div class="ss-cat-path">{html.escape(path)}</div>')
-                    st.button(t("fill_example"), key=f"category_{key}",
-                              width="stretch", on_click=_fill_category,
-                              args=(key,))
+    for key, name, example, path in CATEGORY_CARDS[lang()]:
+        state = "selected" if key == selected else "idle"
+        with st.container(key=f"catcard_{key}_{state}"):
+            show(
+                f'<div class="ss-cat-icon">{category_icon_html(key)}</div>'
+                f'<div class="ss-cat-name">{html.escape(name)}</div>'
+                f'<div class="ss-cat-example">{html.escape(example)}</div>'
+                f'<div class="ss-cat-path">{html.escape(path)}</div>')
+            st.button(t("fill_example"), key=f"category_{key}",
+                      width="stretch", on_click=_fill_category,
+                      args=(key,))
 
 
 def render_step_strip() -> None:
@@ -589,35 +598,15 @@ def show_result(result: Dict[str, Any]) -> None:
     facts = result.get("facts", {})
     authority = result.get("authority") or {}
     meter = result.get("completeness") or completeness_for(facts)
-    cols = st.columns(4)
+    cols = st.columns(2)
     cols[0].metric("Category", (result.get("category") or "-").title())
     cols[1].metric("Company", facts.get("company") or "Not provided")
-    cols[2].metric("Severity", (result.get("severity") or "-").title())
-    cols[3].metric("Level", result.get("escalation_level", 1))
+    cols = st.columns(2)
+    cols[0].metric("Severity", (result.get("severity") or "-").title())
+    cols[1].metric("Level", result.get("escalation_level", 1))
     st.info(result.get("summary_roman_urdu") or "")
     with st.expander("Copy-ready Roman Urdu summary"):
         st.code(result.get("summary_roman_urdu") or "", language=None)
-
-    left, right = st.columns(2)
-    with left:
-        st.markdown(f"""
-            <div class="card card-soft"><strong>Ye authority kyun?</strong><br>
-            <span class="small">{html.escape(result.get('authority_reason') or '')}</span><br>
-            <strong>{html.escape(authority.get('name', ''))}</strong><br>
-            {('<span class="badge">Source checked ' + html.escape(authority.get('verified_on', '')) + '</span><br>'
-              '<a href="' + html.escape(authority.get('source_url', '')) + '" target="_blank">'
-              + html.escape(authority.get('source_url', '')) + '</a>')
-             if authority.get('verified_on') and authority.get('source_url')
-             else '<span class="badge">Unverified guidance: apne province / seller channel confirm karein</span>'}</div>
-            """, unsafe_allow_html=True)
-    with right:
-        st.markdown("**Completeness meter**")
-        st.progress(meter.get("ratio", 0),
-                    text=f"{meter.get('present_count', 0)}/{meter.get('total_count', 0)} tracked fields present")
-        st.caption("Ye deterministic field-count hai, AI confidence nahi.")
-        if meter.get("missing"):
-            st.warning("Missing maloomat: " + ", ".join(meter["missing"]))
-        st.caption(result.get("severity_reason") or "")
 
     if result.get("needs_review"):
         st.warning("Critic ne kuch issues flag kiye hain. Letter bhejne se pehle khud "
@@ -721,6 +710,27 @@ def show_result(result: Dict[str, Any]) -> None:
             st.code(diff or "Koi text farq nahi.", language="diff")
         show_trace(result)
 
+    left, right = st.columns(2)
+    with left:
+        st.markdown(f"""
+            <div class="card card-soft"><strong>Ye authority kyun?</strong><br>
+            <span class="small">{html.escape(result.get('authority_reason') or '')}</span><br>
+            <strong>{html.escape(authority.get('name', ''))}</strong><br>
+            {('<span class="badge">Source checked ' + html.escape(authority.get('verified_on', '')) + '</span><br>'
+              '<a href="' + html.escape(authority.get('source_url', '')) + '" target="_blank">'
+              + html.escape(authority.get('source_url', '')) + '</a>')
+             if authority.get('verified_on') and authority.get('source_url')
+             else '<span class="badge">Unverified guidance: apne province / seller channel confirm karein</span>'}</div>
+            """, unsafe_allow_html=True)
+    with right:
+        st.markdown("**Completeness meter**")
+        st.progress(meter.get("ratio", 0),
+                    text=f"{meter.get('present_count', 0)}/{meter.get('total_count', 0)} tracked fields present")
+        st.caption("Ye deterministic field-count hai, AI confidence nahi.")
+        if meter.get("missing"):
+            st.warning("Missing maloomat: " + ", ".join(meter["missing"]))
+        st.caption(result.get("severity_reason") or "")
+
     st.warning(DISCLAIMER)
     st.caption("Privacy: LLM polish se pehle CNIC, phone, card, IBAN aur email "
                "mask ho jate hain; OTP/PIN/CVV hata diye jate hain. Mapping kahin "
@@ -749,71 +759,76 @@ def page_new() -> None:
             st.session_state.show_guide = True
             st.rerun()
     hero()
-    text = st.text_area(
-        t("complaint"), height=190, key="complaint_text",
-        placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
-    cta_col, demo_col = st.columns([2.2, 1.2])
-    with cta_col:
-        submitted = st.button(t("run"), key="run_complaint", type="primary",
-                              width="stretch")
-    with demo_col:
-        st.button(t("demo"), key="demo_home", width="stretch",
-                  on_click=_load_sample,
-                  args=("Bijli bill (K-Electric)", True))
-    show(f'<div class="ss-privacy">{html.escape(t("privacy"))}</div>')
-    show(f'<div class="ss-tone-label">{html.escape(t("tone"))}</div>')
-    tone = st.session_state.get("tone_choice", "polite")
-    tone_cols = st.columns(2)
-    for col, value, label_key in zip(
-            tone_cols, ["polite", "firm"], ["tone_polite", "tone_firm"]):
-        with col:
-            state = "selected" if tone == value else "idle"
-            if st.button(t(label_key), key=f"tone_{value}_{state}",
-                         width="stretch"):
-                st.session_state.tone_choice = value
-                st.rerun()
-    tone = st.session_state.get("tone_choice", "polite")
-    render_category_cards()
-    render_step_strip()
-    if st.session_state.pop("demo_requested", False):
-        run_new_case(SAMPLES["Bijli bill (K-Electric)"], "polite")
-    elif submitted:
-        if len(text.strip()) < 15:
-            st.error("Thodi tafseel likhein taake agents sahi kaam kar saken.")
-        else:
-            run_new_case(text, tone)
-
-    result = st.session_state.get("result")
-    if result:
-        interrupts = result.get("__interrupt__")
-        if interrupts:
-            question = interrupts[0].value.get("question", "")
-            st.markdown('<div class="card"><strong>Letter mazboot banane ke liye '
-                        'mujhe kuch maloomat chahiye</strong> '
-                        '<span class="badge">Human-in-the-Loop</span><br>'
-                        '<span class="small">Graph yahan ruk gaya hai. Aap ke jawab par '
-                        'agents aage barhenge.</span></div>', unsafe_allow_html=True)
-            with st.chat_message("assistant"):
-                st.write(question)
-            quick = st.columns(3)
-            quick_answers = ["Maloom nahi", "Pehli complaint hai",
-                             "Pehle complaint ki thi, jawab nahi mila"]
-            for col, quick_answer in zip(quick, quick_answers):
+    with st.container(key="home_layout"):
+        main_col, side_col = st.columns([2.35, 1.0], gap="large")
+        with side_col:
+            with st.container(key="examples_panel"):
+                render_category_cards()
+        with main_col:
+            text = st.text_area(
+                t("complaint"), height=190, key="complaint_text",
+                placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
+            show(f'<div class="ss-privacy">{html.escape(t("privacy"))}</div>')
+            show(f'<div class="ss-tone-label">{html.escape(t("tone"))}</div>')
+            tone = st.session_state.get("tone_choice", "polite")
+            tone_cols = st.columns(2)
+            for col, value, label_key in zip(
+                    tone_cols, ["polite", "firm"], ["tone_polite", "tone_firm"]):
                 with col:
-                    if st.button(quick_answer, key=f"quick_{quick_answer}"):
-                        resume_case(quick_answer)
+                    state = "selected" if tone == value else "idle"
+                    if st.button(t(label_key), key=f"tone_{value}_{state}",
+                                 width="stretch"):
+                        st.session_state.tone_choice = value
                         st.rerun()
-            with st.form("clarify_form"):
-                answer = st.text_input("Aap ka jawab", key="clarify_answer")
-                answered = st.form_submit_button("Jawab bhejein", type="primary")
-            if answered:
-                if answer.strip():
-                    resume_case(answer)
-                    st.rerun()
+            tone = st.session_state.get("tone_choice", "polite")
+            cta_col, demo_col = st.columns([2.2, 1.2])
+            with cta_col:
+                submitted = st.button(t("run"), key="run_complaint",
+                                      type="primary", width="stretch")
+            with demo_col:
+                st.button(t("demo"), key="demo_home", width="stretch",
+                          on_click=_load_sample,
+                          args=("Bijli bill (K-Electric)", True))
+            if st.session_state.pop("demo_requested", False):
+                run_new_case(SAMPLES["Bijli bill (K-Electric)"], "polite")
+            elif submitted:
+                if len(text.strip()) < 15:
+                    st.error("Thodi tafseel likhein taake agents sahi kaam kar saken.")
                 else:
-                    st.error("Jawab likhein ya 'maloom nahi' likh dein.")
-        else:
-            show_result(result)
+                    run_new_case(text, tone)
+
+            result = st.session_state.get("result")
+            if result:
+                interrupts = result.get("__interrupt__")
+                if interrupts:
+                    question = interrupts[0].value.get("question", "")
+                    st.markdown('<div class="card"><strong>Letter mazboot banane ke liye '
+                                'mujhe kuch maloomat chahiye</strong> '
+                                '<span class="badge">Human-in-the-Loop</span><br>'
+                                '<span class="small">Graph yahan ruk gaya hai. Aap ke jawab par '
+                                'agents aage barhenge.</span></div>', unsafe_allow_html=True)
+                    with st.chat_message("assistant"):
+                        st.write(question)
+                    quick = st.columns(3)
+                    quick_answers = ["Maloom nahi", "Pehli complaint hai",
+                                     "Pehle complaint ki thi, jawab nahi mila"]
+                    for col, quick_answer in zip(quick, quick_answers):
+                        with col:
+                            if st.button(quick_answer, key=f"quick_{quick_answer}"):
+                                resume_case(quick_answer)
+                                st.rerun()
+                    with st.form("clarify_form"):
+                        answer = st.text_input("Aap ka jawab", key="clarify_answer")
+                        answered = st.form_submit_button("Jawab bhejein", type="primary")
+                    if answered:
+                        if answer.strip():
+                            resume_case(answer)
+                            st.rerun()
+                        else:
+                            st.error("Jawab likhein ya 'maloom nahi' likh dein.")
+                else:
+                    show_result(result)
+    render_step_strip()
 
 
 def page_guide() -> None:
