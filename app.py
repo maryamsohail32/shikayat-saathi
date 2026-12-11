@@ -133,6 +133,11 @@ CSS = """
 [class*="st-key-slider_next"] button{background:#1B2A5C!important;color:#FFFFFF!important;border:2px solid #1B2A5C!important;}
 [class*="st-key-slider_prev"] button p,[class*="st-key-slider_next"] button p{font-size:34px!important;line-height:1!important;}
 [class*="st-key-slider_arrow_"]{display:flex;align-items:center;justify-content:center;min-height:245px;}
+/* v15 typing/voice toggle: typing visible first, voice one tap away. */
+.ss-input-heading{font-size:30px;font-weight:900;color:#14213D;line-height:1.35;margin:0 0 14px;}
+[class*="st-key-input_mode_"] button{min-height:62px!important;height:62px;font-size:21px!important;border-radius:999px!important;font-weight:900!important;}
+[class*="st-key-input_mode_"][class*="_selected"] button{background:#1B2A5C!important;color:#F4EFE6!important;border-color:#1B2A5C!important;}
+[class*="st-key-input_mode_"][class*="_selected"] button p{color:#F4EFE6!important;}
 /* v13 voice complaint input: compact card directly above textbox. */
 [class*="st-key-voice_panel"]{background:#FFFCF6;border:2px solid #1B2A5C;border-radius:18px;padding:20px 22px;margin:0 0 22px;box-shadow:0 5px 16px rgba(20,33,61,.07);}
 .ss-voice-heading{font-size:29px;font-weight:900;color:#14213D;line-height:1.35;margin:0 0 6px;}
@@ -219,6 +224,9 @@ TEXT = {
         "tone_polite": "Polite (naram lehja)",
         "tone_firm": "Firm (sakht lehja)",
         "privacy": "CNIC, OTP, PIN ya full account number na likhein. Sensitive details LLM se pehle mask ho jati hain.",
+        "input_heading": "Complaint kaisay likhni hai?",
+        "input_write": "✍ Likh kar",
+        "input_voice": "🎙 Bol kar",
         "voice_heading": "Bol kar shikayat likhein",
         "voice_instruction": "Likhna mushkil hai? Mic se bol dein ya audio upload karein. Text box mein transcript aa jayega, pehle check karke phir agents chalao.",
         "voice_record": "Mic se bolen",
@@ -282,6 +290,9 @@ TEXT = {
         "tone_polite": "Polite",
         "tone_firm": "Firm",
         "privacy": "Do not write your CNIC, OTP, PIN, or full account number. Sensitive details are masked before any LLM call.",
+        "input_heading": "How would you like to give your complaint?",
+        "input_write": "✍ Type it",
+        "input_voice": "🎙 Speak it",
         "voice_heading": "Speak your complaint",
         "voice_instruction": "Hard to type? Record with the mic or upload audio. The transcript will appear in the text box for you to check before running the agents.",
         "voice_record": "Record with mic",
@@ -345,6 +356,9 @@ TEXT = {
         "tone_polite": "نرم لہجہ",
         "tone_firm": "سخت لہجہ",
         "privacy": "شناختی کارڈ، او ٹی پی، پن یا مکمل اکاؤنٹ نمبر نہ لکھیں۔ حساس تفصیلات ایل ایل ایم سے پہلے چھپا دی جاتی ہیں۔",
+        "input_heading": "شکایت کیسے دینی ہے؟",
+        "input_write": "✍ لکھ کر",
+        "input_voice": "🎙 بول کر",
         "voice_heading": "بول کر شکایت لکھیں",
         "voice_instruction": "لکھنا مشکل ہے؟ مائیک سے بول دیں یا آڈیو اپ لوڈ کریں۔ متن خانے میں آ جائے گا، پہلے دیکھ کر پھر ایجنٹس چلائیں۔",
         "voice_record": "مائیک سے بولیں",
@@ -612,6 +626,7 @@ def category_icon_html(key: str) -> str:
 
 def _fill_category(key: str) -> None:
     st.session_state.selected_category = key
+    st.session_state.input_mode = "write"
     st.session_state.complaint_text = SAMPLES[CATEGORY_SAMPLES[key]]
 
 
@@ -976,6 +991,7 @@ def show_result(result: Dict[str, Any]) -> None:
 
 def _load_sample(label: str, demo: bool) -> None:
     """Callback: runs before widgets instantiate, so state edit is safe."""
+    st.session_state.input_mode = "write"
     st.session_state.complaint_text = SAMPLES[label]
     if demo:
         st.session_state.demo_requested = True
@@ -1045,8 +1061,10 @@ def render_voice_input() -> None:
                     # Voice panel renders before the textbox widget, so
                     # this safely fills it for review. No auto-submit.
                     st.session_state.complaint_text = result["text"]
+                    st.session_state.input_mode = "write"
                     st.session_state.voice_notice = (
                         "success", t("voice_success"))
+                    st.rerun()
                 else:
                     st.session_state.voice_notice = (
                         "error", _voice_error_text(result.get("error", "")))
@@ -1059,6 +1077,39 @@ def render_voice_input() -> None:
                 st.error(message)
         show(f'<div class="ss-voice-privacy" dir="{direction}">'
              f'{html.escape(t("voice_privacy"))}</div>')
+
+
+def render_input_toggle() -> str:
+    """Approved Likh kar / Bol kar toggle; typing is the default."""
+    direction = "rtl" if lang() == "ur" else "ltr"
+    show(f'<div class="ss-input-heading" dir="{direction}">'
+         f'{html.escape(t("input_heading"))}</div>')
+    mode = st.session_state.get("input_mode", "write")
+    if mode not in ("write", "voice"):
+        mode = "write"
+        st.session_state.input_mode = mode
+    cols = st.columns(2)
+    for col, value, label_key in zip(
+            cols, ["write", "voice"], ["input_write", "input_voice"]):
+        with col:
+            state = "selected" if mode == value else "idle"
+            if st.button(t(label_key), key=f"input_mode_{value}_{state}",
+                         width="stretch"):
+                st.session_state.input_mode = value
+                if value == "write":
+                    st.session_state.voice_notice = None
+                st.rerun()
+    return st.session_state.get("input_mode", "write")
+
+
+def render_voice_notice() -> None:
+    notice = st.session_state.get("voice_notice")
+    if notice:
+        kind, message = notice
+        if kind == "success":
+            st.success(message)
+        else:
+            st.error(message)
 
 
 def page_new() -> None:
@@ -1077,31 +1128,37 @@ def page_new() -> None:
             with st.container(key="examples_panel"):
                 render_category_cards()
         with main_col:
-            render_voice_input()
-            text = st.text_area(
-                t("complaint"), height=190, key="complaint_text",
-                placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
-            show(f'<div class="ss-privacy">{html.escape(t("privacy"))}</div>')
-            show(f'<div class="ss-tone-label">{html.escape(t("tone"))}</div>')
+            input_mode = render_input_toggle()
+            submitted = False
+            text = st.session_state.get("complaint_text", "")
             tone = st.session_state.get("tone_choice", "polite")
-            tone_cols = st.columns(2)
-            for col, value, label_key in zip(
-                    tone_cols, ["polite", "firm"], ["tone_polite", "tone_firm"]):
-                with col:
-                    state = "selected" if tone == value else "idle"
-                    if st.button(t(label_key), key=f"tone_{value}_{state}",
-                                 width="stretch"):
-                        st.session_state.tone_choice = value
-                        st.rerun()
-            tone = st.session_state.get("tone_choice", "polite")
-            cta_col, demo_col = st.columns([2.2, 1.2])
-            with cta_col:
-                submitted = st.button(t("run"), key="run_complaint",
-                                      type="primary", width="stretch")
-            with demo_col:
-                st.button(t("demo"), key="demo_home", width="stretch",
-                          on_click=_load_sample,
-                          args=("Bijli bill (K-Electric)", True))
+            if input_mode == "voice":
+                render_voice_input()
+            else:
+                render_voice_notice()
+                text = st.text_area(
+                    t("complaint"), height=190, key="complaint_text",
+                    placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
+                show(f'<div class="ss-privacy">{html.escape(t("privacy"))}</div>')
+                show(f'<div class="ss-tone-label">{html.escape(t("tone"))}</div>')
+                tone_cols = st.columns(2)
+                for col, value, label_key in zip(
+                        tone_cols, ["polite", "firm"], ["tone_polite", "tone_firm"]):
+                    with col:
+                        state = "selected" if tone == value else "idle"
+                        if st.button(t(label_key), key=f"tone_{value}_{state}",
+                                     width="stretch"):
+                            st.session_state.tone_choice = value
+                            st.rerun()
+                tone = st.session_state.get("tone_choice", "polite")
+                cta_col, demo_col = st.columns([2.2, 1.2])
+                with cta_col:
+                    submitted = st.button(t("run"), key="run_complaint",
+                                          type="primary", width="stretch")
+                with demo_col:
+                    st.button(t("demo"), key="demo_home", width="stretch",
+                              on_click=_load_sample,
+                              args=("Bijli bill (K-Electric)", True))
             if st.session_state.pop("demo_requested", False):
                 run_new_case(SAMPLES["Bijli bill (K-Electric)"], "polite")
             elif submitted:
