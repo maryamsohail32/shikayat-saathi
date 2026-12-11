@@ -83,3 +83,32 @@ Streamlit UI
 ```
 
 Presentation layer workflow ko replace nahi karti; woh graph ke real updates, decisions aur edges ko visible banati hai.
+
+## v3 changes (11 Dec 2026)
+
+- LLM mode / fallback template badge home aur letter dono par; fallback
+  wajah (`no_key` / `api_error`) state mein record hoti hai.
+- PII masking (`core/privacy.py`) LLM call se pehle; mapping memory-only,
+  database/logs/checkpointer mein kabhi save nahi hoti. Sirf masked count
+  aur dropped placeholder names state/UI mein jate hain.
+- Hard evaluation: 40 self-authored hard cases (`eval/hard_cases.jsonl`),
+  real graph adapter (`eval/adapter.py`, clarifier auto-skip), keyword
+  baseline, per-category metrics, confusion matrix, failure table with
+  error analysis. Template results 11 Dec 2026: scope 95.0%
+  (P 1.00 / R 0.89), category 84.2%, level 84.2%, 4 failures.
+  Baseline: scope 88%, category 78.9%, level 68.4%, 9 failures.
+  Cases self-authored hain, independent benchmark nahi.
+- Safety router ab no-category-signal text (vague/gibberish) ko refer-out
+  karta hai taake fake electricity letter na bane; gas/ecommerce/medical/
+  politics/FIR phrases bhi out-of-scope hain. Prior-attempt aur unresolved
+  phrase lists general Roman Urdu/English/Urdu-script signals se barhai
+  gayin. Is ke baad bhi 4 failures bache, jo chhupaye nahi gaye.
+- Rendered LangGraph diagram (`core/diagram.py`, st.graphviz_chart):
+  node kinds asal code ke mutabiq hain, sirf Drafter LLM node hai.
+  Raw Mermaid sirf expander mein hai.
+- Dark-room projector theme (`core/theme.py`), clickable category cards,
+  clarification chat bubbles + quick replies, critic revision diff
+  (draft_versions + critic_history state mein), letter paper preview,
+  authority source chip with verified date.
+- GitHub Actions workflow (`.github/workflows/tests.yml`) unit tests aur
+  hard eval chalata hai.
