@@ -24,7 +24,7 @@ from core.evaluation import run_evaluation
 from core.graph import build_graph
 from core.diagram import show_diagram
 from core.llm import llm_available
-from core.guide import (answer_guide_localized, quick_replies_for,
+from core.guide import (answer_guide_smart, quick_replies_for,
                         welcome_for)
 from core.theme import (category_picker, chip_html, guide_mascot_html, hero_html,
                         inject_theme, mask_badge_html, mode_badge_html,
@@ -62,7 +62,7 @@ html,body,[class*="css"]{font-family:'Inter',system-ui,sans-serif;color:var(--te
 .chips{margin-top:1.2rem;display:flex;gap:.55rem;flex-wrap:wrap;position:relative;z-index:1;}
 .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:.38rem .8rem;border-radius:999px;font-size:.83rem;font-weight:700;}
 .journey{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 1.25rem;}
-.jstep{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid #dce8df;border-radius:999px;padding:.42rem .85rem .42rem .45rem;font-size:.86rem;font-weight:700;color:#123c2b;box-shadow:0 3px 10px rgba(15,107,79,.06);}
+.jstep{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid #E3D5C2;border-radius:999px;padding:.42rem .85rem .42rem .45rem;font-size:.86rem;font-weight:700;color:#123c2b;box-shadow:0 3px 10px rgba(15,107,79,.06);}
 .jnum{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),#2E9E6B);color:#fff;font-size:.78rem;}
 .jarrow,.aarrow{color:#2E9E6B;font-weight:800;}
 .catgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:.35rem 0 1.15rem;}
@@ -72,69 +72,42 @@ html,body,[class*="css"]{font-family:'Inter',system-ui,sans-serif;color:var(--te
 .cat-elec{background:linear-gradient(135deg,#7c4a03,#d97706 58%,#F2A33A);}
 .cat-tele{background:linear-gradient(135deg,#123a7a,#2563eb 58%,#38bdf8);}
 .cat-bank{background:linear-gradient(135deg,#3b1470,#7c3aed 58%,#c026d3);}
-.card{border:1px solid #dce8df;border-radius:16px;padding:1.05rem 1.2rem;background:#fff;margin-bottom:.9rem;box-shadow:0 6px 18px rgba(15,107,79,.05);}
-.card-soft{background:#eef7f2}.card-warn{background:#fff7e8;border-color:#f0d3a8;}
+.card{border:1px solid #E3D5C2;border-radius:16px;padding:1.05rem 1.2rem;background:#fff;margin-bottom:.9rem;box-shadow:0 6px 18px rgba(15,107,79,.05);}
+.card-soft{background:#EEF3FF}.card-warn{background:#fff7e8;border-color:#f0d3a8;}
 .letter{background:#fffdf7;border:1px solid #eadfc8;border-radius:8px;padding:2rem 2.2rem;box-shadow:0 16px 36px rgba(90,70,20,.12);font-family:Georgia,'Times New Roman',serif;font-size:1.02rem;line-height:1.72;color:#2b2620;white-space:pre-wrap;}
 .urdu{font-family:'Noto Nastaliq Urdu',serif;direction:rtl;text-align:right;line-height:2.2;font-size:1.12rem;}
 .letter-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem;}
-.badge{display:inline-block;padding:.28rem .7rem;border-radius:999px;font-size:.78rem;font-weight:800;background:#E7F3EE;color:var(--green);border:1px solid #bfe0cd;}
+.badge{display:inline-block;padding:.34rem .8rem;border-radius:999px;font-size:.92rem;font-weight:800;background:#EEF3FF;color:#245BFF;border:1px solid #B9C9FF;}
 .badge-warn{background:#fdf1e3;color:#92580a;border-color:#f0d3a8}.badge-amber{background:#fff3df;color:#8a5200;border-color:#f2cf9a;}
 .timeline{margin:.6rem 0 1rem}.tl-item{display:flex;gap:1rem;position:relative;padding-bottom:1.3rem;}
 .tl-item::before{content:"";position:absolute;left:15px;top:36px;bottom:0;width:2px;background:linear-gradient(#2E9E6B,#dce8df);}
-.tl-item:last-child::before{display:none}.tl-dot{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#E7F3EE;color:var(--green);border:2px solid #bfe0cd;z-index:1;}
-.tl-active .tl-dot{background:linear-gradient(135deg,var(--green),#2E9E6B);color:#fff;border-color:var(--green);box-shadow:0 6px 16px rgba(15,107,79,.32);}
+.tl-item:last-child::before{display:none}.tl-dot{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#EEF3FF;color:#245BFF;border:2px solid #B9C9FF;z-index:1;}
+.tl-active .tl-dot{background:linear-gradient(135deg,#245BFF,#D61C8C);color:#fff;border-color:var(--green);box-shadow:0 6px 16px rgba(15,107,79,.32);}
 .tl-body h4{margin:.25rem 0}.tl-body p{margin:0;color:#40564a;line-height:1.5;}
 .agentflow{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.4rem 0 1rem;}
-.agent{background:linear-gradient(135deg,var(--green),#12805c);color:#fff;border-radius:12px;padding:.52rem .8rem;font-size:.84rem;font-weight:800;box-shadow:0 8px 18px rgba(15,107,79,.2);}
+.agent{background:linear-gradient(135deg,#245BFF,#8B3DFF);color:#fff;border-radius:12px;padding:.52rem .8rem;font-size:.84rem;font-weight:800;box-shadow:0 8px 18px rgba(15,107,79,.2);}
 .agent small{display:block;font-weight:600;opacity:.86;font-size:.72rem;}
 .stepper{background:#fff;border:1px solid #dce8df;border-radius:18px;padding:1rem 1.15rem;margin:.8rem 0;box-shadow:0 8px 22px rgba(15,107,79,.07);}
 .step-row{display:flex;gap:.7rem;align-items:flex-start;padding:.48rem 0;border-bottom:1px solid #eef3ef}.step-row:last-child{border-bottom:none;}
-.step-icon{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#E7F3EE;color:var(--green);font-weight:900;}
-.step-pending{opacity:.58}.step-chip{display:inline-block;background:#E7F3EE;color:var(--green);border-radius:999px;padding:.12rem .55rem;font-size:.78rem;font-weight:700;margin-left:.35rem;}
-div[data-testid="stMetric"]{background:#fff;border:1px solid #dce8df;border-radius:16px;padding:.9rem 1rem;box-shadow:0 6px 18px rgba(15,107,79,.06);}
+.step-icon{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#EEF3FF;color:#245BFF;font-weight:900;}
+.step-pending{opacity:.58}.step-chip{display:inline-block;background:#FFF0F8;color:#B31274;border-radius:999px;padding:.12rem .55rem;font-size:.78rem;font-weight:700;margin-left:.35rem;}
+div[data-testid="stMetric"]{background:#fff;border:1px solid #E3D5C2;border-radius:16px;padding:.9rem 1rem;box-shadow:0 6px 18px rgba(15,107,79,.06);}
 .stButton>button,.stDownloadButton>button,.stLinkButton>a{border-radius:12px!important;font-weight:800!important;padding:.6rem 1.1rem!important;}
 .stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:linear-gradient(135deg,var(--green),#2E9E6B)!important;border:none!important;color:#fff!important;box-shadow:0 10px 22px rgba(15,107,79,.26);}
-section[data-testid="stSidebar"]{background:linear-gradient(180deg,#073b2b,#0F6B4F);}
+section[data-testid="stSidebar"]{background:linear-gradient(180deg,#141B38,#1D2A5C);}
 section[data-testid="stSidebar"] *{color:#eafff3!important;}
-textarea,input{border-radius:12px!important}.small{font-size:.88rem;color:#52665b;line-height:1.5;}
+textarea,input{border-radius:12px!important}.small{font-size:.98rem;color:#43506B;line-height:1.6;}
+.agentgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:.8rem 0 1.2rem;}
+@media(max-width:900px){.agentgrid{grid-template-columns:1fr}}
+.agentcard{background:#fff;border:1px solid #E3D5C2;border-radius:20px;padding:1.15rem 1.25rem;min-height:150px;box-shadow:0 10px 26px rgba(23,32,58,.07);}
+.agentcard h4{margin:.1rem 0 .5rem;color:#17203A;font-size:1.22rem;}
+.agentcard p{margin:0;color:#43506B;line-height:1.6;font-size:1.02rem;}
+.guide-empty{border:1.5px dashed #D61C8C;border-radius:20px;padding:1.1rem 1.25rem;background:#FFF7FC;color:#43506B;line-height:1.65;font-size:1.05rem;}
+.guide-open-row{margin:.2rem 0 1.1rem;}
 </style>
 """
 inject_theme()
 st.markdown(CSS, unsafe_allow_html=True)
-st.markdown("""
-<style>
-:root{--green:#2EE6A8;--amber:#FFB84D;--bg:#06110D;--surface:#12291F;--text:#F2F8F5;}
-.stApp{background:radial-gradient(900px 480px at 8% -8%,rgba(46,230,168,.13),transparent 62%),#06110D;}
-.jstep{background:#12291F;border-color:#24503F;color:#F2F8F5;}
-.jnum{background:#0F6B4F;}
-.catcard{background:#12291F!important;border:1px solid #24503F;box-shadow:none;}
-.card{background:#12291F;border-color:#24503F;color:#F2F8F5;}
-.card-soft{background:#0C1D17}.card-warn{background:#241C0C;border-color:#FFB84D;}
-.small{color:#C3D6CC;}
-.badge{background:rgba(46,230,168,.12);color:#2EE6A8;border-color:rgba(46,230,168,.55);}
-.badge-warn,.badge-amber{background:rgba(255,184,77,.12);color:#FFB84D;border-color:rgba(255,184,77,.55);}
-.timeline .tl-dot{background:#0C1D17;color:#2EE6A8;border-color:#24503F;}
-.tl-active .tl-dot{background:#FFB84D;color:#06110D;border-color:#FFB84D;}
-.tl-body p{color:#C3D6CC;}
-.agent{background:#12291F;border:1px solid #24503F;color:#F2F8F5;box-shadow:none;}
-.stepper{background:#0C1D17;border-color:#24503F;}
-.step-row{border-bottom-color:#24503F;}
-.step-icon{background:rgba(46,230,168,.12);color:#2EE6A8;}
-.step-chip{background:rgba(46,230,168,.12);color:#2EE6A8;}
-div[data-testid="stMetric"]{background:#12291F;border-color:#24503F;}
-section[data-testid="stSidebar"]{background:#0C1D17;}
-section[data-testid="stSidebar"] *{color:#F2F8F5!important;}
-.agentgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:.6rem 0 1.1rem;}
-@media(max-width:900px){.agentgrid{grid-template-columns:1fr}}
-.agentcard{background:#12291F;border:1px solid #24503F;border-radius:16px;padding:1rem 1.1rem;min-height:150px;}
-.agentcard h4{margin:.1rem 0 .45rem;color:#F2F8F5;}
-.agentcard p{margin:0;color:#C3D6CC;line-height:1.55;font-size:.95rem;}
-.jstep{transition:transform .16s ease,border-color .16s ease;}
-.jstep:hover{transform:translateY(-2px) rotate(-.4deg);border-color:#FFB84D;}
-.agent{transition:transform .16s ease,border-color .16s ease;}
-.agent:hover{transform:translateY(-2px);border-color:#2EE6A8;}
-.guide-empty{border:1.5px dashed rgba(98,204,255,.55);border-radius:18px;padding:1rem 1.1rem;background:rgba(98,204,255,.07);color:#C3D6CC;line-height:1.6;}
-</style>""", unsafe_allow_html=True)
 
 SAMPLES = {
     "Bijli bill (K-Electric)": (
@@ -328,7 +301,7 @@ def _ask_guide(question: str) -> None:
         return
     messages = _guide_messages()
     messages.append({"role": "user", "content": question})
-    messages.append({"role": "assistant", "content": answer_guide_localized(question, lang())})
+    messages.append({"role": "assistant", "content": answer_guide_smart(question, lang())})
 
 
 def render_guide(location: str, compact: bool = False) -> None:
@@ -379,23 +352,13 @@ def render_guide(location: str, compact: bool = False) -> None:
 def hero() -> None:
     show(hero_html(
         "Shikayat Saathi",
-t("hero_sub"),
-        chips=["9 LangGraph agents", "Live agent pipeline",
-               "Human-in-the-loop", "Critic-checked letter",
-               "Authority source links"],
+        t("hero_sub"),
+        chips=["9 LangGraph agents", "Live pipeline", "Critic-checked letter"],
         ladder=["Helpline / Support", "Formal written complaint", "Regulator / Consumer body"],
         active=0,
     ))
     show(mode_badge_html(llm_available()) +
-         chip_html("Scope: Bijli, Gas, Telecom, Banking, Online Shopping", "sky"))
-    steps = ["Shikayat likhein", "Agents samjhein", "Sawal ka jawab",
-             "Letter tayyar", "Plan"]
-    parts = []
-    for i, step in enumerate(steps, 1):
-        parts.append(f'<span class="jstep"><span class="jnum">{i}</span>{step}</span>')
-        if i < len(steps):
-            parts.append('<span class="jarrow">→</span>')
-    st.markdown(f'<div class="journey">{"".join(parts)}</div>', unsafe_allow_html=True)
+         chip_html("PII masking ON", "sky"))
 
 
 CATEGORY_SAMPLES = {
@@ -663,25 +626,25 @@ def show_result(result: Dict[str, Any]) -> None:
 
 def page_new() -> None:
     hero()
-    render_guide("home")
+    guide_col, demo_col = st.columns([1, 1])
+    with guide_col:
+        if st.button("💬 Saathi Guide se poochein", key="open_guide_home", type="primary"):
+            st.session_state.show_guide = True
+            st.rerun()
+    with demo_col:
+        if st.button("▶ Demo mode chalao", key="demo_home"):
+            st.session_state.complaint_text = SAMPLES["Bijli bill (K-Electric)"]
+            run_new_case(st.session_state.complaint_text, "polite")
+            st.rerun()
+    st.markdown("### Category choose karein")
     category_cards()
-    if llm_available():
-        st.caption("LLM mode: Groq key mili hai. Letter polish LLM se hoga, "
-                   "sensitive details pehle mask hongi.")
-    else:
-        st.caption("Fallback template mode: API key nahi mili, letter deterministic "
-                   "template se banega. API fail ho to bhi system crash nahi karta.")
     st.markdown(f"### ✨ {t('examples')}")
-    labels = list(SAMPLES) + ["Demo mode"]
+    labels = list(SAMPLES)
     cols = [c for _ in range(2) for c in st.columns(3)][:len(labels)]
     for col, label in zip(cols, labels):
         with col:
             if st.button(label, key=f"example_{label}"):
-                if label == "Demo mode":
-                    st.session_state.complaint_text = SAMPLES["Bijli bill (K-Electric)"]
-                    run_new_case(st.session_state.complaint_text, "polite")
-                else:
-                    st.session_state.complaint_text = SAMPLES[label]
+                st.session_state.complaint_text = SAMPLES[label]
                 st.rerun()
 
     with st.form("complaint_form"):
@@ -732,8 +695,18 @@ def page_new() -> None:
     else:
         st.markdown('<div class="guide-empty">🌱 <strong>Abhi koi case nahi.</strong> '
                     'Ek example choose karein, agents ko kaam par lagayein, aur '
-                    'live pipeline ka maza dekhein. Confusion ho to upar Saathi '
-                    'Guide hazir hai.</div>', unsafe_allow_html=True)
+                    'live pipeline dekhein. Confusion ho to side wala Saathi '
+                    'Guide button dabayein.</div>', unsafe_allow_html=True)
+
+
+def page_guide() -> None:
+    st.header("💬 Saathi Guide")
+    st.write("Apne words mein sawal likhein. Main app chalane, category, "
+             "privacy, escalation aur demo par step by step guide karunga.")
+    if st.button("← Wapas New Complaint", key="close_guide"):
+        st.session_state.show_guide = False
+        st.rerun()
+    render_guide("page")
 
 
 def page_cases() -> None:
@@ -972,13 +945,18 @@ with st.sidebar:
         'Helpline → Formal complaint → Regulator</div>',
         unsafe_allow_html=True)
     st.divider()
-    render_guide("sidebar", compact=True)
+    if st.button("💬 Saathi Guide", key="open_guide_sidebar", type="primary"):
+        st.session_state.show_guide = True
+        st.rerun()
+    st.caption("Confusion ho to guide se apne words mein poochein.")
     st.divider()
     st.markdown(
         f'<div class="ss-sidebar-note">⚖️ {html.escape(DISCLAIMER)}</div>',
         unsafe_allow_html=True)
 
-if page == TEXT[lang()]["nav"][0]:
+if st.session_state.get("show_guide"):
+    page_guide()
+elif page == TEXT[lang()]["nav"][0]:
     page_new()
 elif page == TEXT[lang()]["nav"][1]:
     page_cases()

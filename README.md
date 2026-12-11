@@ -234,3 +234,9 @@ Layout wide hai: content max-width `min(1720px, 97vw)`, sidebar
 330-380px branded panel, responsive clamp typography/spacing, wrapping
 buttons/cards, aur zoom par cut-off kam karne ke liye fixed heights avoid
 ki gayi hain.
+
+## v6 changes: spacious premium UI + natural Saathi Guide
+- New palette: warm beige background, deep navy sidebar/text, vivid blue primary, magenta accent. Green is no longer dominant.
+- Home simplified: hero, category choices, examples/demo, complaint form. Guide no longer occupies the home page.
+- Saathi Guide opens from the sidebar/home button and answers natural free-text questions (run/install/API key/port/GitHub/category/privacy/escalation/demo), with PII-masked Groq help for unmatched questions when a key is present and a helpful deterministic fallback otherwise. It never says a question is "not in list".
+- Fonts: Fraunces display, Inter body, Noto Nastaliq Urdu for Urdu.
