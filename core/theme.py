@@ -28,27 +28,19 @@ import streamlit as st
 # (glare), body text high contrast, accent sirf do: emerald = "ho gaya / sahi",
 # amber = "abhi yahan / dhyan do".
 PALETTE: dict[str, str] = {
-    "bg": "#06110D",         # sab se gehra background (ink-green)
-    "surface": "#0C1D17",    # sidebar aur panels
-    "card": "#12291F",       # cards
-    "border": "#24503F",     # outlines
-    "text": "#F2F8F5",       # main text (off-white)
-    "text-mid": "#C3D6CC",   # secondary text
-    "text-low": "#93AFA1",   # captions
-    "primary": "#2EE6A8",    # emerald: done, success, primary button
-    "primary-deep": "#0F6B4F",
-    "amber": "#FFB84D",      # active / escalation / attention
-    "coral": "#FF7A7A",      # error, threat flag
-    "sky": "#62CCFF",        # info, rule-based nodes
-    "violet": "#B49BFF",     # tool nodes
-    "paper": "#EFEBDD",      # letter preview (warm, bright nahi)
+    # v6: warm beige + deep navy + vivid blue + magenta. Green is NOT dominant.
+    "bg": "#F7EFE3", "surface": "#FFFDF8", "card": "#FFFFFF",
+    "border": "#E3D5C2", "text": "#17203A", "text-mid": "#43506B",
+    "text-low": "#68758F", "primary": "#245BFF", "primary-deep": "#172A6B",
+    "amber": "#E8871E", "coral": "#D6455B", "sky": "#1488D8",
+    "violet": "#8B3DFF", "magenta": "#D61C8C", "paper": "#FFFDF5",
 }
 
 # English: Inter (same family as Pakistan AQI v11) with Bricolage display.
 # Urdu: Noto Nastaliq Urdu 400/600/700, exactly as Pakistan AQI app v11.
 FONT_IMPORT = (
     "@import url('https://fonts.googleapis.com/css2?"
-    "family=Bricolage+Grotesque:wght@600;700;800"
+    "family=Fraunces:opsz,wght@9..144,700;9..144,900"
     "&family=Inter:wght@400;500;600;700;800;900"
     "&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');"
 )
@@ -62,7 +54,7 @@ html, body, .stApp { font-family:'Inter', system-ui, 'Segoe UI', sans-serif; }
   color: var(--text);
 }
 h1, h2, h3, .ss-display {
-  font-family:'Bricolage Grotesque','Inter',system-ui,sans-serif;
+  font-family:'Fraunces','Inter',system-ui,serif;
   letter-spacing:-.01em; color: var(--text);
 }
 [data-testid="stMarkdownContainer"] p { font-size:1.12rem; line-height:1.65; color: var(--text-mid); }
@@ -259,6 +251,64 @@ h3{font-size:clamp(1.28rem,1.8vw,1.65rem)!important;line-height:1.2!important;fo
   box-shadow:0 18px 50px rgba(0,0,0,.55); white-space:pre-wrap;
 }
 .ss-paper.ss-urdu { font-family:'Noto Nastaliq Urdu',serif; direction:rtl; text-align:right; line-height:2.4; font-size:1.25rem; white-space:pre-wrap; }
+
+/* ================= v6 spacious premium redesign ================= */
+.stApp{background:radial-gradient(900px 520px at 92% -10%,rgba(214,28,140,.13),transparent 62%),radial-gradient(820px 520px at -8% 0%,rgba(36,91,255,.14),transparent 60%),var(--bg);color:var(--text);}
+.block-container{max-width:min(1380px,96vw)!important;padding:1.4rem clamp(1rem,2.4vw,2.6rem) 3.2rem!important;}
+[data-testid="stMarkdownContainer"] p{color:var(--text-mid);font-size:1.08rem;line-height:1.65;}
+.stCaption,[data-testid="stCaptionContainer"]{color:#43506B!important;font-size:.98rem!important;}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#141B38,#1D2A5C 58%,#2A1B4D);border-right:none;min-width:300px!important;max-width:340px!important;width:320px!important;}
+[data-testid="stSidebar"] *{color:#EEF1FF;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{padding:.78rem .95rem;border-radius:14px;font-size:1.05rem;font-weight:750;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28);}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked){background:linear-gradient(92deg,#245BFF,#D61C8C);border-color:transparent;color:#fff;box-shadow:0 12px 28px rgba(214,28,140,.35);}
+.ss-sidebar-brand{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);}
+.ss-sidebar-brand h2{color:#fff;font-family:'Fraunces',serif;font-size:2rem;}
+.ss-sidebar-brand p{color:#D9DEFF;}
+.ss-sidebar-note{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#D9DEFF;}
+.ss-hero{background:linear-gradient(118deg,#172A6B 0%,#245BFF 52%,#8B3DFF 82%,#D61C8C 118%);border:none;border-radius:34px;padding:clamp(2rem,4vw,3.4rem);box-shadow:0 28px 60px rgba(23,42,107,.28);margin-bottom:1.4rem;}
+.ss-hero::before{background:radial-gradient(circle,rgba(255,255,255,.34),transparent 68%);}
+.ss-hero h1{font-family:'Fraunces',serif;font-size:clamp(3.4rem,6.4vw,5.9rem)!important;line-height:.98;background:linear-gradient(92deg,#FFF7E8,#FFD166 46%,#FF7AC3);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;}
+.ss-hero .ss-sub{color:#EEF1FF;font-size:clamp(1.14rem,1.6vw,1.38rem);max-width:52rem;line-height:1.62;font-weight:560;}
+.ss-hero .ss-chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42);color:#fff;font-size:1rem;padding:.42rem .95rem;}
+.ss-hero .ss-stop-label{color:#D9DEFF;font-size:1.02rem;}
+.ss-hero .ss-stop.active .ss-stop-label{color:#FFD166;}
+.ss-hero .ss-dot{border-color:rgba(255,255,255,.55);background:transparent;}
+.ss-hero .ss-stop.active .ss-dot{background:#FFD166;border-color:#FFD166;box-shadow:0 0 0 8px rgba(255,209,102,.25);}
+.ss-hero .ss-rail{background:rgba(255,255,255,.32);}
+.ss-chip{background:#fff;border-color:var(--border);color:var(--text);font-size:1rem;padding:.42rem .95rem;box-shadow:0 4px 14px rgba(23,32,58,.06);}
+.ss-chip.primary{color:#245BFF;border-color:#B9C9FF;background:#EEF3FF;}
+.ss-chip.amber{color:#9A5600;border-color:#F2CF9A;background:#FFF4E0;}
+.ss-chip.sky{color:#0B6FA8;border-color:#B9E2F7;background:#EDF7FE;}
+.ss-chip.violet{color:#6D28D9;border-color:#DDC7FF;background:#F5EEFF;}
+.ss-card{background:#fff;border-color:var(--border);box-shadow:0 10px 28px rgba(23,32,58,.07);border-radius:20px;padding:1.25rem 1.4rem;}
+.ss-card-body{color:var(--text-mid);font-size:1.06rem;}
+.stButton>button,.stDownloadButton>button,.stLinkButton>a{background:#fff;border:1.5px solid #D9DEEF;color:var(--text);border-radius:16px;min-height:3.35rem;font-size:1.06rem;padding:.78rem 1.15rem;box-shadow:0 6px 18px rgba(23,32,58,.07);}
+.stButton>button:hover{border-color:#D61C8C;color:#172A6B;box-shadow:0 14px 30px rgba(214,28,140,.18);}
+.stButton>button[kind="primary"],.stButton>button[data-testid="stBaseButton-primary"],.stFormSubmitButton>button[kind="primary"]{background:linear-gradient(92deg,#245BFF,#D61C8C)!important;color:#fff!important;border:none!important;font-size:1.14rem;box-shadow:0 16px 34px rgba(36,91,255,.32);}
+.stTextArea textarea,.stTextInput input{background:#fff!important;color:var(--text)!important;border:2px solid #D9DEEF!important;border-radius:18px!important;font-size:1.14rem!important;line-height:1.55!important;padding:1rem!important;}
+.stTextArea textarea:focus,.stTextInput input:focus{border-color:#D61C8C!important;box-shadow:0 0 0 4px rgba(214,28,140,.14);}
+.ss-guide-card{background:linear-gradient(135deg,#EEF3FF,#FFF0F8);border:1px solid #E4C7E8;box-shadow:0 16px 38px rgba(23,32,58,.10);}
+.ss-guide-head p{color:var(--text-mid);}
+[data-testid="stChatMessage"]{background:#fff;border-color:var(--border);box-shadow:0 6px 18px rgba(23,32,58,.06);font-size:1.06rem;}
+.ss-step{background:#fff;border-color:var(--border);}
+.ss-step.done{border-color:#B9C9FF}.ss-step.done .ss-mark{color:#245BFF}
+.ss-step.active{background:#FFF4E0;border-color:#E8871E}.ss-step.active .ss-mark{color:#E8871E}
+.ss-detail{background:#EEF3FF;color:#245BFF;}
+.ss-paper{box-shadow:0 18px 44px rgba(23,32,58,.16);}
+@media(max-width:900px){.block-container{max-width:98vw!important;padding-inline:.8rem!important;}[data-testid="stSidebar"]{min-width:270px!important;width:84vw!important;}}
+
+/* v6 contrast fixes from screenshot QA */
+.stButton>button p,.stDownloadButton>button p,.stLinkButton>a p{color:inherit!important;font-weight:800!important;}
+.stButton>button{color:#17203A!important;}
+.stButton>button[kind="primary"],.stButton>button[data-testid="stBaseButton-primary"]{color:#fff!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label p{color:#EEF1FF!important;font-size:1.05rem!important;font-weight:750!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) p{color:#fff!important;}
+[data-testid="stSidebar"] .stButton>button{color:#17203A!important;}
+[data-testid="stSidebar"] .stButton>button[kind="primary"]{color:#fff!important;}
+[data-testid="stSidebar"] .ss-chip{box-shadow:none;}
+
+
 """
 
 

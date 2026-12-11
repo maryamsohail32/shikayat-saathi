@@ -75,3 +75,49 @@ def polish_letter_detailed(letter: str, facts: dict) -> Dict[str, Any]:
 def polish_letter(letter: str, facts: dict) -> Optional[str]:
     """Backwards-compatible wrapper returning only the polished text."""
     return polish_letter_detailed(letter, facts)["text"]
+
+
+def guide_answer_llm(question: str, language: str = "roman") -> Optional[str]:
+    """Answer an unmatched Saathi Guide question with Groq, safely.
+
+    The question is PII-masked before the call. The system prompt limits
+    the guide to app usage and forbids inventing authority contacts,
+    deadlines, or legal advice. Returns None on no key / API failure so
+    the deterministic fallback can answer instead.
+    """
+    if not llm_available() or not (question or "").strip():
+        return None
+    masked = mask_pii(question.strip()[:1000])
+    lang_name = {"en": "English", "ur": "Urdu script"}.get(language, "Roman Urdu")
+    system = (
+        "You are Saathi Guide inside Shikayat Saathi, a LangGraph consumer "
+        "complaint escalation assistant for Pakistan. Categories: electricity, "
+        "gas, telecom/internet, banking, online shopping/courier. Escalation: "
+        "Level 1 helpline/support, Level 2 formal written company complaint, "
+        "Level 3 regulator/consumer body. Run command: python -m streamlit "
+        "run app.py --server.port 8502, then http://localhost:8502. API key "
+        "is optional in .env as GROQ_API_KEY; without it fallback template "
+        "mode works. Answer only about using this app, complaints workflow, "
+        "privacy, demo, or troubleshooting. Never invent authority phone "
+        "numbers, emails, deadlines, or legal advice. Never ask for CNIC, "
+        "OTP, PIN, CVV, or card numbers. Keep it short, friendly, step by "
+        f"step, in {lang_name}. If asked something unrelated, politely "
+        "redirect to app help and suggest a relevant question."
+    )
+    try:
+        from groq import Groq
+        client = Groq(api_key=os.environ["GROQ_API_KEY"], timeout=20.0)
+        model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+        response = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "system", "content": system},
+                      {"role": "user", "content": masked.text}],
+            temperature=0.3,
+        )
+        text = (response.choices[0].message.content or "").strip()
+        if len(text) < 20:
+            return None
+        restored, _missing = unmask(text, masked.mapping)
+        return restored
+    except Exception:
+        return None
