@@ -24,6 +24,7 @@ from core.evaluation import run_evaluation
 from core.graph import build_graph
 from core.diagram import show_diagram
 from core.llm import llm_available
+from core.voice import SUPPORTED_AUDIO_EXTENSIONS, transcribe_audio
 from core.guide import (answer_guide_smart, quick_replies_for,
                         welcome_for)
 from core.theme import (chip_html, guide_mascot_html, hero_html,
@@ -131,6 +132,18 @@ CSS = """
 [class*="st-key-slider_next"] button{background:#1B2A5C!important;color:#FFFFFF!important;border:2px solid #1B2A5C!important;}
 [class*="st-key-slider_prev"] button p,[class*="st-key-slider_next"] button p{font-size:34px!important;line-height:1!important;}
 [class*="st-key-slider_arrow_"]{display:flex;align-items:center;justify-content:center;min-height:245px;}
+/* v13 voice complaint input: compact card directly above textbox. */
+[class*="st-key-voice_panel"]{background:#FFFCF6;border:2px solid #1B2A5C;border-radius:18px;padding:20px 22px;margin:0 0 22px;box-shadow:0 5px 16px rgba(20,33,61,.07);}
+.ss-voice-heading{font-size:29px;font-weight:900;color:#14213D;line-height:1.35;margin:0 0 6px;}
+.ss-voice-instruction{font-size:19px;color:#3F4A6B;line-height:1.55;margin:0 0 16px;font-weight:600;}
+.ss-voice-privacy{font-size:18px;color:#3F4A6B;line-height:1.55;margin:14px 0 0;font-weight:600;}
+[class*="st-key-voice_mode_"] button{min-height:58px!important;height:58px;font-size:20px!important;border-radius:999px!important;}
+[class*="st-key-voice_mode_"][class*="_selected"] button{background:#1B2A5C!important;color:#F4EFE6!important;border-color:#1B2A5C!important;}
+[class*="st-key-voice_mode_"][class*="_selected"] button p{color:#F4EFE6!important;}
+[class*="st-key-transcribe_voice"] button{min-height:62px!important;height:62px;font-size:21px!important;background:#1B2A5C!important;color:#F4EFE6!important;border-color:#1B2A5C!important;}
+[class*="st-key-transcribe_voice"] button p{color:#F4EFE6!important;}
+[class*="st-key-voice_panel"] [data-testid="stAudioInput"] label,
+[class*="st-key-voice_panel"] [data-testid="stFileUploader"] label{font-size:20px!important;font-weight:800!important;color:#14213D!important;}
 @media(max-width:1000px){
  [class*="st-key-home_layout"] [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}
  [class*="st-key-home_layout"] [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:100%!important;}
@@ -195,6 +208,22 @@ TEXT = {
         "tone_polite": "Polite (naram lehja)",
         "tone_firm": "Firm (sakht lehja)",
         "privacy": "CNIC, OTP, PIN ya full account number na likhein. Sensitive details LLM se pehle mask ho jati hain.",
+        "voice_heading": "Bol kar shikayat likhein",
+        "voice_instruction": "Likhna mushkil hai? Mic se bol dein ya audio upload karein. Text box mein transcript aa jayega, pehle check karke phir agents chalao.",
+        "voice_record": "Mic se bolen",
+        "voice_upload": "Audio upload karein",
+        "voice_record_label": "Apni shikayat bol kar record karein",
+        "voice_upload_label": "Audio file choose karein (wav, mp3, m4a, ogg, webm)",
+        "voice_transcribe": "Bolay hue ko text mein badlein",
+        "voice_privacy": "Audio sirf tab transcription ke liye jata hai jab aap record/upload karke button dabayein. CNIC, OTP, PIN ya full account number na bolen.",
+        "voice_success": "Transcript text box mein aa gaya hai. Pehle parh kar theek karein, phir Shikayat tayyar karo dabayein.",
+        "voice_no_audio": "Pehle mic se record karein ya audio file upload karein.",
+        "voice_no_key": "Voice ke liye GROQ_API_KEY aur internet chahiye. Abhi typed shikayat phir bhi chalegi.",
+        "voice_failed": "Audio text mein nahi badla. Internet check karke dobara try karein, ya shikayat type kar dein.",
+        "voice_unsupported": "Ye audio format supported nahi. wav, mp3, m4a, ogg ya webm use karein.",
+        "voice_too_large": "Audio file bohat bari hai. Chhoti recording upload karein.",
+        "voice_empty": "Transcript khali aya. Thoda saaf aur qareeb se bol kar dobara try karein.",
+        "voice_working": "Aap ki awaz ko text mein badla ja raha hai...",
         "steps": ["Shikayat likhein", "Agents samjhein", "Sawal ka jawab", "Letter tayyar", "Escalation plan"],
     },
     "en": {
@@ -226,6 +255,22 @@ TEXT = {
         "tone_polite": "Polite",
         "tone_firm": "Firm",
         "privacy": "Do not write your CNIC, OTP, PIN, or full account number. Sensitive details are masked before any LLM call.",
+        "voice_heading": "Speak your complaint",
+        "voice_instruction": "Hard to type? Record with the mic or upload audio. The transcript will appear in the text box for you to check before running the agents.",
+        "voice_record": "Record with mic",
+        "voice_upload": "Upload audio",
+        "voice_record_label": "Record your complaint",
+        "voice_upload_label": "Choose an audio file (wav, mp3, m4a, ogg, webm)",
+        "voice_transcribe": "Turn speech into text",
+        "voice_privacy": "Audio is sent for transcription only when you record/upload it and press the button. Do not speak your CNIC, OTP, PIN, or full account number.",
+        "voice_success": "The transcript is in the text box. Read and correct it first, then press Prepare my complaint.",
+        "voice_no_audio": "Record with the mic or upload an audio file first.",
+        "voice_no_key": "Voice needs a GROQ_API_KEY and internet. Typed complaints still work.",
+        "voice_failed": "The audio could not be transcribed. Check your internet and try again, or type the complaint.",
+        "voice_unsupported": "This audio format is not supported. Use wav, mp3, m4a, ogg, or webm.",
+        "voice_too_large": "The audio file is too large. Upload a shorter recording.",
+        "voice_empty": "The transcript came back empty. Speak clearly, closer to the mic, and try again.",
+        "voice_working": "Turning your voice into text...",
         "steps": ["Write complaint", "Agents understand", "Answer questions", "Letter ready", "Escalation plan"],
     },
     "ur": {
@@ -257,6 +302,22 @@ TEXT = {
         "tone_polite": "نرم لہجہ",
         "tone_firm": "سخت لہجہ",
         "privacy": "شناختی کارڈ، او ٹی پی، پن یا مکمل اکاؤنٹ نمبر نہ لکھیں۔ حساس تفصیلات ایل ایل ایم سے پہلے چھپا دی جاتی ہیں۔",
+        "voice_heading": "بول کر شکایت لکھیں",
+        "voice_instruction": "لکھنا مشکل ہے؟ مائیک سے بول دیں یا آڈیو اپ لوڈ کریں۔ متن خانے میں آ جائے گا، پہلے دیکھ کر پھر ایجنٹس چلائیں۔",
+        "voice_record": "مائیک سے بولیں",
+        "voice_upload": "آڈیو اپ لوڈ کریں",
+        "voice_record_label": "اپنی شکایت بول کر ریکارڈ کریں",
+        "voice_upload_label": "آڈیو فائل منتخب کریں (wav, mp3, m4a, ogg, webm)",
+        "voice_transcribe": "بولے ہوئے کو متن میں بدلیں",
+        "voice_privacy": "آڈیو صرف اسی وقت ٹرانسکرپشن کے لیے جاتا ہے جب آپ ریکارڈ یا اپ لوڈ کر کے بٹن دبائیں۔ شناختی کارڈ، او ٹی پی، پن یا مکمل اکاؤنٹ نمبر نہ بولیں۔",
+        "voice_success": "متن خانے میں آ گیا ہے۔ پہلے پڑھ کر درست کریں، پھر شکایت تیار کریں دبائیں۔",
+        "voice_no_audio": "پہلے مائیک سے ریکارڈ کریں یا آڈیو فائل اپ لوڈ کریں۔",
+        "voice_no_key": "آواز کے لیے GROQ_API_KEY اور انٹرنیٹ چاہیے۔ لکھی ہوئی شکایت پھر بھی چلے گی۔",
+        "voice_failed": "آڈیو متن میں نہیں بدلا۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں، یا شکایت لکھ دیں۔",
+        "voice_unsupported": "یہ آڈیو فارمیٹ سپورٹ نہیں ہوتا۔ wav، mp3، m4a، ogg یا webm استعمال کریں۔",
+        "voice_too_large": "آڈیو فائل بہت بڑی ہے۔ چھوٹی ریکارڈنگ اپ لوڈ کریں۔",
+        "voice_empty": "متن خالی آیا۔ صاف اور قریب سے بول کر دوبارہ کوشش کریں۔",
+        "voice_working": "آپ کی آواز کو متن میں بدلا جا رہا ہے...",
         "steps": ["شکایت لکھیں", "ایجنٹس سمجھیں", "سوال کا جواب", "خط تیار", "اسکیلیشن منصوبہ"],
     },
 }
@@ -798,6 +859,86 @@ def _load_sample(label: str, demo: bool) -> None:
         st.session_state.demo_requested = True
 
 
+
+def _voice_error_text(error: str) -> str:
+    return {
+        "no_key": t("voice_no_key"),
+        "unsupported_format": t("voice_unsupported"),
+        "too_large": t("voice_too_large"),
+        "empty_audio": t("voice_no_audio"),
+        "empty_transcript": t("voice_empty"),
+    }.get(error, t("voice_failed"))
+
+
+def render_voice_input() -> None:
+    """Record/upload complaint audio and fill the textbox for review."""
+    with st.container(key="voice_panel"):
+        direction = "rtl" if lang() == "ur" else "ltr"
+        show(f'<div class="ss-voice-heading" dir="{direction}">'
+             f'{html.escape(t("voice_heading"))}</div>'
+             f'<div class="ss-voice-instruction" dir="{direction}">'
+             f'{html.escape(t("voice_instruction"))}</div>')
+        mode = st.session_state.get("voice_mode", "record")
+        mode_cols = st.columns(2)
+        for col, value, label_key in zip(
+                mode_cols, ["record", "upload"],
+                ["voice_record", "voice_upload"]):
+            with col:
+                state = "selected" if mode == value else "idle"
+                if st.button(t(label_key), key=f"voice_mode_{value}_{state}",
+                             width="stretch"):
+                    st.session_state.voice_mode = value
+                    st.session_state.voice_notice = None
+                    st.rerun()
+        mode = st.session_state.get("voice_mode", "record")
+        audio_file = None
+        if mode == "record":
+            if hasattr(st, "audio_input"):
+                audio_file = st.audio_input(
+                    t("voice_record_label"), key="voice_recording",
+                    sample_rate=16000)
+            else:
+                st.warning(t("voice_failed"))
+        else:
+            audio_file = st.file_uploader(
+                t("voice_upload_label"),
+                type=sorted(SUPPORTED_AUDIO_EXTENSIONS),
+                key="voice_upload_file")
+        if audio_file is not None:
+            try:
+                st.audio(audio_file.getvalue())
+            except Exception:
+                pass
+        if st.button(t("voice_transcribe"), key="transcribe_voice",
+                     width="stretch"):
+            if audio_file is None:
+                st.session_state.voice_notice = ("error", t("voice_no_audio"))
+            else:
+                with st.spinner(t("voice_working")):
+                    result = transcribe_audio(
+                        audio_file.getvalue(),
+                        getattr(audio_file, "name", "complaint.wav"),
+                        lang())
+                if result.get("text"):
+                    # Voice panel renders before the textbox widget, so
+                    # this safely fills it for review. No auto-submit.
+                    st.session_state.complaint_text = result["text"]
+                    st.session_state.voice_notice = (
+                        "success", t("voice_success"))
+                else:
+                    st.session_state.voice_notice = (
+                        "error", _voice_error_text(result.get("error", "")))
+        notice = st.session_state.get("voice_notice")
+        if notice:
+            kind, message = notice
+            if kind == "success":
+                st.success(message)
+            else:
+                st.error(message)
+        show(f'<div class="ss-voice-privacy" dir="{direction}">'
+             f'{html.escape(t("voice_privacy"))}</div>')
+
+
 def page_new() -> None:
     top_left, top_guide = st.columns([4.2, 1.0])
     with top_left:
@@ -814,6 +955,7 @@ def page_new() -> None:
             with st.container(key="examples_panel"):
                 render_category_cards()
         with main_col:
+            render_voice_input()
             text = st.text_area(
                 t("complaint"), height=190, key="complaint_text",
                 placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")

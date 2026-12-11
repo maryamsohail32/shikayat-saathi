@@ -330,3 +330,7 @@ textbox and selected category without scrolling. The main flow remains
 hero, textbox, tone pills, magenta CTA + Demo, then result/letter
 directly below. Slider copy is language-aware in Roman Urdu, English
 and Urdu Nastaliq.
+
+## v13 changes (11 Dec 2026): voice complaint input
+
+Users who cannot type can now use **"Bol kar shikayat likhein"** above the complaint textbox. They can record with the microphone (`st.audio_input`) or upload wav/mp3/m4a/ogg/webm audio, then press the transcribe button. Groq Whisper (`whisper-large-v3` by default, optional `GROQ_WHISPER_MODEL`) transcribes the audio and fills the complaint textbox for review/editing; agents do not run automatically and no complaint is submitted. Roman Urdu/Urdu modes use the Urdu language hint, English mode uses English. Audio is sent only after the user records/uploads and clicks transcribe. Voice needs `GROQ_API_KEY` in `.env` and internet; without a key or on API failure the app shows a friendly message and typed complaints still work in fallback mode. Do not speak CNIC, OTP, PIN, CVV, or full account/card numbers. Sensitive details in the reviewed text are still masked before the LLM letter step.
