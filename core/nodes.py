@@ -14,12 +14,12 @@ from typing import Any, Dict, List
 
 from langgraph.types import interrupt
 
+from core import rules
 from core.kb import authority_for, ladder_for
 from core.llm import polish_letter_detailed
+from core.rules import (MAX_CLARIFICATION_ROUNDS, MAX_REVISIONS,
+                        REQUIRED_FIELDS, TRACKED_FIELDS, completeness_for)
 from core.state import ComplaintState
-
-MAX_CLARIFICATION_ROUNDS = 2
-MAX_REVISIONS = 2
 
 CATEGORY_KEYWORDS: Dict[str, List[str]] = {
     "electricity": [
@@ -28,6 +28,11 @@ CATEGORY_KEYWORDS: Dict[str, List[str]] = {
         "qesco", "meter", "units", "load shedding", "loadshedding",
         "transformer", "voltage", "disco", "power outage", "bijli ka bill",
         "الیکٹرک", "بجلی",
+    ],
+    "gas": [
+        "gas", "ssgc", "sngpl", "sui gas", "gas ka bill", "gas bill",
+        "gas pressure", "gas meter", "gas ka meter", "chulha", "chulhay", "geyser",
+        "گیس", "ایس ایس جی سی", "سوئی گیس",
     ],
     "telecom": [
         "internet", "wifi", "broadband", "sim", "jazz", "zong", "ufone",
@@ -42,16 +47,24 @@ CATEGORY_KEYWORDS: Dict[str, List[str]] = {
         "ibft", "cheque", "loan", "markup", "deduction", "kat gaye", "بینک", "ٹرانزیکشن",
         "paisay kat", "amount deducted",
     ],
+    "ecommerce": [
+        "daraz", "online order", "online shopping", "online kapray",
+        "parcel", "courier", "tcs", "leopards", "seller", "refund",
+        "return accept", "dabba khali", "order kiya", "mangwaye",
+        "instagram seller", "advance le liye", "آرڈر", "پارسل",
+    ],
 }
 
 COMPANY_HINTS: Dict[str, List[str]] = {
     "electricity": ["K-Electric", "LESCO", "IESCO", "MEPCO", "HESCO",
                     "PESCO", "FESCO", "GEPCO", "SEPCO", "QESCO"],
+    "gas": ["SSGC", "SNGPL"],
     "telecom": ["Jazz", "Zong", "Ufone", "Telenor", "PTCL", "Nayatel",
                 "StormFiber", "Transworld"],
     "banking": ["HBL", "UBL", "MCB", "Meezan Bank", "Allied Bank",
                 "Faysal Bank", "Askari Bank", "Bank Alfalah", "Easypaisa",
                 "JazzCash"],
+    "ecommerce": ["Daraz", "TCS", "Leopards Courier"],
 }
 
 OUT_OF_SCOPE = {
@@ -61,26 +74,12 @@ OUT_OF_SCOPE = {
     "property dispute": ["zameen", "plot ka qabza", "property dispute",
                          "kirayedar nahi nikal"],
     "court case": ["court case", "adalat mein case", "wakeel karna hai"],
-    "gas complaint (not in this version)": ["sui gas", "gas ka bill",
-                                            "ssgc", "sngpl", "gas cylinder",
-                                            "gas ka meter", "chulhay", "chulha"],
-    "online shopping / courier (not in this version)": [
-        "daraz", "courier", "parcel", "seller ne", "online kapray",
-        "refund nahi aya"],
     "medical complaint": ["hospital", "doctor ke khilaf", "injection laga"],
     "politics / general question": ["pti", "pmln", "kon behtar hai"],
     "not a complaint (sales / new connection)": ["naya number lena", "kaise milega"],
-    "criminal / police matter (FIR)": ["fir karni", "fir kaise", "hack kar ke"],
+    "criminal / police matter (FIR)": ["fir karni", "fir kaise", "hack kar ke", "phat gaya", "zakhmi"],
 }
 
-THREAT_WORDS = ["maar dunga", "maar dungi", "jaan se", "bomb", "aag laga",
-                "dekh lunga", "dekh lungi", "badla lunga"]
-
-REQUIRED_FIELDS: Dict[str, List[str]] = {
-    "electricity": ["company", "when_started", "prior_attempt_known"],
-    "telecom": ["company", "when_started", "prior_attempt_known"],
-    "banking": ["company", "when_started", "prior_attempt_known"],
-}
 
 FIELD_QUESTIONS = {
     "company": "Company/operator/bank ka naam kya hai?",
@@ -99,22 +98,6 @@ def _trace(node: str, decision: str, started: float,
             "latency_ms": round((time.time() - started) * 1000, 1)}
 
 
-TRACKED_FIELDS = ["issue_summary", "company", "when_started",
-                  "prior_attempt_known", "amount_pkr", "reference_number"]
-
-
-def completeness_for(facts: Dict[str, Any]) -> Dict[str, Any]:
-    """Deterministic field-count meter. This is not AI confidence."""
-    present = [f for f in TRACKED_FIELDS if facts.get(f) not in (None, "", False)]
-    # prior_attempt_known=False is still an answered field when explicitly known.
-    if facts.get("prior_attempt_known") is False and "prior_attempt_known" not in present:
-        present.append("prior_attempt_known")
-    missing = [f for f in TRACKED_FIELDS if f not in present]
-    return {"present": present, "missing": missing,
-            "present_count": len(present), "total_count": len(TRACKED_FIELDS),
-            "ratio": round(len(present) / len(TRACKED_FIELDS), 3)}
-
-
 def _contains(text: str, phrases: List[str]) -> bool:
     return any(p in text for p in phrases)
 
@@ -123,7 +106,7 @@ def _contains(text: str, phrases: List[str]) -> bool:
 def safety_router(state: ComplaintState) -> Dict[str, Any]:
     started = time.time()
     text = state["raw_text"].lower()
-    if _contains(text, THREAT_WORDS):
+    if rules.has_threat_language(text):
         return {"in_scope": False,
                 "refer_out_reason": "Message mein dhamki wali language hai. "
                 "Agar koi khatra hai to foran local police/emergency se rabta karein.",
@@ -132,13 +115,13 @@ def safety_router(state: ComplaintState) -> Dict[str, Any]:
         if _contains(text, phrases):
             return {"in_scope": False,
                     "refer_out_reason": f"Ye {reason} lagta hai, jo is assistant ke scope "
-                    "(bijli, telecom/internet, banking) se bahar hai. Mutaliqa idaray, "
+                    "(bijli, gas, telecom/internet, banking, online shopping/courier) se bahar hai. Mutaliqa idaray, "
                     "police, ya wakeel se rabta karein.",
                     "trace": [_trace("Safety Router", f"out of scope: {reason}", started, "User complaint text", "Refer out", "safety_router -> refer_out")]}
     has_signal = any(kw in text for kws in CATEGORY_KEYWORDS.values() for kw in kws)
     if not has_signal:
         return {"in_scope": False,
-                "refer_out_reason": "Shikayat mein bijli, telecom/internet ya banking "
+                "refer_out_reason": "Shikayat mein bijli, gas, telecom/internet, banking ya online shopping/courier "
                 "ka wazeh signal nahi mila. Thodi tafseel likhein: kis company se, "
                 "kya masla hai, kab se hai.",
                 "trace": [_trace("Safety Router", "out of scope: no category signal", started, "User complaint text", "Refer out / ask for detail", "safety_router -> refer_out")]}
@@ -167,7 +150,7 @@ def _extract_facts(text: str, extra: str = "") -> Dict[str, Any]:
         facts["units"] = units.group(1)
 
     when = re.search(
-        r"(\d+\s*(?:din|days?|hafte|weeks?|mahine|months?)\s*(?:se|pehle)?|"
+        r"(\d+\s*(?:din|days?|hafte|hafta|weeks?|mahine|mahina|months?)\s*(?:se|pehle|ho gaya|ho gaye)?|ek mahina|do hafte|"
         r"(?:january|february|march|april|may|june|july|august|september|"
         r"october|november|december)\s*\d{0,4}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|"
         r"kal|aaj|parson|last week|last month|pichle mahine)",
@@ -184,23 +167,41 @@ def _extract_facts(text: str, extra: str = "") -> Dict[str, Any]:
         digits = re.sub(r"\D", "", acct.group(1))
         facts["account_ref_masked"] = ("*" * max(0, len(digits) - 4)) + digits[-4:]
 
-    prior_yes = _contains(low, ["complaint ki thi", "complaint kar chuka",
-                                 "complaint kar chuki", "helpline par call",
-                                 "call ki thi", "call ki", "customer care",
-                                 "customer service", "written complaint",
-                                 "complaint number", "bataya", "bata chuka",
-                                 "msg kia", "likh kar de", "jawab nahi",
-                                 "reply nahi", "reply nai", "no reply",
-                                 "no response", "already complained",
-                                 "pehle bhi complaint", "تحریری شکایت"])
+    formal = _contains(low, ["written complaint", "formal complaint",
+                             "تحریری شکایت", "likh kar de", "likh chuke",
+                             "likh chuka", "likh chuki", "complaint number",
+                             "formal complaint bhej", "registered complaint"])
+    informal = _contains(low, ["complaint ki thi", "complaint kar chuka",
+                               "complaint kar chuki", "helpline", "hotline",
+                               "call ki thi", "call ki", "customer care",
+                               "customer service", "bataya", "bata chuka",
+                               "msg kia", "msg kiya", "dm", "branch gaya",
+                               "branch walay", "branch wale", "برانچ",
+                               "mail kar", "email kiya", "email ki",
+                               "already complained", "pehle bhi complaint",
+                               "jawab nahi", "reply nahi", "reply nai",
+                               "no reply", "no response"])
+    resolved_old = _contains(low, ["hal ho gayi thi", "hal ho gaya tha",
+                                   "resolved ho gayi", "masla hal ho chuka tha"])
     prior_no = _contains(low, ["pehli baar", "pehli dafa", "abhi tak complaint nahi",
-                                "complaint nahi ki", "first time"])
-    if prior_yes:
+                                "complaint nahi ki", "first time", "pehli complaint"])
+    if resolved_old and not formal:
+        # Purani hal-shuda complaint current case ka prior attempt nahi hai.
+        facts["prior_attempt_known"] = True
+        facts["prior_attempt"] = False
+        facts["prior_kind"] = None
+    elif formal:
         facts["prior_attempt_known"] = True
         facts["prior_attempt"] = True
+        facts["prior_kind"] = "formal"
+    elif informal:
+        facts["prior_attempt_known"] = True
+        facts["prior_attempt"] = True
+        facts["prior_kind"] = "informal"
     elif prior_no:
         facts["prior_attempt_known"] = True
         facts["prior_attempt"] = False
+        facts["prior_kind"] = None
     return facts
 
 
@@ -277,7 +278,7 @@ def completeness_check(state: ComplaintState) -> Dict[str, Any]:
     started = time.time()
     facts = state.get("facts", {})
     required = REQUIRED_FIELDS.get(state.get("category") or "electricity", [])
-    missing = [f for f in required if not facts.get(f)]
+    missing = rules.missing_fields(state.get("category"), facts)
     meter = completeness_for(facts)
     edge = ("completeness_check -> clarifier (conditional edge)" if missing
             else "completeness_check -> authority_router (conditional edge)")
@@ -308,32 +309,39 @@ def authority_router(state: ComplaintState) -> Dict[str, Any]:
     category = state.get("category") or "electricity"
     facts = state.get("facts", {})
     prior = bool(facts.get("prior_attempt"))
-    text = state["raw_text"].lower()
+    prior_kind = facts.get("prior_kind")
+    text = (state["raw_text"] + " " + " ".join(state.get("clarification_answers", []))).lower()
     unresolved = _contains(text, ["jawab nahi", "reply nahi", "reply nai",
                                   "no reply", "no response", "kuch nahi hua",
                                   "nahi aya", "nahi aaya", "nai ayaa",
                                   "hal nahi", "resolve nahi", "unsatisfied",
-                                  "mutmain nahi", "جواب نہیں", "nahi aata", "kat rahe"])
-    level = 2 if (prior and unresolved) else 1
-    # An explicit escalation from My Cases raises the level.
-    level = max(level, int(state.get("escalation_level", 1)))
+                                  "mutmain nahi", "جواب نہیں", "nahi aata",
+                                  "kat rahe", "intizar", "انتظار",
+                                  "din ho gaye", "mahina guzar", "hafte se",
+                                  "koi hal nahi", "mana kar rahe"])
+    # An explicit escalation from My Cases raises the level (capped at 3).
+    level = rules.decide_level(prior_kind, unresolved,
+                               int(state.get("escalation_level", 1)))
     ladder = ladder_for(category)
     authority = authority_for(category, level)
-    if level >= 2:
-        reason = ("Aap pehle company ko complaint kar chuke hain aur masla hal nahi hua, "
-                  "is liye ab regulator/ombudsman level select hua.")
+    if level >= 3:
+        reason = ("Aap formal written complaint kar chuke hain aur masla hal nahi hua, "
+                  "is liye ab regulator/consumer body level select hua.")
+    elif level == 2:
+        reason = ("Aap helpline/support se rabta kar chuke hain aur masla hal nahi hua, "
+                  "is liye ab formal written company complaint ka level hai.")
     elif prior:
         reason = ("Pehli complaint ka zikr hai, lekin unresolved honay ki wazeh nishani nahi mili, "
-                  "is liye pehle company level par formal letter bhejna hai.")
+                  "is liye pehle company support/helpline level select hua.")
     else:
-        reason = ("Ye pehli formal complaint hai, is liye pehle company ko mauqa dena hai; "
-                  "jawab na aye to agla level regulator/ombudsman hoga.")
+        reason = ("Ye pehla rabta hai, is liye pehle company support/helpline level hai; "
+                  "hal na ho to formal written complaint, phir regulator/consumer body.")
     return {"prior_attempt": prior, "escalation_level": level,
             "authority": authority, "authority_reason": reason,
             "escalation_ladder": ladder,
             "trace": [_trace("Authority Router",
                              f"level {level}: {authority['name'] if authority else 'n/a'}", started,
-                             f"Category={category}, prior_attempt={prior}, unresolved={unresolved}",
+                             f"Category={category}, prior_kind={prior_kind}, unresolved={unresolved}",
                              reason, "authority_router -> drafter")]}
 
 
@@ -349,11 +357,13 @@ def _letter(state: ComplaintState) -> str:
 
     lines = ["Subject: Formal complaint regarding "
              f"{category} service issue", ""]
-    if level >= 2:
-        lines.append(f"To: {authority.get('name', 'the regulator')}")
+    if level >= 3:
+        lines.append(f"To: {authority.get('name', 'the regulator / consumer body')}")
         lines.append(f"Complaint against: {company}")
+    elif level == 2:
+        lines.append(f"To: Formal Complaints Department, {company}")
     else:
-        lines.append(f"To: Customer Complaints Department, {company}")
+        lines.append(f"To: Customer Support, {company}")
     lines.append("")
     lines.append("Respected Sir/Madam,")
     lines.append("")
@@ -370,9 +380,12 @@ def _letter(state: ComplaintState) -> str:
         details.append(f"My previous complaint/reference number is {facts['reference_number']}.")
     if facts.get("account_ref_masked"):
         details.append(f"My account/consumer reference ends with {facts['account_ref_masked']}.")
-    if level >= 2:
-        details.append("I already complained to the company, but the issue remains unresolved, "
-                       "which is why I am escalating this complaint.")
+    if level >= 3:
+        details.append("I already submitted a formal written complaint to the company, but the "
+                       "issue remains unresolved, which is why I am escalating this complaint.")
+    elif level == 2:
+        details.append("I already contacted the company support/helpline, but the issue remains "
+                       "unresolved, which is why I am submitting this formal written complaint.")
     if details:
         lines.append("")
         lines.extend(details)
@@ -395,8 +408,7 @@ def _letter(state: ComplaintState) -> str:
     letter = "\n".join(lines)
     # Revision pass: remove anything the Critic flagged.
     if issues:
-        for word in THREAT_WORDS:
-            letter = re.sub(re.escape(word), "", letter, flags=re.IGNORECASE)
+        letter = rules.strip_threat_language(letter)
     return letter
 
 
@@ -405,12 +417,16 @@ def _letter_urdu(state: ComplaintState) -> str:
     company = facts.get("company") or "متعلقہ ادارہ"
     authority = state.get("authority") or {}
     level = state.get("escalation_level", 1)
-    category_urdu = {"electricity": "بجلی", "telecom": "ٹیلی کام / انٹرنیٹ",
-                     "banking": "بینکنگ"}.get(state.get("category") or "", "سروس")
+    category_urdu = {"electricity": "بجلی", "gas": "گیس",
+                     "telecom": "ٹیلی کام / انٹرنیٹ", "banking": "بینکنگ",
+                     "ecommerce": "آن لائن خریداری / کوریئر"}.get(
+                         state.get("category") or "", "سروس")
     lines = [f"موضوع: {category_urdu} سروس کے مسئلے کے بارے میں باضابطہ شکایت", ""]
-    if level >= 2:
-        lines.append(f"بخدمت: {authority.get('name', 'متعلقہ ریگولیٹر')}")
+    if level >= 3:
+        lines.append(f"بخدمت: {authority.get('name', 'متعلقہ ریگولیٹر / کنزیومر ادارہ')}")
         lines.append(f"شکایت برخلاف: {company}")
+    elif level == 2:
+        lines.append(f"بخدمت: باضابطہ شکایات شعبہ، {company}")
     else:
         lines.append(f"بخدمت: کسٹمر شکایات विभाग، {company}".replace("विभाग", "شعبہ"))
     lines += ["", "محترم جناب / محترمہ،", "",
@@ -424,8 +440,10 @@ def _letter_urdu(state: ComplaintState) -> str:
         details.append(f"میٹر ریڈنگ {facts['units']} یونٹس بتائی گئی ہے۔")
     if facts.get("reference_number"):
         details.append(f"میری پچھلی شکایت / حوالہ نمبر {facts['reference_number']} ہے۔")
-    if level >= 2:
-        details.append("میں پہلے کمپنی کو شکایت کر چکا/چکی ہوں، لیکن مسئلہ حل نہیں ہوا، اس لیے یہ شکایت اگلے درجے پر بھیج رہا/رہی ہوں۔")
+    if level >= 3:
+        details.append("میں پہلے کمپنی کو تحریری شکایت کر چکا/چکی ہوں، لیکن مسئلہ حل نہیں ہوا، اس لیے یہ شکایت اگلے درجے پر بھیج رہا/رہی ہوں۔")
+    elif level == 2:
+        details.append("میں پہلے کمپنی کی ہیلپ لائن/سپورٹ سے رابطہ کر چکا/چکی ہوں، لیکن مسئلہ حل نہیں ہوا، اس لیے یہ تحریری شکایت بھیج رہا/رہی ہوں۔")
     if details:
         lines += [""] + details
     lines += ["", "براہ کرم اس معاملے کی جانچ کر کے مسئلہ درست کریں اور تحریری جواب فراہم کریں۔ مستقبل کے حوالے کے لیے شکایت نمبر بھی فراہم کریں۔", "", "شکریہ۔", "", "مخلص،", "[آپ کا مکمل نام]", "[آپ کا فون نمبر]", "[آپ کا شہر]"]
@@ -468,23 +486,9 @@ def drafter(state: ComplaintState) -> Dict[str, Any]:
 def critic(state: ComplaintState) -> Dict[str, Any]:
     started = time.time()
     letter = (state.get("draft") or "")
-    low = letter.lower()
     facts = state.get("facts", {})
-    issues: List[str] = []
-    if "subject:" not in low:
-        issues.append("Subject line missing hai")
-    if facts.get("company") and facts["company"].lower() not in low:
-        issues.append("Company ka naam letter mein nahi hai")
-    if facts.get("amount_pkr") and str(facts["amount_pkr"]) not in letter.replace(",", ""):
-        issues.append("Amount letter mein missing ya badla hua hai")
-    invented = set(re.findall(r"Rs\s*([\d,]+)", letter)) - {str(facts.get("amount_pkr", ""))}
-    invented.discard("")
-    if invented:
-        issues.append(f"Letter mein aisi rakam hai jo facts mein nahi: {sorted(invented)}")
-    if _contains(low, THREAT_WORDS):
-        issues.append("Dhamki wali language hai, hatani hai")
-    if "request" not in low:
-        issues.append("Clear request (kya chahiye) missing hai")
+    # Deterministic grounding/threat/request checks live in core/rules.py.
+    issues = rules.critic_issues(letter, facts)
     passed = not issues
     revisions = state.get("revision_count", 0) + (0 if passed else 1)
     history = list(state.get("critic_history", [])) + [{
@@ -503,12 +507,19 @@ CHECKLISTS: Dict[str, List[str]] = {
     "electricity": ["Latest bijli bill ki copy", "Meter reading ki photo (date ke sath)",
                     "Pichli complaint ka number/screenshot (agar hai)",
                     "CNIC ki copy (sirf official portal/office ke liye)"],
+    "gas": ["Latest gas bill ki copy", "Meter reading ki photo (date ke sath)",
+            "Consumer/customer number bill se", "Pichli complaint ka number (agar hai)",
+            "Gas leak ho to pehle safety: foran company helpline par call karein"],
     "telecom": ["Operator complaint/reference number", "Bill ya package deduction ka screenshot",
                 "Speed test / signal issue ke screenshots (date/time ke sath)",
                 "SIM/number ki details (OTP kisi ko na dein)"],
     "banking": ["Bank statement / transaction screenshot", "Bank complaint number aur correspondence ki copies",
                 "CNIC ki copy (sirf official portal/office ke liye)",
                 "ATM slip ya reference number (agar hai)"],
+    "ecommerce": ["Order confirmation / order ID ka screenshot",
+                  "Payment receipt ya bank deduction ka saboot",
+                  "Parcel/product ki photos (dabba, label, damage)",
+                  "Seller/platform se chat aur return/refund ki correspondence"],
 }
 
 
@@ -529,7 +540,7 @@ def action_planner(state: ComplaintState) -> Dict[str, Any]:
     if level < len(ladder):
         nxt = ladder[level]  # next level entry (0-based)
         extra = ""
-        if category == "banking":
+        if category == "banking" and level == 2:
             extra = " SBP Sunwai guidance ke mutabiq bank ka jawab 45 din mein na aye ya jawab se mutmain na hon to Banking Mohtasib se rabta kiya ja sakta hai."
         plan.append({"step": "4",
                      "action": f"Agar masla hal na ho to escalate karein: {nxt['name']}.{extra}",

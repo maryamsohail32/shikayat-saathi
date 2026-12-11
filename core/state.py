@@ -20,7 +20,7 @@ class ComplaintState(TypedDict, total=False):
     facts: Dict[str, Any]
     fact_sources: Dict[str, str]
     completeness: Dict[str, Any]
-    category: Optional[Literal["electricity", "telecom", "banking"]]
+    category: Optional[Literal["electricity", "gas", "telecom", "banking", "ecommerce"]]
     severity: Optional[Literal["low", "medium", "high"]]
     severity_reason: Optional[str]
     confidence: float
@@ -33,7 +33,7 @@ class ComplaintState(TypedDict, total=False):
 
     # Authority Router
     prior_attempt: bool
-    escalation_level: int  # 1 = company, 2 = regulator / ombudsman forum
+    escalation_level: int  # 1 informal/support, 2 formal written, 3 regulator/consumer body
     authority: Optional[Dict[str, Any]]
     authority_reason: Optional[str]
     escalation_ladder: List[Dict[str, Any]]

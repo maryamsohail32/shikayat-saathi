@@ -20,28 +20,15 @@ from __future__ import annotations
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
-from core import nodes
+from core import nodes, rules
 from core.state import ComplaintState
 
 
-def _after_safety(state: ComplaintState) -> str:
-    return "intake" if state.get("in_scope") else "refer_out"
-
-
-def _after_completeness(state: ComplaintState) -> str:
-    missing = state.get("missing_fields", [])
-    rounds = state.get("clarification_rounds", 0)
-    if missing and rounds < nodes.MAX_CLARIFICATION_ROUNDS:
-        return "clarifier"
-    return "authority_router"
-
-
-def _after_critic(state: ComplaintState) -> str:
-    if state.get("critic_passed"):
-        return "action_planner"
-    if state.get("revision_count", 0) < nodes.MAX_REVISIONS:
-        return "drafter"
-    return "action_planner"  # limit reached, needs_review flag is set
+# Routing decisions live in core/rules.py (unit-tested there); these
+# aliases keep the graph wiring readable.
+_after_safety = rules.route_after_safety
+_after_completeness = rules.route_after_completeness
+_after_critic = rules.route_after_critic
 
 
 def build_graph(checkpointer=None):

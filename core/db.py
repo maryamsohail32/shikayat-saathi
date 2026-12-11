@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from core.privacy import mask_pii
+
 DB_PATH = Path(__file__).resolve().parent.parent / "shikayat_saathi.db"
 
 SCHEMA = """
@@ -47,12 +49,17 @@ CREATE TABLE IF NOT EXISTS escalation_events (
     reason TEXT,
     created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_cases_status ON cases(status, escalation_level);
+CREATE INDEX IF NOT EXISTS idx_drafts_case ON drafts(case_id, version);
+CREATE INDEX IF NOT EXISTS idx_traces_case ON agent_traces(case_id, id);
+CREATE INDEX IF NOT EXISTS idx_escalations_case ON escalation_events(case_id, id);
 """
 
 
 def _connect(db_path: Path | str = DB_PATH) -> sqlite3.Connection:
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
     return conn
 
@@ -69,7 +76,10 @@ def save_case(state: Dict[str, Any], db_path: Path | str = DB_PATH) -> int:
             "INSERT INTO cases (created_at, raw_text, language, category, company,"
             " severity, status, escalation_level, authority_name, summary)"
             " VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (_now(), state.get("raw_text", ""), state.get("language"),
+            # Privacy: only PII-masked complaint text is stored. The
+            # placeholder mapping is discarded, never persisted.
+            (_now(), mask_pii(state.get("raw_text", "")).text,
+             state.get("language"),
              state.get("category"), facts.get("company"), state.get("severity"),
              "Draft ready", int(state.get("escalation_level", 1)),
              authority.get("name"), state.get("summary_roman_urdu")))
@@ -120,7 +130,7 @@ def escalate_case(case_id: int, reason: str = "Company ne jawab nahi diya / masl
         if row is None:
             return None
         from_level = int(row["escalation_level"])
-        to_level = min(from_level + 1, 2)
+        to_level = min(from_level + 1, 3)
         conn.execute("UPDATE cases SET escalation_level=?, status=? WHERE id=?",
                      (to_level, "Escalated", case_id))
         conn.execute(
