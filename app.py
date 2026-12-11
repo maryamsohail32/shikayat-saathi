@@ -7,9 +7,12 @@ is not legal advice.
 """
 from __future__ import annotations
 
+import difflib
 import html
+import json
 import uuid
 from datetime import date
+from pathlib import Path
 from typing import Any, Dict, List
 
 import streamlit as st
@@ -19,7 +22,11 @@ from langgraph.types import Command
 from core import db
 from core.evaluation import run_evaluation
 from core.graph import build_graph
+from core.diagram import show_diagram
 from core.llm import llm_available
+from core.theme import (category_picker, chip_html, hero_html, inject_theme,
+                        mask_badge_html, mode_badge_html, paper_html,
+                        pipeline_html, show)
 from core.presentation import (
     build_ics,
     build_printable_html,
@@ -91,7 +98,37 @@ section[data-testid="stSidebar"] *{color:#eafff3!important;}
 textarea,input{border-radius:12px!important}.small{font-size:.88rem;color:#52665b;line-height:1.5;}
 </style>
 """
+inject_theme()
 st.markdown(CSS, unsafe_allow_html=True)
+st.markdown("""
+<style>
+:root{--green:#2EE6A8;--amber:#FFB84D;--bg:#06110D;--surface:#12291F;--text:#F2F8F5;}
+.stApp{background:radial-gradient(900px 480px at 8% -8%,rgba(46,230,168,.13),transparent 62%),#06110D;}
+.jstep{background:#12291F;border-color:#24503F;color:#F2F8F5;}
+.jnum{background:#0F6B4F;}
+.catcard{background:#12291F!important;border:1px solid #24503F;box-shadow:none;}
+.card{background:#12291F;border-color:#24503F;color:#F2F8F5;}
+.card-soft{background:#0C1D17}.card-warn{background:#241C0C;border-color:#FFB84D;}
+.small{color:#C3D6CC;}
+.badge{background:rgba(46,230,168,.12);color:#2EE6A8;border-color:rgba(46,230,168,.55);}
+.badge-warn,.badge-amber{background:rgba(255,184,77,.12);color:#FFB84D;border-color:rgba(255,184,77,.55);}
+.timeline .tl-dot{background:#0C1D17;color:#2EE6A8;border-color:#24503F;}
+.tl-active .tl-dot{background:#FFB84D;color:#06110D;border-color:#FFB84D;}
+.tl-body p{color:#C3D6CC;}
+.agent{background:#12291F;border:1px solid #24503F;color:#F2F8F5;box-shadow:none;}
+.stepper{background:#0C1D17;border-color:#24503F;}
+.step-row{border-bottom-color:#24503F;}
+.step-icon{background:rgba(46,230,168,.12);color:#2EE6A8;}
+.step-chip{background:rgba(46,230,168,.12);color:#2EE6A8;}
+div[data-testid="stMetric"]{background:#12291F;border-color:#24503F;}
+section[data-testid="stSidebar"]{background:#0C1D17;}
+section[data-testid="stSidebar"] *{color:#F2F8F5!important;}
+.agentgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:.6rem 0 1.1rem;}
+@media(max-width:900px){.agentgrid{grid-template-columns:1fr}}
+.agentcard{background:#12291F;border:1px solid #24503F;border-radius:16px;padding:1rem 1.1rem;min-height:150px;}
+.agentcard h4{margin:.1rem 0 .45rem;color:#F2F8F5;}
+.agentcard p{margin:0;color:#C3D6CC;line-height:1.55;font-size:.95rem;}
+</style>""", unsafe_allow_html=True)
 
 SAMPLES = {
     "Bijli bill (K-Electric)": (
@@ -207,21 +244,21 @@ def resume_case(answer: str) -> None:
 
 
 def hero() -> None:
-    st.markdown("""
-        <div class="hero">
-          <div class="eyebrow">LangGraph Multi-Agent Assistant</div>
-          <h1>Shikayat Saathi</h1>
-          <p>Aap ki shikayat, sahi jagah, sahi tareeqay se. Bijli, internet ya
-          banking ki shikayat Roman Urdu mein likhein. Nau AI agents formal
-          letter, evidence checklist aur escalation plan bana denge.</p>
-          <div class="chips"><span class="chip">9 LangGraph Agents</span>
-          <span class="chip">Live Agent Pipeline</span>
-          <span class="chip">Human-in-the-Loop</span>
-          <span class="chip">Critic-Verified Letter</span>
-          <span class="chip">Official Sources</span></div>
-        </div>""", unsafe_allow_html=True)
+    show(hero_html(
+        "Shikayat Saathi",
+        "Aap ki shikayat, sahi jagah, sahi tareeqay se. Bijli, internet ya "
+        "banking ki shikayat Roman Urdu mein likhein. LangGraph agents formal "
+        "letter, evidence checklist aur escalation plan bana denge.",
+        chips=["9 LangGraph agents", "Live agent pipeline",
+               "Human-in-the-loop", "Critic-checked letter",
+               "Authority source links"],
+        ladder=["Company", "Formal complaint", "Regulator / Ombudsman"],
+        active=0,
+    ))
+    show(mode_badge_html(llm_available()) +
+         chip_html("Scope: Bijli, Telecom, Banking", "sky"))
     steps = ["Shikayat likhein", "Agents samjhein", "Sawal ka jawab",
-             "Letter tayyar", "Escalation plan"]
+             "Letter tayyar", "Plan"]
     parts = []
     for i, step in enumerate(steps, 1):
         parts.append(f'<span class="jstep"><span class="jnum">{i}</span>{step}</span>')
@@ -230,16 +267,23 @@ def hero() -> None:
     st.markdown(f'<div class="journey">{"".join(parts)}</div>', unsafe_allow_html=True)
 
 
+CATEGORY_SAMPLES = {
+    "electricity": "Bijli bill (K-Electric)",
+    "telecom": "Internet (PTCL)",
+    "banking": "Bank deduction (HBL)",
+}
+
+
 def category_cards() -> None:
-    st.markdown(f"""
-        <div class="catgrid">
-          <div class="catcard cat-elec">{ICONS['bolt']}<h3>Bijli</h3>
-          <p>Ghalat bill, meter reading, load shedding. Company pehle, phir NEPRA.</p></div>
-          <div class="catcard cat-tele">{ICONS['wifi']}<h3>Telecom / Internet</h3>
-          <p>Slow internet, balance deduction, signal masla. Operator pehle, phir PTA.</p></div>
-          <div class="catcard cat-bank">{ICONS['bank']}<h3>Banking</h3>
-          <p>Amount deduction, ATM, account block. Bank pehle, phir Banking Mohtasib.</p></div>
-        </div>""", unsafe_allow_html=True)
+    clicked = category_picker({
+        "electricity": ("⚡ Bijli", "Ghalat bill, meter reading, load shedding. Company pehle, phir NEPRA."),
+        "telecom": ("📶 Telecom / Internet", "Slow internet, balance deduction, signal masla. Operator pehle, phir PTA."),
+        "banking": ("🏦 Banking", "Amount deduction, ATM, account block. Bank pehle, phir Banking Mohtasib."),
+    })
+    if clicked:
+        st.session_state.complaint_text = SAMPLES[CATEGORY_SAMPLES[clicked]]
+        st.session_state.selected_category = clicked
+        st.rerun()
 
 
 def agent_journey(result: Dict[str, Any]) -> None:
@@ -357,8 +401,8 @@ def show_result(result: Dict[str, Any]) -> None:
             <div class="card card-soft"><strong>Ye authority kyun?</strong><br>
             <span class="small">{html.escape(result.get('authority_reason') or '')}</span><br>
             <strong>{html.escape(authority.get('name', ''))}</strong><br>
-            <a href="{html.escape(authority.get('source_url', ''))}" target="_blank">Official source</a>
-            <span class="small">checked {html.escape(authority.get('verified_on', ''))}</span></div>
+            <span class="badge">Source ↗ verified {html.escape(authority.get('verified_on', ''))}</span><br>
+            <a href="{html.escape(authority.get('source_url', ''))}" target="_blank">{html.escape(authority.get('source_url', ''))}</a></div>
             """, unsafe_allow_html=True)
     with right:
         st.markdown("**Completeness meter**")
@@ -387,19 +431,25 @@ def show_result(result: Dict[str, Any]) -> None:
         critic_badge = ('<span class="badge">Critic: Pass</span>'
                         if result.get("critic_passed")
                         else '<span class="badge badge-warn">Critic: Review</span>')
-        st.markdown(f'<div class="letter-head"><span class="badge">'
-                    f'{html.escape(result.get("draft_method", "template"))}</span>'
-                    f'{critic_badge}</div>', unsafe_allow_html=True)
+        show(mode_badge_html(result.get("llm_mode") == "llm") +
+             mask_badge_html(int(result.get("pii_masked_count", 0))) +
+             critic_badge)
+        if result.get("llm_mode") != "llm":
+            st.caption("Fallback ki wajah: " +
+                       str(result.get("llm_fallback_reason") or "template mode") +
+                       ". Template letter phir bhi critic-checked hai.")
+        if result.get("pii_missing_tokens"):
+            st.warning("LLM ne kuch masked placeholders drop kar diye: " +
+                       ", ".join(result["pii_missing_tokens"]) +
+                       ". Letter bhejne se pehle apni details khud likh dein.")
         letter = result.get("draft") or ""
         urdu_letter = result.get("draft_urdu") or ""
         if language == "Urdu":
-            st.markdown(f'<div class="letter urdu">{html.escape(urdu_letter)}</div>',
-                        unsafe_allow_html=True)
+            show(paper_html(urdu_letter, urdu=True))
             with st.expander("Copy-ready Urdu letter"):
                 st.code(urdu_letter, language=None)
         else:
-            st.markdown(f'<div class="letter">{html.escape(letter)}</div>',
-                        unsafe_allow_html=True)
+            show(paper_html(letter))
             with st.expander("Copy-ready English letter"):
                 st.code(letter, language=None)
         st.write("")
@@ -451,11 +501,24 @@ def show_result(result: Dict[str, Any]) -> None:
     with tab_trace:
         st.caption("Har agent ka input, decision, output, edge aur time. "
                    "Ye LangGraph workflow ka saboot hai.")
+        versions = result.get("draft_versions", [])
+        if len(versions) > 1:
+            st.markdown("### Critic revision: Draft v1 → v2")
+            for entry in result.get("critic_history", []):
+                st.write(f"Round {entry.get('round')}: " +
+                         ("pass" if entry.get("passed") else
+                          "issues: " + "; ".join(entry.get("issues", []))))
+            diff = "\n".join(difflib.unified_diff(
+                versions[0]["text"].splitlines(), versions[-1]["text"].splitlines(),
+                fromfile="Draft v1", tofile=f"Draft v{versions[-1]['version']}",
+                lineterm=""))
+            st.code(diff or "Koi text farq nahi.", language="diff")
         show_trace(result)
 
     st.warning(DISCLAIMER)
-    st.caption("Privacy: agar LLM polish ON hai to letter text AI service ko jata hai. "
-               "CNIC, OTP, PIN ya full account number kabhi na likhein.")
+    st.caption("Privacy: LLM polish se pehle CNIC, phone, card, IBAN aur email "
+               "mask ho jate hain; OTP/PIN/CVV hata diye jate hain. Mapping kahin "
+               "save nahi hoti. Phir bhi secrets kabhi na likhein.")
     if st.session_state.get("saved_case_id"):
         st.success(f"Case save ho gaya. Case ID: {st.session_state.saved_case_id}")
     elif st.button("Case save karein", type="primary"):
@@ -466,9 +529,12 @@ def show_result(result: Dict[str, Any]) -> None:
 def page_new() -> None:
     hero()
     category_cards()
-    st.caption("Letter mode: " + ("Groq LLM polish ON (.env key mili)"
-                                  if llm_available() else
-                                  "Template mode (bina API key ke bhi chalta hai)"))
+    if llm_available():
+        st.caption("LLM mode: Groq key mili hai. Letter polish LLM se hoga, "
+                   "sensitive details pehle mask hongi.")
+    else:
+        st.caption("Fallback template mode: API key nahi mili, letter deterministic "
+                   "template se banega. API fail ho to bhi system crash nahi karta.")
     st.markdown("**Misaal try karein**")
     cols = st.columns(4)
     for col, label in zip(cols, list(SAMPLES) + ["Demo mode"]):
@@ -505,7 +571,16 @@ def page_new() -> None:
                         '<span class="badge">Human-in-the-Loop</span><br>'
                         '<span class="small">Graph yahan ruk gaya hai. Aap ke jawab par '
                         'agents aage barhenge.</span></div>', unsafe_allow_html=True)
-            st.write(question)
+            with st.chat_message("assistant"):
+                st.write(question)
+            quick = st.columns(3)
+            quick_answers = ["Maloom nahi", "Pehli complaint hai",
+                             "Pehle complaint ki thi, jawab nahi mila"]
+            for col, quick_answer in zip(quick, quick_answers):
+                with col:
+                    if st.button(quick_answer, key=f"quick_{quick_answer}"):
+                        resume_case(quick_answer)
+                        st.rerun()
             with st.form("clarify_form"):
                 answer = st.text_input("Aap ka jawab", key="clarify_answer")
                 answered = st.form_submit_button("Jawab bhejein", type="primary")
@@ -555,8 +630,7 @@ def page_cases() -> None:
     st.markdown("### Case status timeline")
     st.markdown(f'<div class="timeline">{"".join(timeline)}</div>', unsafe_allow_html=True)
     if case.get("draft"):
-        st.markdown(f'<div class="letter">{html.escape(case["draft"]["body"])}</div>',
-                    unsafe_allow_html=True)
+        show(paper_html(case["draft"]["body"]))
         st.download_button("Letter download karein (.txt)", data=case["draft"]["body"],
                            file_name=f"shikayat_letter_case_{case_id}.txt",
                            mime="text/plain")
@@ -579,34 +653,102 @@ def page_cases() -> None:
                         f"{event['reason']} ({event['created_at'][:10]})")
 
 
+def _confusion_rows(confusion):
+    labels = sorted({k for k in confusion} |
+                    {p for row in confusion.values() for p in row})
+    return [{"expected \\ predicted": exp,
+             **{lab: confusion.get(exp, {}).get(lab, 0) for lab in labels}}
+            for exp in sorted(confusion)]
+
+
 def page_evaluation() -> None:
     st.header("Evaluation Dashboard")
-    st.write("Ye dashboard real graph ko 30 self-labeled cases par chalata hai. "
-             "Numbers actual run se atay hain, hard-coded nahi.")
-    if st.button("Evaluation chalao", type="primary"):
+    st.write("Do sets hain: 30 asaan self-labeled cases (sanity check) aur "
+             "40 hard cases (Roman Urdu variants, Urdu script, mixed category, "
+             "keyword traps, vague text). Hard cases bhi self-authored hain, "
+             "independent benchmark nahi. Failures chhupaye nahi gaye.")
+    last_path = Path("eval/results/last_hard_eval.json")
+    if st.button("Hard evaluation chalao (template + keyword baseline)", type="primary"):
+        from eval.adapter import predict as graph_predict
+        from eval.run_hard_eval import baseline_predict, evaluate, load_cases
+        cases = load_cases(Path("eval/hard_cases.jsonl"))
+        with st.spinner("40 hard cases par graph aur baseline chal raha hai..."):
+            st.session_state.hard_eval = evaluate(cases, graph_predict)
+            st.session_state.hard_baseline = evaluate(cases, baseline_predict)
+            st.session_state.hard_eval_label = "live run (template mode)"
+    hard = st.session_state.get("hard_eval")
+    baseline = st.session_state.get("hard_baseline")
+    if not hard and last_path.exists():
+        try:
+            hard = json.loads(last_path.read_text(encoding="utf-8"))
+            st.caption(f"Last saved run: {hard.get('timestamp', '')} | "
+                       f"label: {hard.get('label', '')} | "
+                       f"commit: {hard.get('git_commit', 'unknown')}")
+        except Exception:
+            hard = None
+    if hard:
+        cols = st.columns(4)
+        cols[0].metric("Scope accuracy", f"{hard['scope']['accuracy']:.1%}",
+                       f"P {hard['scope']['precision']:.2f} / R {hard['scope']['recall']:.2f}")
+        cols[1].metric("Category", f"{hard['category_accuracy']:.1%}")
+        cols[2].metric("Escalation level", f"{hard['level_accuracy']:.1%}")
+        cols[3].metric("Avg latency", f"{hard['latency_mean_s']:.2f}s")
+        if baseline:
+            st.markdown("### Template graph vs keyword baseline")
+            st.dataframe([
+                {"System": "Shikayat Saathi graph (template)",
+                 "Scope": f"{hard['scope']['accuracy']:.1%}",
+                 "Category": f"{hard['category_accuracy']:.1%}",
+                 "Level": f"{hard['level_accuracy']:.1%}",
+                 "Failures": len(hard["failures"])},
+                {"System": "Keyword baseline",
+                 "Scope": f"{baseline['scope']['accuracy']:.1%}",
+                 "Category": f"{baseline['category_accuracy']:.1%}",
+                 "Level": f"{baseline['level_accuracy']:.1%}",
+                 "Failures": len(baseline["failures"])},
+            ], width="stretch", hide_index=True)
+        st.markdown("### Per-category accuracy")
+        st.dataframe([{"Category": k, "Correct": v["correct"], "Total": v["total"]}
+                      for k, v in hard["per_category"].items()],
+                     width="stretch", hide_index=True)
+        st.markdown("### Confusion matrix (expected vs predicted)")
+        st.dataframe(_confusion_rows(hard["confusion"]),
+                     width="stretch", hide_index=True)
+        st.markdown("### Failures aur error analysis")
+        if hard["failures"]:
+            st.dataframe([{k: f.get(k, "") for k in
+                           ("id", "problems", "expected", "predicted", "why_failed")}
+                          for f in hard["failures"]],
+                         width="stretch", hide_index=True)
+        else:
+            st.success("Is run mein koi failure nahi. Phir bhi ye self-authored "
+                       "set hai, real-world guarantee nahi.")
+        if hard.get("threat_recall") is not None:
+            st.caption(f"Threat-language recall: {hard['threat_recall']:.0%} "
+                       "(threat par safety router refer-out karta hai; ye design "
+                       "decision hai, label se farq failure table mein dikhta hai).")
+    st.divider()
+    st.markdown("### Asaan set (30 self-labeled cases)")
+    if st.button("Asaan evaluation chalao"):
         with st.spinner("30 cases par graph chal raha hai..."):
             st.session_state.evaluation = run_evaluation()
     result = st.session_state.get("evaluation")
-    if not result:
-        st.info("Evaluation dekhne ke liye button dabayein.")
-        return
-    cols = st.columns(4)
-    cols[0].metric("Category", f"{result['category_correct']}/{result['category_total']}",
-                   f"{result['category_accuracy']:.1%}")
-    cols[1].metric("In-scope", f"{result['scope_correct']}/{result['scope_total']}",
-                   f"{result['scope_accuracy']:.1%}")
-    cols[2].metric("Escalation level", f"{result['level_correct']}/{result['level_total']}",
-                   f"{result['level_accuracy']:.1%}")
-    cols[3].metric("Avg latency", f"{result['average_latency_seconds']:.2f}s")
-    st.warning(result["limitation"])
-    st.markdown("### Category expected vs predicted")
-    st.dataframe(result["category_pairs"], width="stretch", hide_index=True)
-    st.markdown("### Failures")
-    if result["failures"]:
-        st.dataframe(result["failures"], width="stretch", hide_index=True)
-    else:
-        st.success("Is chotay self-labeled set par koi failure nahi aya. "
-                   "Is ka matlab ye nahi ke real world mein hamesha perfect hoga.")
+    if result:
+        cols = st.columns(4)
+        cols[0].metric("Category", f"{result['category_correct']}/{result['category_total']}",
+                       f"{result['category_accuracy']:.1%}")
+        cols[1].metric("In-scope", f"{result['scope_correct']}/{result['scope_total']}",
+                       f"{result['scope_accuracy']:.1%}")
+        cols[2].metric("Escalation level", f"{result['level_correct']}/{result['level_total']}",
+                       f"{result['level_accuracy']:.1%}")
+        cols[3].metric("Avg latency", f"{result['average_latency_seconds']:.2f}s")
+        st.warning(result["limitation"] +
+                   " Template mode ki latency kam hai kyunkay LLM call nahi hoti; "
+                   "LLM mode mein latency zyada hogi.")
+        st.markdown("#### Category expected vs predicted")
+        st.dataframe(result["category_pairs"], width="stretch", hide_index=True)
+        if result["failures"]:
+            st.dataframe(result["failures"], width="stretch", hide_index=True)
 
 
 def page_how() -> None:
@@ -620,21 +762,22 @@ def page_how() -> None:
         ("Completeness Checker", "Missing info check karta hai. Ye conditional edge hai."),
         ("Clarifier", "Graph pause karke user se sawal poochta hai. Human-in-the-loop loop, max 2 rounds."),
         ("Authority Router", "Company level ya regulator level select karta hai, wajah ke sath."),
-        ("Drafter", "English aur Urdu complaint letter likhta hai."),
-        ("Critic", "Invented amount, missing company, threat language aur clear request check karta hai. Issue ho to revision loop."),
+        ("Drafter", "Template letter likhta hai; Groq key ho to PII mask karke LLM polish karta hai."),
+        ("Critic", "Rule-based check: invented amount, missing company, threat language, clear request. Issue ho to revision loop."),
         ("Action Planner", "Evidence checklist, action plan aur follow-up reminders banata hai."),
     ]
-    parts = []
-    for i, (name, desc) in enumerate(agents):
-        parts.append(f'<span class="agent">{name}<small>{html.escape(desc)}</small></span>')
-        if i < len(agents) - 1:
-            parts.append('<span class="aarrow">→</span>')
-    st.markdown(f'<div class="agentflow">{"".join(parts)}</div>', unsafe_allow_html=True)
+    cards = "".join(
+        f'<div class="agentcard"><h4>{html.escape(name)}</h4>'
+        f'<p>{html.escape(desc)}</p></div>' for name, desc in agents)
+    st.markdown(f'<div class="agentgrid">{cards}</div>', unsafe_allow_html=True)
     st.markdown("### LangGraph diagram")
-    st.caption("Diagram code installed LangGraph graph se generate hota hai; "
-               "agar API available na ho to hand-maintained matching diagram use hota hai.")
-    st.code(mermaid_diagram(get_graph()), language="mermaid")
-    st.markdown("### Viva-ready sawal")
+    st.caption("Rang node ki qisam batata hai: sirf Drafter LLM call karta hai "
+               "(Groq polish, optional). Baqi nodes rules, tools ya human-in-the-loop "
+               "hain. Dashed amber lines conditional edges hain.")
+    show_diagram()
+    with st.expander("Mermaid code (installed graph se generate hota hai)"):
+        st.code(mermaid_diagram(get_graph()), language="mermaid")
+    st.markdown("### Design decisions & FAQ")
     qa = {
         "LangGraph kyun, simple chain kyun nahi?":
             "Kyunkay clarification loop, critic revision loop aur conditional routing chahiye thi. Chain linear hoti hai, graph state ke sath branches aur loops natural hain.",
@@ -651,19 +794,19 @@ def page_how() -> None:
         with st.expander(question):
             st.write(answer)
     st.warning(DISCLAIMER)
-    st.caption("Privacy: LLM polish ON ho to letter text AI service ko jata hai. "
-               "CNIC, OTP, PIN ya full account number na likhein.")
+    st.caption("Privacy: LLM polish se pehle sensitive details mask hoti hain; "
+               "mapping database, logs ya checkpointer mein save nahi hoti.")
 
 
 st.sidebar.markdown("## 🧭 Shikayat Saathi")
 st.sidebar.caption("Consumer Complaint Escalation Assistant")
-page = st.sidebar.radio("Menu", ["New Complaint", "My Cases", "Evaluation", "How It Works"])
+page = st.sidebar.radio("Menu", ["✍️ New Complaint", "🗂️ My Cases", "📊 Evaluation", "🧭 How It Works"])
 st.sidebar.caption(DISCLAIMER)
-if page == "New Complaint":
+if page.endswith("New Complaint"):
     page_new()
-elif page == "My Cases":
+elif page.endswith("My Cases"):
     page_cases()
-elif page == "Evaluation":
+elif page.endswith("Evaluation"):
     page_evaluation()
 else:
     page_how()

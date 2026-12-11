@@ -101,3 +101,50 @@ official website par channel aur details confirm karein.
 - Evaluation dashboard: 30 self-labeled cases par actual run, failures aur limitations ke sath.
 - How It Works page: agent journey, generated Mermaid diagram aur viva-ready sawal.
 - Design system: deep green `#0F6B4F`, amber `#F2A33A`, off-white background, white cards, Inter/Poppins aur Noto Nastaliq Urdu RTL blocks.
+
+## v3 upgrade: credibility, privacy aur hard evaluation
+
+- **LLM mode vs fallback badge:** Home aur letter par wazeh badge hai.
+  `GROQ_API_KEY` ho to Drafter letter ko LLM se polish karta hai
+  (LLM mode: live); key na ho ya API fail ho to deterministic template
+  letter rehta hai aur badge "Fallback template mode" kehta hai. Ye
+  fallback kamzori nahi, reliability feature hai: API fail ho to bhi
+  system crash nahi karta.
+- **PII masking:** LLM ko bhejne se pehle CNIC, phone, card (Luhn-checked),
+  IBAN aur email placeholders se badal jate hain; OTP/PIN/CVV hamesha ke
+  liye hata diye jate hain (`core/privacy.py`). Mapping sirf memory mein
+  rehti hai: database, logs ya checkpointer mein save nahi hoti. UI par
+  masked count ka badge dikhta hai.
+- **Hard evaluation:** `eval/hard_cases.jsonl` mein 40 mushkil cases hain
+  (Roman Urdu spelling variants, Urdu script, mixed category, keyword
+  traps, vague text, threat language). Ye bhi self-authored hain,
+  independent benchmark nahi. Chalayein:
+  `python -m eval.run_hard_eval --label template --save-last` aur
+  `python -m eval.run_hard_eval --baseline --label kw`.
+  LLM mode ke liye key ke sath `--llm --label llm`.
+- **Dark-room UI:** projector-friendly dark palette, rendered LangGraph
+  diagram (node kinds color-coded, conditional edges dashed), clickable
+  category cards, clarification chat bubbles + quick replies, critic
+  revision diff, letter paper preview.
+
+### Hard evaluation results (11 Dec 2026, template mode)
+
+| System | Scope accuracy | Category | Level | Failures |
+|---|---|---|---|---|
+| Shikayat Saathi graph (template) | 95.0% (P 1.00 / R 0.89) | 84.2% | 84.2% | 4 |
+| Keyword baseline | 88% (P 0.89 / R 0.84) | 78.9% | 68.4% | 9 |
+
+Failures (error analysis `eval/results/` CSV mein hai): H15 mixed
+category (bijli+billing payment, banking expected, electricity predicted),
+H20 threat language (safety router refer-out karta hai; label in-scope
+tha, ye design decision hai), H31 bina keyword ke bijli case ("roshni ka
+hisab"), H34 Urdu-script banking case jahan level detect nahi hua. 100% nahi hai, aur yahi honest
+saboot hai ke cases asaan nahi thay. Template latency ~0.01s/case hai
+kyunkay LLM call nahi hoti; LLM mode ki latency zyada hogi aur wo alag
+se `--llm` run se measure karni hai.
+
+Note: hard cases asal mein gas/ecommerce categories ke sath aye thay;
+app ka scope sirf bijli/telecom/banking hai, is liye un cases mein
+expected behaviour refer-out rakha gaya, aur pack ka level 3 (regulator)
+app ke level 2 par map kiya gaya. Ye adaptation har case ke
+`adaptation` field mein likhi hai.
