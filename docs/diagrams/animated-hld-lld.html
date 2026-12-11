@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shikayat Saathi — Animated HLD & LLD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#F4EFE6;color:#14213D}
+.wrap{max-width:1500px;margin:auto;padding:28px}.hero{background:#1B2A5C;color:#FFF8EA;border-radius:28px;padding:34px 40px;display:flex;justify-content:space-between;gap:24px;align-items:center}
+h1{font-size:clamp(38px,5vw,68px);margin:0}.hero p{font-size:22px;margin:10px 0 0;color:#EEF2FF}.rail{font-size:34px;letter-spacing:8px;white-space:nowrap}.rail b{color:#FF7AB8}
+.tabs{display:flex;gap:14px;margin:24px 0}.tabs button{border:3px solid #1B2A5C;background:white;color:#1B2A5C;border-radius:999px;padding:16px 30px;font-size:22px;font-weight:800;cursor:pointer}.tabs button.active{background:#B5176B;border-color:#B5176B;color:white}
+.panel{display:none}.panel.active{display:block;animation:fade .45s ease}@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:52px;align-items:stretch;margin:30px 0}.card{background:white;border:3px solid #1B2A5C;border-radius:24px;padding:24px;min-height:250px;position:relative;box-shadow:0 10px 0 #E1D8C6;animation:pulse 5s infinite}
+.card:nth-child(2){animation-delay:.7s}.card:nth-child(3){animation-delay:1.4s}.card:nth-child(4){animation-delay:2.1s}.card:nth-child(5){animation-delay:2.8s}
+@keyframes pulse{0%,18%,100%{transform:translateY(0);border-color:#1B2A5C}8%{transform:translateY(-10px);border-color:#B5176B;box-shadow:0 18px 0 #F3C6DC}}
+.card:not(:last-child):after{content:"➜";position:absolute;right:-43px;top:42%;font-size:38px;color:#B5176B;animation:move 1.2s infinite alternate}@keyframes move{to{transform:translateX(8px)}}
+.card h2{font-size:30px;margin:0 0 14px;color:#1B2A5C}.card p,.card li{font-size:21px;line-height:1.45;color:#4A5675}.card ul{padding-left:24px;margin:0}.navy{background:#1B2A5C;color:#FFF8EA}.navy h2,.navy p,.navy li{color:#FFF8EA}.pink{background:#FFF0F7;border-color:#B5176B}
+.agents{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:white;border:3px solid #CFC4B0;border-radius:24px;padding:24px}.agent{background:#EEF2FF;border:3px solid #1B2A5C;border-radius:999px;padding:14px 20px;font-size:21px;font-weight:800;animation:glow 4.5s infinite}.agent.cond{background:#FFF0F7;border-color:#B5176B}.agent:nth-child(3n){animation-delay:.8s}.agent:nth-child(4n){animation-delay:1.6s}@keyframes glow{0%,20%,100%{transform:scale(1)}10%{transform:scale(1.07);box-shadow:0 0 0 8px #F3C6DC}}
+.arrow{font-size:28px;color:#B5176B;font-weight:900}.note{font-size:22px;font-weight:800;text-align:center;margin:24px}.modules{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.module{background:white;border:3px solid #1B2A5C;border-radius:22px;padding:22px;animation:pulse 6s infinite}.module:nth-child(2n){animation-delay:1s}.module h3{font-size:27px;margin:0 0 8px}.module p{font-size:20px;line-height:1.4;color:#4A5675;margin:0}
+@media(max-width:1000px){.flow,.modules{grid-template-columns:1fr}.card:not(:last-child):after{content:"⬇";right:46%;top:auto;bottom:-48px}.hero{display:block}.rail{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main class="wrap">
+<section class="hero"><div><h1>Shikayat Saathi</h1><p>Animated High-Level Design and Low-Level Design</p></div><div class="rail">○—<b>●</b>—○</div></section>
+<nav class="tabs"><button class="active" onclick="showPanel('hld',this)">High-Level Design</button><button onclick="showPanel('lld',this)">Low-Level Design</button></nav>
+
+<section id="hld" class="panel active">
+<div class="flow">
+<article class="card"><h2>1. User Input</h2><ul><li><b>Likh kar:</b> typed complaint</li><li><b>Bol kar:</b> mic or audio upload</li><li>Examples slider</li></ul></article>
+<article class="card navy"><h2>2. Streamlit UI</h2><ul><li>Typing / voice toggle</li><li>Transcript review first</li><li>Tone, live pipeline, result</li><li>Saathi Guide</li></ul></article>
+<article class="card pink"><h2>3. LangGraph</h2><p><b>9 working agents</b> plus terminal Refer Out. Conditional edges decide the next step.</p></article>
+<article class="card"><h2>4. Services</h2><ul><li>Whisper: voice to text</li><li>Groq LLM: PII-masked polish</li><li>Authority KB: verified sources</li><li>SQLite: cases and trace</li></ul></article>
+<article class="card navy"><h2>5. Output</h2><ul><li>English + Urdu letter</li><li>Source Finder</li><li>Evidence checklist</li><li>Escalation ladder</li></ul></article>
+</div>
+<div class="agents"><span class="agent">Safety</span><span class="arrow">→</span><span class="agent">Intake</span><span class="arrow">→</span><span class="agent">Triage</span><span class="arrow">→</span><span class="agent cond">Completeness?</span><span class="arrow">→</span><span class="agent cond">Clarifier</span><span class="arrow">→</span><span class="agent">Authority</span><span class="arrow">→</span><span class="agent">Drafter</span><span class="arrow">→</span><span class="agent cond">Critic</span><span class="arrow">→</span><span class="agent">Action Planner</span></div>
+<p class="note">Safety can Refer Out • Clarifier loops to Intake • Critic can send the letter back to Drafter</p>
+<p class="note">The system does not submit the complaint. It guides the user to the right authority with a checked letter and procedure.</p>
+</section>
+
+<section id="lld" class="panel">
+<div class="modules">
+<article class="module"><h3>app.py</h3><p>Toggle, slider, voice UI, live pipeline, result, Source Finder and Guide screens.</p></article>
+<article class="module"><h3>core/voice.py</h3><p>Audio validation, Whisper transcription, no-key and API-error handling. No fake transcript.</p></article>
+<article class="module"><h3>core/state.py</h3><p>Shared ComplaintState: facts, category, missing fields, authority, draft, critic, plan and trace.</p></article>
+<article class="module"><h3>core/graph.py</h3><p>StateGraph wiring: 9 working nodes, Refer Out terminal node and conditional edges.</p></article>
+<article class="module"><h3>core/nodes.py</h3><p>Safety, Intake, Triage, Completeness, Clarifier, Authority, Drafter, Critic and Planner.</p></article>
+<article class="module"><h3>core/rules.py</h3><p>Deterministic routing, escalation level, loop limits and Critic checks.</p></article>
+<article class="module"><h3>core/privacy.py</h3><p>CNIC, phone, card, IBAN and email masking before LLM. OTP, PIN and CVV removed.</p></article>
+<article class="module"><h3>core/llm.py</h3><p>Groq letter polish with template fallback when key is missing or API fails.</p></article>
+<article class="module"><h3>core/source_finder.py</h3><p>Verified authority, official source, send steps and unverified labels without invented contacts.</p></article>
+<article class="module"><h3>core/kb.py</h3><p>Authority knowledge base with source_url and verified_on dates.</p></article>
+<article class="module"><h3>core/db.py</h3><p>SQLite cases, drafts, agent traces and escalation events.</p></article>
+<article class="module"><h3>core/guide.py</h3><p>Natural help answers without changing complaint state.</p></article>
+</div>
+<p class="note">Every node reads ComplaintState, updates only its own fields, and records a trace decision.</p>
+</section>
+</main><script>
+function showPanel(id,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active')}
+</script></body></html>
