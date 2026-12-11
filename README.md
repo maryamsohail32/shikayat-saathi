@@ -240,3 +240,7 @@ ki gayi hain.
 - Home simplified: hero, category choices, examples/demo, complaint form. Guide no longer occupies the home page.
 - Saathi Guide opens from the sidebar/home button and answers natural free-text questions (run/install/API key/port/GitHub/category/privacy/escalation/demo), with PII-masked Groq help for unmatched questions when a key is present and a helpful deterministic fallback otherwise. It never says a question is "not in list".
 - Fonts: Fraunces display, Inter body, Noto Nastaliq Urdu for Urdu.
+
+## v7 changes (11 Dec 2026): dark premium projector UI
+
+Full dark UI applied: background `#06110D`, card `#12291F`, text `#F2F8F5`, secondary `#C3D6CC`, emerald `#2EE6A8` for primary/done, amber `#FFB84D` for active/attention, coral `#FF7A7A` for errors. Blue-purple-magenta gradient, cartoon mascot, sparkles and colourful emoji icons removed. Compact hero, complaint box immediately below it, Demo mode as primary CTA, Saathi Guide top-right and in sidebar, supported categories as one line, examples in one even row. Inter is used for headings/body; Noto Naskh Arabic for readable Urdu UI text; Gulzar with Noto Nastaliq Urdu fallback for the Urdu letter, line-height 2.35 and large size. Letter paper is `#EFEBDD`; escalation active station is amber. Copy no longer implies the app sends/submits complaints. Fonts load from Google Fonts with system fallbacks, so load/cache once before an offline demo.

@@ -26,7 +26,7 @@ from core.diagram import show_diagram
 from core.llm import llm_available
 from core.guide import (answer_guide_smart, quick_replies_for,
                         welcome_for)
-from core.theme import (category_picker, chip_html, guide_mascot_html, hero_html,
+from core.theme import (chip_html, guide_mascot_html, hero_html,
                         inject_theme, mask_badge_html, mode_badge_html,
                         paper_html, pipeline_html, show)
 from core.presentation import (
@@ -44,66 +44,40 @@ from core.state import initial_state
 
 load_dotenv()
 
-st.set_page_config(page_title="Shikayat Saathi", page_icon="🧭", layout="wide")
+st.set_page_config(page_title="Shikayat Saathi", layout="wide")
 
 CSS = """
 <style>
-:root{--green:#0F6B4F;--amber:#F2A33A;--bg:#F7F8F5;--surface:#FFFFFF;--text:#1B2B27;}
-html,body,[class*="css"]{font-family:'Inter',system-ui,sans-serif;color:var(--text);}
-.stApp{background:var(--bg);}
-#MainMenu,footer,header[data-testid="stHeader"]{visibility:hidden;height:0;}
-.block-container{padding-top:1rem;padding-bottom:2.6rem;}
-:focus-visible{outline:3px solid var(--amber)!important;outline-offset:2px;}
-.hero{position:relative;overflow:hidden;border-radius:26px;color:#fff;padding:2.5rem 2.7rem 2.2rem;margin-bottom:1.25rem;background:radial-gradient(560px 300px at 88% -10%,rgba(242,163,58,.42),transparent 60%),radial-gradient(720px 380px at -10% 115%,rgba(46,158,107,.5),transparent 60%),linear-gradient(122deg,#073b2b 0%,#0F6B4F 52%,#12805c 100%);box-shadow:0 22px 48px rgba(15,107,79,.26);}
-.hero::after{content:"";position:absolute;right:-70px;bottom:-125px;width:320px;height:320px;border-radius:50%;border:44px solid rgba(255,255,255,.08);}
-.eyebrow{letter-spacing:.22em;font-size:.72rem;font-weight:800;text-transform:uppercase;color:#ffd97a;}
-.hero h1{font-family:'Poppins',sans-serif;font-size:3.15rem;line-height:1.02;margin:.45rem 0 .6rem;}
-.hero p{max-width:680px;font-size:1.06rem;line-height:1.58;opacity:.95;margin:0;}
-.chips{margin-top:1.2rem;display:flex;gap:.55rem;flex-wrap:wrap;position:relative;z-index:1;}
-.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:.38rem .8rem;border-radius:999px;font-size:.83rem;font-weight:700;}
-.journey{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:0 0 1.25rem;}
-.jstep{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid #E3D5C2;border-radius:999px;padding:.42rem .85rem .42rem .45rem;font-size:.86rem;font-weight:700;color:#123c2b;box-shadow:0 3px 10px rgba(15,107,79,.06);}
-.jnum{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),#2E9E6B);color:#fff;font-size:.78rem;}
-.jarrow,.aarrow{color:#2E9E6B;font-weight:800;}
-.catgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:.35rem 0 1.15rem;}
-@media(max-width:760px){.catgrid{grid-template-columns:1fr}.hero{padding:1.7rem}.hero h1{font-size:2.25rem}.letter{padding:1.25rem!important}}
-.catcard{border-radius:18px;padding:1.15rem 1.2rem;color:#fff;min-height:132px;box-shadow:0 14px 30px rgba(0,0,0,.14);}
-.catcard h3{margin:.55rem 0 .25rem;font-size:1.12rem}.catcard p{margin:0;font-size:.9rem;line-height:1.45;opacity:.94;}
-.cat-elec{background:linear-gradient(135deg,#7c4a03,#d97706 58%,#F2A33A);}
-.cat-tele{background:linear-gradient(135deg,#123a7a,#2563eb 58%,#38bdf8);}
-.cat-bank{background:linear-gradient(135deg,#3b1470,#7c3aed 58%,#c026d3);}
-.card{border:1px solid #E3D5C2;border-radius:16px;padding:1.05rem 1.2rem;background:#fff;margin-bottom:.9rem;box-shadow:0 6px 18px rgba(15,107,79,.05);}
-.card-soft{background:#EEF3FF}.card-warn{background:#fff7e8;border-color:#f0d3a8;}
-.letter{background:#fffdf7;border:1px solid #eadfc8;border-radius:8px;padding:2rem 2.2rem;box-shadow:0 16px 36px rgba(90,70,20,.12);font-family:Georgia,'Times New Roman',serif;font-size:1.02rem;line-height:1.72;color:#2b2620;white-space:pre-wrap;}
-.urdu{font-family:'Noto Nastaliq Urdu',serif;direction:rtl;text-align:right;line-height:2.2;font-size:1.12rem;}
-.letter-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem;}
-.badge{display:inline-block;padding:.34rem .8rem;border-radius:999px;font-size:.92rem;font-weight:800;background:#EEF3FF;color:#245BFF;border:1px solid #B9C9FF;}
-.badge-warn{background:#fdf1e3;color:#92580a;border-color:#f0d3a8}.badge-amber{background:#fff3df;color:#8a5200;border-color:#f2cf9a;}
+.card{border:1px solid #2A4A3C;border-radius:16px;padding:1.05rem 1.2rem;background:#12291F;margin-bottom:.9rem;color:#F2F8F5;}
+.card-soft{background:#0C1D17}.card-warn{background:#241C0C;border-color:#FFB84D;}
+.badge{display:inline-block;padding:.34rem .8rem;border-radius:999px;font-size:.98rem;font-weight:800;background:#0C1D17;color:#2EE6A8;border:1px solid #2EE6A8;}
+.badge-warn,.badge-amber{background:#FFB84D;color:#2A1A00;border-color:#FFB84D;}
 .timeline{margin:.6rem 0 1rem}.tl-item{display:flex;gap:1rem;position:relative;padding-bottom:1.3rem;}
-.tl-item::before{content:"";position:absolute;left:15px;top:36px;bottom:0;width:2px;background:linear-gradient(#2E9E6B,#dce8df);}
-.tl-item:last-child::before{display:none}.tl-dot{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#EEF3FF;color:#245BFF;border:2px solid #B9C9FF;z-index:1;}
-.tl-active .tl-dot{background:linear-gradient(135deg,#245BFF,#D61C8C);color:#fff;border-color:var(--green);box-shadow:0 6px 16px rgba(15,107,79,.32);}
-.tl-body h4{margin:.25rem 0}.tl-body p{margin:0;color:#40564a;line-height:1.5;}
-.agentflow{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.4rem 0 1rem;}
-.agent{background:linear-gradient(135deg,#245BFF,#8B3DFF);color:#fff;border-radius:12px;padding:.52rem .8rem;font-size:.84rem;font-weight:800;box-shadow:0 8px 18px rgba(15,107,79,.2);}
-.agent small{display:block;font-weight:600;opacity:.86;font-size:.72rem;}
-.stepper{background:#fff;border:1px solid #dce8df;border-radius:18px;padding:1rem 1.15rem;margin:.8rem 0;box-shadow:0 8px 22px rgba(15,107,79,.07);}
-.step-row{display:flex;gap:.7rem;align-items:flex-start;padding:.48rem 0;border-bottom:1px solid #eef3ef}.step-row:last-child{border-bottom:none;}
-.step-icon{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#EEF3FF;color:#245BFF;font-weight:900;}
-.step-pending{opacity:.58}.step-chip{display:inline-block;background:#FFF0F8;color:#B31274;border-radius:999px;padding:.12rem .55rem;font-size:.78rem;font-weight:700;margin-left:.35rem;}
-div[data-testid="stMetric"]{background:#fff;border:1px solid #E3D5C2;border-radius:16px;padding:.9rem 1rem;box-shadow:0 6px 18px rgba(15,107,79,.06);}
-.stButton>button,.stDownloadButton>button,.stLinkButton>a{border-radius:12px!important;font-weight:800!important;padding:.6rem 1.1rem!important;}
-.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:linear-gradient(135deg,var(--green),#2E9E6B)!important;border:none!important;color:#fff!important;box-shadow:0 10px 22px rgba(15,107,79,.26);}
-section[data-testid="stSidebar"]{background:linear-gradient(180deg,#141B38,#1D2A5C);}
-section[data-testid="stSidebar"] *{color:#eafff3!important;}
-textarea,input{border-radius:12px!important}.small{font-size:.98rem;color:#43506B;line-height:1.6;}
+.tl-item::before{content:"";position:absolute;left:17px;top:40px;bottom:0;width:3px;background:#2A4A3C;}
+.tl-item:last-child::before{display:none}
+.tl-dot{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#0C1D17;color:#C3D6CC;border:2px solid #2A4A3C;z-index:1;}
+.tl-active .tl-dot{background:#FFB84D;color:#2A1A00;border-color:#FFB84D;box-shadow:0 0 0 7px rgba(255,184,77,.22);}
+.tl-body h4{margin:.3rem 0;color:#F2F8F5}.tl-body p{margin:0;color:#C3D6CC;line-height:1.55;font-size:1.04rem;}
+.tl-body a{color:#2EE6A8;font-weight:750;}
+.agentflow{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.4rem 0 1rem;}
+.agent{background:#12291F;color:#F2F8F5;border:1px solid #2EE6A8;border-radius:12px;padding:.58rem .85rem;font-size:.95rem;font-weight:800;}
+.agent small{display:block;font-weight:650;color:#C3D6CC;font-size:.8rem;}
+.aarrow{color:#FFB84D;font-weight:900;}
+.stepper{background:#0C1D17;border:1px solid #2A4A3C;border-radius:18px;padding:1.05rem 1.15rem;margin:.8rem 0;}
+.stepper-title{font-size:1.35rem;font-weight:850;color:#F2F8F5;margin-bottom:.25rem;}
+.step-row{display:flex;gap:.8rem;align-items:flex-start;padding:.62rem 0;border-bottom:1px solid #2A4A3C}
+.step-row:last-child{border-bottom:none}
+.step-icon{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#12291F;color:#2EE6A8;border:1px solid #2EE6A8;font-weight:900;font-size:1.05rem;}
+.step-pending{opacity:.72}.step-chip{display:inline-block;background:rgba(46,230,168,.14);color:#2EE6A8;border:1px solid rgba(46,230,168,.55);border-radius:999px;padding:.16rem .65rem;font-size:.92rem;font-weight:800;margin-left:.4rem;}
+.small{font-size:1.02rem;color:#C3D6CC;line-height:1.58;}
 .agentgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:.8rem 0 1.2rem;}
 @media(max-width:900px){.agentgrid{grid-template-columns:1fr}}
-.agentcard{background:#fff;border:1px solid #E3D5C2;border-radius:20px;padding:1.15rem 1.25rem;min-height:150px;box-shadow:0 10px 26px rgba(23,32,58,.07);}
-.agentcard h4{margin:.1rem 0 .5rem;color:#17203A;font-size:1.22rem;}
-.agentcard p{margin:0;color:#43506B;line-height:1.6;font-size:1.02rem;}
-.guide-empty{border:1.5px dashed #D61C8C;border-radius:20px;padding:1.1rem 1.25rem;background:#FFF7FC;color:#43506B;line-height:1.65;font-size:1.05rem;}
-.guide-open-row{margin:.2rem 0 1.1rem;}
+.agentcard{background:#12291F;border:1px solid #2A4A3C;border-radius:18px;padding:1.15rem 1.25rem;min-height:142px;}
+.agentcard h4{margin:.1rem 0 .5rem;color:#F2F8F5;font-size:1.22rem;}
+.agentcard p{margin:0;color:#C3D6CC;line-height:1.6;font-size:1.04rem;}
+.guide-empty{border:1.5px dashed #FFB84D;border-radius:18px;padding:1.05rem 1.2rem;background:#0C1D17;color:#C3D6CC;line-height:1.65;font-size:1.06rem;}
+.guide-empty strong{color:#F2F8F5;}
+.example-label{font-size:1.08rem;font-weight:800;color:#F2F8F5;margin:.85rem 0 .45rem;}
 </style>
 """
 inject_theme()
@@ -131,16 +105,11 @@ SAMPLES = {
 CANONICAL_AGENTS = ["Safety Router", "Intake", "Triage", "Completeness Checker",
                     "Clarifier", "Authority Router", "Drafter", "Critic",
                     "Action Planner"]
-ICONS = {
-    "bolt": '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" fill="rgba(255,255,255,.95)"/></svg>',
-    "wifi": '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.4" r="1.4" fill="rgba(255,255,255,.95)" stroke="none"/></svg>',
-    "bank": '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>',
-}
 
 
 TEXT = {
     "roman": {
-        "hero_sub": "Aap ki shikayat, sahi jagah, sahi tareeqay se. Bijli, gas, internet, banking ya online shopping ki shikayat Roman Urdu mein likhein. LangGraph agents formal letter, evidence checklist aur escalation plan bana denge.",
+        "hero_sub": "Aap ki shikayat, sahi jagah tak. Letter aur plan taiyar.",
         "guide_title": "Saathi Guide se poochein",
         "guide_sub": "Confused hain ke kya likhna hai? Category, privacy, escalation ya letter download, main Roman Urdu mein simple guide kar dunga.",
         "guide_ask": "Saathi Guide se sawal poochein",
@@ -150,13 +119,13 @@ TEXT = {
         "complaint": "Aap ki shikayat kya hai?",
         "tone": "Letter ka tone",
         "run": "Agents chalao",
-        "nav": ["✍️ New Complaint", "🗂️ My Cases", "📊 Evaluation", "🧭 How It Works"],
+        "nav": ["New Complaint", "My Cases", "Evaluation", "How It Works"],
         "cases": "My Cases", "evaluation": "Evaluation Dashboard",
         "how": "Ye kaise kaam karta hai?",
         "language": "Language / Zuban",
     },
     "en": {
-        "hero_sub": "Your complaint, sent to the right place in the right way. Describe an electricity, gas, internet, banking, or online-shopping problem and LangGraph agents will build a formal letter, evidence checklist, and escalation plan.",
+        "hero_sub": "Your complaint, routed to the right place. Letter and plan ready.",
         "guide_title": "Ask Saathi Guide",
         "guide_sub": "Not sure what to write? I can guide you on categories, privacy, escalation, and letter downloads in simple English.",
         "guide_ask": "Ask Saathi Guide a question",
@@ -166,13 +135,13 @@ TEXT = {
         "complaint": "What is your complaint?",
         "tone": "Letter tone",
         "run": "Run agents",
-        "nav": ["✍️ New Complaint", "🗂️ My Cases", "📊 Evaluation", "🧭 How It Works"],
+        "nav": ["New Complaint", "My Cases", "Evaluation", "How It Works"],
         "cases": "My Cases", "evaluation": "Evaluation Dashboard",
         "how": "How does it work?",
         "language": "Language",
     },
     "ur": {
-        "hero_sub": "آپ کی شکایت، صحیح جگہ اور صحیح طریقے سے۔ بجلی، گیس، انٹرنیٹ، بینکنگ یا آن لائن شاپنگ کی شکایت لکھیں، ایجنٹس رسمی خط، ثبوت کی فہرست اور اسکیلیشن منصوبہ بنائیں گے۔",
+        "hero_sub": "آپ کی شکایت، صحیح جگہ تک۔ خط اور منصوبہ تیار۔",
         "guide_title": "ساتھی گائیڈ سے پوچھیں",
         "guide_sub": "سمجھ نہیں آ رہا کیا لکھنا ہے؟ کیٹیگری، پرائیویسی، اسکیلیشن یا خط ڈاؤن لوڈ پر میں آسان اردو میں رہنمائی کروں گا۔",
         "guide_ask": "ساتھی گائیڈ سے سوال پوچھیں",
@@ -182,7 +151,7 @@ TEXT = {
         "complaint": "آپ کی شکایت کیا ہے؟",
         "tone": "خط کا لہجہ",
         "run": "ایجنٹس چلائیں",
-        "nav": ["✍️ نئی شکایت", "🗂️ میرے کیسز", "📊 ایویلیوایشن", "🧭 یہ کیسے کام کرتا ہے؟"],
+        "nav": ["نئی شکایت", "میرے کیسز", "ایویلیوایشن", "یہ کیسے کام کرتا ہے؟"],
         "cases": "میرے کیسز", "evaluation": "ایویلیوایشن ڈیش بورڈ",
         "how": "یہ کیسے کام کرتا ہے؟",
         "language": "زبان / Language",
@@ -243,7 +212,7 @@ def render_stepper(events: List[Dict[str, Any]], paused: bool = False) -> str:
             if agent not in seen and agent != "Clarifier":
                 rows.append(f'<div class="step-row step-pending"><div class="step-icon">…</div>'
                             f'<div><strong>{agent}</strong></div></div>')
-    return ('<div class="stepper"><strong>Live Agent Pipeline</strong>'
+    return ('<div class="stepper"><div class="stepper-title">Live Agent Pipeline</div>'
             '<div class="small">Aap ki shikayat samajh rahi hun...</div>'
             + "".join(rows) + "</div>")
 
@@ -308,20 +277,19 @@ def render_guide(location: str, compact: bool = False) -> None:
     """Friendly deterministic guide; separate from LangGraph workflow."""
     messages = _guide_messages()
     if compact:
-        st.markdown(f"### 💬 {t('guide_title')}")
+        st.markdown(f"### {t('guide_title')}")
         st.caption(t("guide_sub"))
     else:
         show(
             '<div class="ss-guide-card"><div class="ss-guide-head">'
-            + guide_mascot_html(78)
-            + '<div><div class="ss-sparkles">✦ ✦ ✦</div>'
+            + guide_mascot_html(72)
+            + '<div>'
               f'<h3>{html.escape(t("guide_title"))}</h3>'
               f'<p>{html.escape(t("guide_sub"))}</p></div></div></div>'
         )
     visible = messages[-6:] if compact else messages[-8:]
     for message in visible:
-        avatar = "🧭" if message["role"] == "assistant" else "🙂"
-        with st.chat_message(message["role"], avatar=avatar):
+        with st.chat_message(message["role"]):
             st.write(message["content"])
     quick_all = quick_replies_for(lang())
     quick = quick_all[:4] if compact else quick_all
@@ -353,12 +321,10 @@ def hero() -> None:
     show(hero_html(
         "Shikayat Saathi",
         t("hero_sub"),
-        chips=["9 LangGraph agents", "Live pipeline", "Critic-checked letter"],
+        chips=[],
         ladder=["Helpline / Support", "Formal written complaint", "Regulator / Consumer body"],
         active=0,
     ))
-    show(mode_badge_html(llm_available()) +
-         chip_html("PII masking ON", "sky"))
 
 
 CATEGORY_SAMPLES = {
@@ -368,20 +334,6 @@ CATEGORY_SAMPLES = {
     "banking": "Bank deduction (HBL)",
     "ecommerce": "Online order (Daraz)",
 }
-
-
-def category_cards() -> None:
-    clicked = category_picker({
-        "electricity": ("⚡ Bijli", "Ghalat bill, meter, load shedding. Helpline, formal complaint, phir NEPRA."),
-        "gas": ("🔥 Gas", "Ghalat bill, low pressure, meter. Helpline, formal complaint, phir OGRA."),
-        "telecom": ("📶 Telecom / Internet", "Slow internet, balance deduction, signal. Support, formal complaint, phir PTA."),
-        "banking": ("🏦 Banking", "Deduction, ATM, account block. Bank support, formal complaint, phir Banking Mohtasib."),
-        "ecommerce": ("📦 Online Shopping", "Khali parcel, refund, courier delay. Seller support, formal complaint, phir provincial consumer body."),
-    })
-    if clicked:
-        st.session_state.complaint_text = SAMPLES[CATEGORY_SAMPLES[clicked]]
-        st.session_state.selected_category = clicked
-        st.rerun()
 
 
 def agent_journey(result: Dict[str, Any]) -> None:
@@ -625,36 +577,41 @@ def show_result(result: Dict[str, Any]) -> None:
 
 
 def page_new() -> None:
-    hero()
-    guide_col, demo_col = st.columns([1, 1])
-    with guide_col:
-        if st.button("💬 Saathi Guide se poochein", key="open_guide_home", type="primary"):
-            st.session_state.show_guide = True
-            st.rerun()
-    with demo_col:
-        if st.button("▶ Demo mode chalao", key="demo_home"):
+    top_left, top_demo, top_guide = st.columns([3.2, 1.15, 1.15])
+    with top_left:
+        show(mode_badge_html(llm_available()) +
+             chip_html("PII masking ON", "neutral"))
+    with top_demo:
+        if st.button("Demo mode chalao", key="demo_home", type="primary", width="stretch"):
             st.session_state.complaint_text = SAMPLES["Bijli bill (K-Electric)"]
             run_new_case(st.session_state.complaint_text, "polite")
             st.rerun()
-    st.markdown("### Category choose karein")
-    category_cards()
-    st.markdown(f"### ✨ {t('examples')}")
-    labels = list(SAMPLES)
-    cols = [c for _ in range(2) for c in st.columns(3)][:len(labels)]
-    for col, label in zip(cols, labels):
-        with col:
-            if st.button(label, key=f"example_{label}"):
-                st.session_state.complaint_text = SAMPLES[label]
-                st.rerun()
-
+    with top_guide:
+        if st.button("Saathi Guide", key="open_guide_home", width="stretch"):
+            st.session_state.show_guide = True
+            st.rerun()
+    hero()
     with st.form("complaint_form"):
         text = st.text_area(
-            t("complaint"), height=145, key="complaint_text",
+            t("complaint"), height=128, key="complaint_text",
             placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
         tone = st.radio(t("tone"), ["polite", "firm"], horizontal=True)
-        submitted = st.form_submit_button(t("run"), type="primary")
-    st.caption("Keyboard: text area mein likh kar Ctrl+Enter se bhi submit kar sakte hain. "
-               "CNIC, OTP, PIN ya full account number na likhein.")
+        submitted = st.form_submit_button(t("run"), type="primary", width="stretch")
+    st.markdown(
+        '<div class="ss-supported"><strong>Supported:</strong> '
+        'Bijli · Gas · Telecom / Internet · Banking · Online Shopping / Courier</div>',
+        unsafe_allow_html=True)
+    st.markdown(f'<div class="example-label">{html.escape(t("examples"))}</div>',
+                unsafe_allow_html=True)
+    labels = list(SAMPLES)
+    cols = st.columns(len(labels))
+    for col, label in zip(cols, labels):
+        with col:
+            if st.button(label, key=f"example_{label}", width="stretch"):
+                st.session_state.complaint_text = SAMPLES[label]
+                st.rerun()
+    st.caption("CNIC, OTP, PIN ya full account number na likhein. "
+               "Sensitive details LLM se pehle mask ho jati hain.")
     if submitted:
         if len(text.strip()) < 15:
             st.error("Thodi tafseel likhein taake agents sahi kaam kar saken.")
@@ -693,17 +650,17 @@ def page_new() -> None:
         else:
             show_result(result)
     else:
-        st.markdown('<div class="guide-empty">🌱 <strong>Abhi koi case nahi.</strong> '
+        st.markdown('<div class="guide-empty"><strong>Abhi koi case nahi.</strong> '
                     'Ek example choose karein, agents ko kaam par lagayein, aur '
                     'live pipeline dekhein. Confusion ho to side wala Saathi '
                     'Guide button dabayein.</div>', unsafe_allow_html=True)
 
 
 def page_guide() -> None:
-    st.header("💬 Saathi Guide")
+    st.header("Saathi Guide")
     st.write("Apne words mein sawal likhein. Main app chalane, category, "
              "privacy, escalation aur demo par step by step guide karunga.")
-    if st.button("← Wapas New Complaint", key="close_guide"):
+    if st.button("Wapas New Complaint", key="close_guide"):
         st.session_state.show_guide = False
         st.rerun()
     render_guide("page")
@@ -914,10 +871,10 @@ def page_how() -> None:
 with st.sidebar:
     show(
         '<div class="ss-sidebar-brand">'
-        + guide_mascot_html(76)
+        + guide_mascot_html(72)
         + '<h2>Shikayat Saathi</h2>'
           '<p>Consumer Complaint<br>Escalation Assistant</p>'
-          '<div class="ss-sparkles">✦ ✦ ✦</div></div>'
+          '</div>'
     )
     language_choice = st.radio(
         TEXT[st.session_state.get("ui_language", "roman")]["language"],
@@ -937,21 +894,19 @@ with st.sidebar:
     st.session_state.ui_language = selected_language
     page = st.radio("Menu", TEXT[selected_language]["nav"],
                     label_visibility="collapsed")
-    show(mode_badge_html(llm_available()) +
-         chip_html("PII masking ON", "sky"))
     st.markdown(
         '<div class="ss-sidebar-note"><strong>5 categories · 3 levels</strong><br>'
         'Bijli · Gas · Telecom · Banking · Online Shopping<br>'
         'Helpline → Formal complaint → Regulator</div>',
         unsafe_allow_html=True)
     st.divider()
-    if st.button("💬 Saathi Guide", key="open_guide_sidebar", type="primary"):
+    if st.button("Saathi Guide", key="open_guide_sidebar", type="primary"):
         st.session_state.show_guide = True
         st.rerun()
     st.caption("Confusion ho to guide se apne words mein poochein.")
     st.divider()
     st.markdown(
-        f'<div class="ss-sidebar-note">⚖️ {html.escape(DISCLAIMER)}</div>',
+        f'<div class="ss-sidebar-note">{html.escape(DISCLAIMER)}</div>',
         unsafe_allow_html=True)
 
 if st.session_state.get("show_guide"):
