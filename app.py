@@ -41,6 +41,7 @@ from core.presentation import (
     whatsapp_share_url,
 )
 from core.report import DISCLAIMER, build_report
+from core.source_finder import build_source_panel, email_draft_url
 from core.state import initial_state
 
 load_dotenv()
@@ -144,6 +145,16 @@ CSS = """
 [class*="st-key-transcribe_voice"] button p{color:#F4EFE6!important;}
 [class*="st-key-voice_panel"] [data-testid="stAudioInput"] label,
 [class*="st-key-voice_panel"] [data-testid="stFileUploader"] label{font-size:20px!important;font-weight:800!important;color:#14213D!important;}
+/* v14 official source finder */
+[class*="st-key-source_finder_panel"]{background:#FFFCF6;border:3px solid #1B2A5C;border-radius:20px;padding:24px 26px;margin:24px 0 28px;box-shadow:0 8px 24px rgba(20,33,61,.09);}
+.ss-source-heading{font-size:34px;font-weight:900;color:#14213D;line-height:1.3;margin:0 0 8px;}
+.ss-source-sub{font-size:20px;color:#3F4A6B;line-height:1.55;font-weight:700;margin:0 0 18px;}
+.ss-source-authority{font-size:27px;font-weight:900;color:#1B2A5C;line-height:1.35;margin:10px 0;}
+.ss-source-text{font-size:21px;color:#14213D;line-height:1.6;margin:10px 0;}
+.ss-source-note{font-size:19px;color:#3F4A6B;line-height:1.55;font-weight:700;margin:14px 0;}
+.ss-source-steps{font-size:21px;color:#14213D;line-height:1.65;margin:12px 0 18px;padding-inline-start:28px;}
+.ss-source-steps li{margin:8px 0;}
+[class*="st-key-source_finder_panel"] .stLinkButton>a,[class*="st-key-source_finder_panel"] .stButton>button,[class*="st-key-source_finder_panel"] .stDownloadButton>button{width:100%;min-height:62px;}
 @media(max-width:1000px){
  [class*="st-key-home_layout"] [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}
  [class*="st-key-home_layout"] [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:100%!important;}
@@ -224,6 +235,22 @@ TEXT = {
         "voice_too_large": "Audio file bohat bari hai. Chhoti recording upload karein.",
         "voice_empty": "Transcript khali aya. Thoda saaf aur qareeb se bol kar dobara try karein.",
         "voice_working": "Aap ki awaz ko text mein badla ja raha hai...",
+        "source_heading": "Complaint kahan aur kaisay bhejein?",
+        "source_sub": "Verified authority pehle, phir official source se confirm karke khud bhejein.",
+        "source_level": "Level",
+        "source_why": "Ye authority kyun?",
+        "source_channel": "Bhejne ka tareeqa",
+        "source_verified": "Verified official source",
+        "source_unverified": "Unverified guidance",
+        "source_checked": "Source checked",
+        "source_open": "Official source kholein",
+        "source_copy": "Letter copy karein",
+        "source_copy_help": "Neeche copy-ready letter hai. Box ke copy icon se copy karein.",
+        "source_whatsapp": "WhatsApp par share karein",
+        "source_email": "Email draft kholein",
+        "source_reminder": "Follow-up reminder (.ics)",
+        "source_search": "Official source search links",
+        "source_company_missing": "Company ka naam missing hai, is liye company-specific channel confirm nahi ho sakta. Official regulator/source links se shuru karein aur facts edit karke company add karein.",
         "steps": ["Shikayat likhein", "Agents samjhein", "Sawal ka jawab", "Letter tayyar", "Escalation plan"],
     },
     "en": {
@@ -271,6 +298,22 @@ TEXT = {
         "voice_too_large": "The audio file is too large. Upload a shorter recording.",
         "voice_empty": "The transcript came back empty. Speak clearly, closer to the mic, and try again.",
         "voice_working": "Turning your voice into text...",
+        "source_heading": "Where and how should I send this complaint?",
+        "source_sub": "Verified authority first, then confirm on the official source and send it yourself.",
+        "source_level": "Level",
+        "source_why": "Why this authority?",
+        "source_channel": "How to send",
+        "source_verified": "Verified official source",
+        "source_unverified": "Unverified guidance",
+        "source_checked": "Source checked",
+        "source_open": "Open official source",
+        "source_copy": "Copy the letter",
+        "source_copy_help": "The copy-ready letter is below. Use the copy icon on the box.",
+        "source_whatsapp": "Share on WhatsApp",
+        "source_email": "Open email draft",
+        "source_reminder": "Follow-up reminder (.ics)",
+        "source_search": "Official source search links",
+        "source_company_missing": "The company name is missing, so a company-specific channel cannot be confirmed. Start with the official regulator/source links and edit the facts to add the company.",
         "steps": ["Write complaint", "Agents understand", "Answer questions", "Letter ready", "Escalation plan"],
     },
     "ur": {
@@ -318,6 +361,22 @@ TEXT = {
         "voice_too_large": "آڈیو فائل بہت بڑی ہے۔ چھوٹی ریکارڈنگ اپ لوڈ کریں۔",
         "voice_empty": "متن خالی آیا۔ صاف اور قریب سے بول کر دوبارہ کوشش کریں۔",
         "voice_working": "آپ کی آواز کو متن میں بدلا جا رہا ہے...",
+        "source_heading": "شکایت کہاں اور کیسے بھیجیں؟",
+        "source_sub": "پہلے تصدیق شدہ اتھارٹی، پھر سرکاری ماخذ سے تصدیق کر کے خود بھیجیں۔",
+        "source_level": "لیول",
+        "source_why": "یہ اتھارٹی کیوں؟",
+        "source_channel": "بھیجنے کا طریقہ",
+        "source_verified": "تصدیق شدہ سرکاری ماخذ",
+        "source_unverified": "غیر تصدیق شدہ رہنمائی",
+        "source_checked": "ماخذ چیک کیا گیا",
+        "source_open": "سرکاری ماخذ کھولیں",
+        "source_copy": "خط کاپی کریں",
+        "source_copy_help": "نیچے کاپی کے لیے تیار خط ہے۔ خانے کے کاپی آئیکن سے کاپی کریں۔",
+        "source_whatsapp": "WhatsApp پر شیئر کریں",
+        "source_email": "ای میل مسودہ کھولیں",
+        "source_reminder": "فالو اپ یاد دہانی (.ics)",
+        "source_search": "سرکاری ماخذ تلاش کے لنک",
+        "source_company_missing": "کمپنی کا نام موجود نہیں، اس لیے کمپنی کا خاص چینل تصدیق نہیں ہو سکتا۔ سرکاری ریگولیٹر/ماخذ لنک سے شروع کریں اور حقائق میں کمپنی شامل کریں۔",
         "steps": ["شکایت لکھیں", "ایجنٹس سمجھیں", "سوال کا جواب", "خط تیار", "اسکیلیشن منصوبہ"],
     },
 }
@@ -636,9 +695,11 @@ def escalation_timeline(result: Dict[str, Any]) -> None:
             f'<div class="tl-body"><h4>{html.escape(entry["name"])} '
             f'<span class="badge">{state}</span></h4>'
             f'<p>{html.escape(entry.get("channel", ""))}</p>'
-            f'<p><a href="{html.escape(entry.get("source_url", ""))}" target="_blank">'
-            f'Official source</a> (checked {html.escape(entry.get("verified_on", ""))})</p>'
-            '</div></div>')
+            + (f'<p><a href="{html.escape(entry.get("source_url", ""))}" target="_blank">'
+               f'Official source</a> (checked {html.escape(entry.get("verified_on", ""))})</p>'
+               if entry.get("source_url") and entry.get("verified_on")
+               else '<p><span class="badge badge-warn">Unverified guidance</span></p>')
+            + '</div></div>')
     if items:
         st.markdown(f'<div class="timeline">{"".join(items)}</div>', unsafe_allow_html=True)
 
@@ -699,6 +760,65 @@ def editable_facts(result: Dict[str, Any]) -> None:
         st.rerun()
 
 
+def render_source_finder(result: Dict[str, Any]) -> None:
+    """Prominent, honest where/how-to-send panel on the result page."""
+    panel = build_source_panel(result, lang())
+    direction = "rtl" if lang() == "ur" else "ltr"
+    letter = result.get("draft") or ""
+    with st.container(key="source_finder_panel"):
+        badge = (f'<span class="badge">{html.escape(t("source_verified"))}</span>'
+                 if panel["verified"] else
+                 f'<span class="badge badge-warn">{html.escape(t("source_unverified"))}</span>')
+        checked = ""
+        if panel["verified"] and panel["verified_on"]:
+            checked = (f'<span class="badge">{html.escape(t("source_checked"))} '
+                       f'{html.escape(panel["verified_on"])}</span>')
+        steps = "".join(f"<li>{html.escape(step)}</li>" for step in panel["steps"])
+        show(
+            f'<div dir="{direction}">'
+            f'<div class="ss-source-heading">{html.escape(t("source_heading"))}</div>'
+            f'<div class="ss-source-sub">{html.escape(t("source_sub"))}</div>'
+            f'{badge} {checked} '
+            f'<span class="badge">{html.escape(t("source_level"))} '
+            f'{html.escape(str(panel["level"]))}</span>'
+            f'<div class="ss-source-authority">{html.escape(panel["authority_name"])}</div>'
+            + (f'<div class="ss-source-text"><strong>{html.escape(t("source_why"))}</strong> '
+               f'{html.escape(panel["why"])}</div>' if panel["why"] else "")
+            + f'<div class="ss-source-text"><strong>{html.escape(t("source_channel"))}:</strong> '
+              f'{html.escape(panel["channel"])}</div>'
+            + (f'<div class="ss-source-note">{html.escape(t("source_company_missing"))}</div>'
+               if panel["company_missing"] else "")
+            + f'<ol class="ss-source-steps">{steps}</ol>'
+              f'<div class="ss-source-note">{html.escape(panel["note"])} '
+              f'{html.escape(panel["no_submission_note"])}</div>'
+              f'</div>')
+
+        b1, b2, b3 = st.columns(3)
+        if panel["source_url"]:
+            b1.link_button(t("source_open"), panel["source_url"], width="stretch")
+        else:
+            b1.button(t("source_open"), disabled=True, key="source_open_disabled")
+        if b2.button(t("source_copy"), key="source_copy_letter", width="stretch"):
+            st.session_state.show_source_copy = True
+        b3.link_button(t("source_whatsapp"), whatsapp_share_url(letter), width="stretch")
+        b4, b5 = st.columns(2)
+        b4.link_button(t("source_email"), email_draft_url(letter), width="stretch")
+        b5.download_button(
+            t("source_reminder"), data=build_ics(result, date.today()),
+            file_name="shikayat_followups.ics", mime="text/calendar",
+            key="source_followup_ics", width="stretch")
+        if st.session_state.get("show_source_copy"):
+            st.caption(t("source_copy_help"))
+            st.code(letter, language=None)
+
+        if panel["search_links"]:
+            st.markdown(f"**{t('source_search')}**")
+            cols = st.columns(2)
+            for index, link in enumerate(panel["search_links"]):
+                cols[index % 2].link_button(link["label"], link["url"], width="stretch")
+
+
+
 def show_result(result: Dict[str, Any]) -> None:
     if not result.get("in_scope", True):
         st.warning(result.get("refer_out_reason") or "Ye case scope se bahar hai.")
@@ -721,6 +841,8 @@ def show_result(result: Dict[str, Any]) -> None:
     if result.get("needs_review"):
         st.warning("Critic ne kuch issues flag kiye hain. Letter bhejne se pehle khud "
                    "review karein: " + "; ".join(result.get("critic_issues", [])))
+
+    render_source_finder(result)
 
     tab_letter, tab_plan, tab_facts, tab_trace = st.tabs(
         ["Complaint Letter", "Escalation Plan", "Facts", "Agent Trace"])
