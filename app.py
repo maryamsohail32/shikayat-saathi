@@ -80,9 +80,33 @@ CSS = """
 .agentcard p{margin:0;color:#4A5675;line-height:1.55;font-size:20px;}
 .guide-empty{border:2px dashed #CFC4B0;border-radius:16px;padding:26px 30px;background:#FFFFFF;color:#4A5675;line-height:1.6;font-size:21px;margin-top:32px;}
 .guide-empty strong{color:#14213D;}
-.example-label{font-size:22px;font-weight:800;color:#14213D;margin:28px 0 14px;}
+.example-label{font-size:27px;font-weight:800;color:#14213D;margin:34px 0 16px;line-height:1.3;}
+.ss-cat-heading{font-size:36px;font-weight:800;color:#14213D;margin:40px 0 20px;line-height:1.25;}
+.ss-cat-card{background:#FFFFFF;border:2px solid #1B2A5C;border-radius:18px;padding:24px 22px;height:316px;box-shadow:0 5px 16px rgba(20,33,61,.08);margin-bottom:12px;}
+.ss-cat-card.selected{border-color:#B5176B;background:#FFF7FB;box-shadow:0 0 0 4px rgba(181,23,107,.16);}
+.ss-cat-card:hover{border-color:#B5176B;}
+.ss-cat-icon{color:#1B2A5C;margin-bottom:12px;line-height:0;}
+.ss-cat-card.selected .ss-cat-icon{color:#B5176B;}
+.ss-cat-name{font-size:28px;font-weight:800;color:#14213D;line-height:1.25;margin-bottom:10px;min-height:72px;}
+.ss-cat-example{font-size:20px;color:#3F4A6B;line-height:1.5;min-height:92px;}
+.ss-cat-path{font-size:19px;font-weight:800;color:#1B2A5C;margin-top:14px;line-height:1.4;}
+.ss-privacy{font-size:19px;color:#3F4A6B;line-height:1.55;margin:16px 0 4px;font-weight:600;}
+.ss-tone-label{font-size:27px;font-weight:800;color:#14213D;margin:24px 0 12px;line-height:1.3;}
+.ss-steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFFFFF;border:2px solid #CFC4B0;border-radius:18px;padding:22px 24px;margin:36px 0 20px;box-shadow:0 5px 16px rgba(20,33,61,.07);}
+.ss-step-item{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:#14213D;line-height:1.35;}
+.ss-step-num{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#1B2A5C;color:#F4EFE6;display:grid;place-items:center;font-size:19px;font-weight:900;}
+.ss-step-arrow{color:#1B2A5C;font-weight:900;font-size:24px;}
+.ss-footer{font-size:18px;color:#3F4A6B;line-height:1.55;border-top:2px solid #CFC4B0;padding-top:18px;margin-top:36px;}
+[class*="st-key-category_"] button{min-height:60px!important;font-size:20px!important;padding:12px 14px!important;}
+[class*="st-key-tone_"] button{min-height:56px!important;height:56px;font-size:21px!important;border-radius:999px!important;}
+[class*="st-key-tone_"][class*="_selected"] button{background:#1B2A5C!important;color:#F4EFE6!important;border-color:#1B2A5C!important;}
+[class*="st-key-tone_"][class*="_selected"] button p{color:#F4EFE6!important;}
+[class*="st-key-run_complaint"] button{min-height:64px!important;height:64px;font-size:22px!important;}
+[class*="st-key-run_complaint"] button p{font-size:22px!important;color:#fff!important;}
+[class*="st-key-demo_home"] button{min-height:64px!important;height:64px;font-size:21px!important;}
 /* Equal-height example + quick-reply chips */
-[class*="st-key-example_"] button,[class*="st-key-guide_"][class*="_quick_"] button{min-height:72px!important;height:100%;font-size:19px!important;padding:12px 14px!important;}
+[class*="st-key-example_"] button,[class*="st-key-guide_"][class*="_quick_"] button{min-height:76px!important;height:100%;font-size:20px!important;padding:16px 18px!important;}
+[class*="st-key-example_"] button p,[class*="st-key-guide_"][class*="_quick_"] button p{font-size:20px!important;}
 [class*="st-key-open_guide_home"] button{min-height:56px!important;}
 </style>
 """
@@ -134,6 +158,12 @@ TEXT = {
         "cases": "My Cases", "evaluation": "Evaluation Dashboard",
         "how": "Ye kaise kaam karta hai?",
         "language": "Language / Zuban",
+        "categories_heading": "Aap in masalon par shikayat likh sakte hain",
+        "fill_example": "Ye misaal bharein",
+        "tone_polite": "Polite (naram lehja)",
+        "tone_firm": "Firm (sakht lehja)",
+        "privacy": "CNIC, OTP, PIN ya full account number na likhein. Sensitive details LLM se pehle mask ho jati hain.",
+        "steps": ["Shikayat likhein", "Agents samjhein", "Sawal ka jawab", "Letter tayyar", "Escalation plan"],
     },
     "en": {
         "hero_sub": "Your complaint, routed to the right place. Letter and plan ready.",
@@ -155,6 +185,12 @@ TEXT = {
         "cases": "My Cases", "evaluation": "Evaluation Dashboard",
         "how": "How does it work?",
         "language": "Language",
+        "categories_heading": "Complaints you can write about",
+        "fill_example": "Fill this example",
+        "tone_polite": "Polite",
+        "tone_firm": "Firm",
+        "privacy": "Do not write your CNIC, OTP, PIN, or full account number. Sensitive details are masked before any LLM call.",
+        "steps": ["Write complaint", "Agents understand", "Answer questions", "Letter ready", "Escalation plan"],
     },
     "ur": {
         "hero_sub": "آپ کی شکایت، صحیح جگہ تک۔ خط اور منصوبہ تیار۔",
@@ -176,6 +212,12 @@ TEXT = {
         "cases": "میرے کیسز", "evaluation": "ایویلیوایشن ڈیش بورڈ",
         "how": "یہ کیسے کام کرتا ہے؟",
         "language": "زبان / Language",
+        "categories_heading": "آپ ان مسائل پر شکایت لکھ سکتے ہیں",
+        "fill_example": "یہ مثال بھریں",
+        "tone_polite": "نرم لہجہ",
+        "tone_firm": "سخت لہجہ",
+        "privacy": "شناختی کارڈ، او ٹی پی، پن یا مکمل اکاؤنٹ نمبر نہ لکھیں۔ حساس تفصیلات ایل ایل ایم سے پہلے چھپا دی جاتی ہیں۔",
+        "steps": ["شکایت لکھیں", "ایجنٹس سمجھیں", "سوال کا جواب", "خط تیار", "اسکیلیشن منصوبہ"],
     },
 }
 
@@ -365,6 +407,79 @@ CATEGORY_SAMPLES = {
     "banking": "Bank deduction (HBL)",
     "ecommerce": "Online order (Daraz)",
 }
+
+# v9 FINAL UI FREEZE: white category cards below the complaint box.
+# Clicking a card's button fills the textbox with that category example.
+CATEGORY_CARDS = {
+    "roman": [
+        ("electricity", "Bijli", "Ghalat bill, meter reading, load shedding", "Company \u2192 NEPRA"),
+        ("gas", "Gas", "Zyada gas bill, meter ya supply ka masla", "Company \u2192 OGRA"),
+        ("telecom", "Telecom / Internet", "Slow internet, balance deduction, signal masla", "Operator \u2192 PTA"),
+        ("banking", "Banking", "Amount deduction, ATM ya account block", "Bank \u2192 Banking Mohtasib"),
+        ("ecommerce", "Online Shopping", "Khali dabba, ghalat parcel, refund na milna", "Seller \u2192 Consumer body"),
+    ],
+    "en": [
+        ("electricity", "Electricity", "Wrong bill, meter reading, load shedding", "Company \u2192 NEPRA"),
+        ("gas", "Gas", "High gas bill, meter or supply problem", "Company \u2192 OGRA"),
+        ("telecom", "Telecom / Internet", "Slow internet, balance deduction, signal problem", "Operator \u2192 PTA"),
+        ("banking", "Banking", "Amount deduction, ATM or account block", "Bank \u2192 Banking Mohtasib"),
+        ("ecommerce", "Online Shopping", "Empty box, wrong parcel, refund not received", "Seller \u2192 Consumer body"),
+    ],
+    "ur": [
+        ("electricity", "بجلی", "غلط بل، میٹر ریڈنگ، لوڈ شیڈنگ", "کمپنی \u2190 نیپرا"),
+        ("gas", "گیس", "زیادہ گیس بل، میٹر یا سپلائی کا مسئلہ", "کمپنی \u2190 اوگرا"),
+        ("telecom", "ٹیلی کام / انٹرنیٹ", "سست انٹرنیٹ، بیلنس کٹوتی، سگنل کا مسئلہ", "آپریٹر \u2190 پی ٹی اے"),
+        ("banking", "بینکنگ", "رقم کٹوتی، اے ٹی ایم یا اکاؤنٹ بلاک", "بینک \u2190 بینکنگ محتسب"),
+        ("ecommerce", "آن لائن شاپنگ", "خالی ڈبہ، غلط پارسل، رقم واپس نہ ملنا", "بیچنے والا \u2190 کنزیومر ادارہ"),
+    ],
+}
+
+_ICON_PATHS = {
+    "electricity": '<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>',
+    "gas": '<path d="M12 3c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 7.5 13 5 12 3z"/><path d="M12 21a2.6 2.6 0 0 1-2.6-2.6c0-1.8 1.6-2.6 2.6-4.4 1 1.8 2.6 2.6 2.6 4.4A2.6 2.6 0 0 1 12 21z"/>',
+    "telecom": '<path d="M4 10a12 12 0 0 1 16 0"/><path d="M7 13.5a7.5 7.5 0 0 1 10 0"/><path d="M10 17a3.6 3.6 0 0 1 4 0"/><circle cx="12" cy="20" r="1.4" fill="currentColor" stroke="none"/>',
+    "banking": '<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/>',
+    "ecommerce": '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7z"/><path d="M4 8.5 12 13l8-4.5"/><path d="M12 13v7"/>',
+}
+
+
+def category_icon_html(key: str) -> str:
+    return (
+        '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" '
+        'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" '
+        f'stroke-linejoin="round" aria-hidden="true">{_ICON_PATHS[key]}</svg>')
+
+
+def _fill_category(key: str) -> None:
+    st.session_state.selected_category = key
+    st.session_state.complaint_text = SAMPLES[CATEGORY_SAMPLES[key]]
+
+
+def render_category_cards() -> None:
+    show(f'<div class="ss-cat-heading">{html.escape(t("categories_heading"))}</div>')
+    selected = st.session_state.get("selected_category")
+    cols = st.columns(5)
+    for col, (key, name, example, path) in zip(cols, CATEGORY_CARDS[lang()]):
+        with col:
+            cls = "ss-cat-card selected" if key == selected else "ss-cat-card"
+            show(
+                f'<div class="{cls}"><div class="ss-cat-icon">'
+                f'{category_icon_html(key)}</div>'
+                f'<div class="ss-cat-name">{html.escape(name)}</div>'
+                f'<div class="ss-cat-example">{html.escape(example)}</div>'
+                f'<div class="ss-cat-path">{html.escape(path)}</div></div>')
+            st.button(t("fill_example"), key=f"category_{key}",
+                      width="stretch", on_click=_fill_category, args=(key,))
+
+
+def render_step_strip() -> None:
+    parts = []
+    for i, label in enumerate(t("steps"), start=1):
+        parts.append(f'<span class="ss-step-item"><span class="ss-step-num">{i}</span>'
+                     f'{html.escape(label)}</span>')
+        if i < len(t("steps")):
+            parts.append('<span class="ss-step-arrow">\u2192</span>')
+    show(f'<div class="ss-steps">{"".join(parts)}</div>')
 
 
 def agent_journey(result: Dict[str, Any]) -> None:
@@ -628,9 +743,8 @@ def page_new() -> None:
             st.rerun()
     hero()
     text = st.text_area(
-        t("complaint"), height=150, key="complaint_text",
+        t("complaint"), height=190, key="complaint_text",
         placeholder="Masalan: K-Electric ne 2 mahine se ghalat bill bheja hai...")
-    tone = st.radio(t("tone"), ["polite", "firm"], horizontal=True)
     cta_col, demo_col = st.columns([2.2, 1.2])
     with cta_col:
         submitted = st.button(t("run"), key="run_complaint", type="primary",
@@ -639,10 +753,20 @@ def page_new() -> None:
         st.button(t("demo"), key="demo_home", width="stretch",
                   on_click=_load_sample,
                   args=("Bijli bill (K-Electric)", True))
-    st.markdown(
-        '<div class="ss-supported"><strong>Supported:</strong> '
-        'Bijli · Gas · Telecom / Internet · Banking · Online Shopping / Courier</div>',
-        unsafe_allow_html=True)
+    show(f'<div class="ss-privacy">{html.escape(t("privacy"))}</div>')
+    show(f'<div class="ss-tone-label">{html.escape(t("tone"))}</div>')
+    tone = st.session_state.get("tone_choice", "polite")
+    tone_cols = st.columns(2)
+    for col, value, label_key in zip(
+            tone_cols, ["polite", "firm"], ["tone_polite", "tone_firm"]):
+        with col:
+            state = "selected" if tone == value else "idle"
+            if st.button(t(label_key), key=f"tone_{value}_{state}",
+                         width="stretch"):
+                st.session_state.tone_choice = value
+                st.rerun()
+    tone = st.session_state.get("tone_choice", "polite")
+    render_category_cards()
     st.markdown(f'<div class="example-label">{html.escape(t("examples"))}</div>',
                 unsafe_allow_html=True)
     labels = list(SAMPLES)
@@ -651,8 +775,7 @@ def page_new() -> None:
         with col:
             st.button(label, key=f"example_{label}", width="stretch",
                       on_click=_load_sample, args=(label, False))
-    st.caption("CNIC, OTP, PIN ya full account number na likhein. "
-               "Sensitive details LLM se pehle mask ho jati hain.")
+    render_step_strip()
     if st.session_state.pop("demo_requested", False):
         run_new_case(SAMPLES["Bijli bill (K-Electric)"], "polite")
     elif submitted:
@@ -692,11 +815,6 @@ def page_new() -> None:
                     st.error("Jawab likhein ya 'maloom nahi' likh dein.")
         else:
             show_result(result)
-    else:
-        st.markdown('<div class="guide-empty"><strong>Abhi koi case nahi.</strong> '
-                    'Ek example choose karein, agents ko kaam par lagayein, aur '
-                    'live pipeline dekhein. Confusion ho to upar wala Help '
-                    'Guide button dabayein.</div>', unsafe_allow_html=True)
 
 
 def page_guide() -> None:
@@ -941,7 +1059,6 @@ with st.sidebar:
             st.session_state.page_index = index
             st.session_state.show_guide = False
             st.rerun()
-    show(mode_badge_html(llm_available()))
     st.markdown(
         f'<div class="ss-sidebar-note">{html.escape(DISCLAIMER)}</div>',
         unsafe_allow_html=True)
@@ -956,3 +1073,5 @@ elif int(st.session_state.get("page_index", 0)) == 2:
     page_evaluation()
 else:
     page_how()
+
+show(f'<div class="ss-footer">{html.escape(DISCLAIMER)}</div>')
