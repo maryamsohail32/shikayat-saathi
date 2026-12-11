@@ -80,16 +80,18 @@ CSS = """
 .agentcard p{margin:0;color:#4A5675;line-height:1.55;font-size:20px;}
 .guide-empty{border:2px dashed #CFC4B0;border-radius:16px;padding:26px 30px;background:#FFFFFF;color:#4A5675;line-height:1.6;font-size:21px;margin-top:32px;}
 .guide-empty strong{color:#14213D;}
-.example-label{font-size:27px;font-weight:800;color:#14213D;margin:34px 0 16px;line-height:1.3;}
 .ss-cat-heading{font-size:36px;font-weight:800;color:#14213D;margin:40px 0 20px;line-height:1.25;}
-.ss-cat-card{background:#FFFFFF;border:2px solid #1B2A5C;border-radius:18px;padding:24px 22px;height:316px;box-shadow:0 5px 16px rgba(20,33,61,.08);margin-bottom:12px;}
-.ss-cat-card.selected{border-color:#B5176B;background:#FFF7FB;box-shadow:0 0 0 4px rgba(181,23,107,.16);}
-.ss-cat-card:hover{border-color:#B5176B;}
-.ss-cat-icon{color:#1B2A5C;margin-bottom:12px;line-height:0;}
-.ss-cat-card.selected .ss-cat-icon{color:#B5176B;}
-.ss-cat-name{font-size:28px;font-weight:800;color:#14213D;line-height:1.25;margin-bottom:10px;min-height:72px;}
-.ss-cat-example{font-size:20px;color:#3F4A6B;line-height:1.5;min-height:92px;}
-.ss-cat-path{font-size:19px;font-weight:800;color:#1B2A5C;margin-top:14px;line-height:1.4;}
+/* v10: card is a keyed Streamlit container so the action button sits
+   inside the same border, below the text, with no overlap/clipping. */
+[class*="st-key-catcard_"]{background:#FFFFFF;border:2px solid #1B2A5C;border-radius:18px;padding:24px 22px;box-shadow:0 5px 16px rgba(20,33,61,.08);margin-bottom:24px;height:auto;min-height:0;}
+[class*="st-key-catcard_"]:hover{border-color:#B5176B;}
+[class*="st-key-catcard_"][class*="_selected"]{border-color:#B5176B;background:#FFF7FB;box-shadow:0 0 0 4px rgba(181,23,107,.16);}
+[class*="st-key-catcard_"]>div{gap:14px;}
+.ss-cat-icon{color:#1B2A5C;line-height:0;}
+[class*="_selected"] .ss-cat-icon{color:#B5176B;}
+.ss-cat-name{font-size:28px;font-weight:800;color:#14213D;line-height:1.25;overflow-wrap:normal;word-break:normal;}
+.ss-cat-example{font-size:20px;color:#3F4A6B;line-height:1.5;min-height:60px;}
+.ss-cat-path{font-size:20px;font-weight:800;color:#1B2A5C;line-height:1.45;overflow-wrap:normal;word-break:normal;}
 .ss-privacy{font-size:19px;color:#3F4A6B;line-height:1.55;margin:16px 0 4px;font-weight:600;}
 .ss-tone-label{font-size:27px;font-weight:800;color:#14213D;margin:24px 0 12px;line-height:1.3;}
 .ss-steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFFFFF;border:2px solid #CFC4B0;border-radius:18px;padding:22px 24px;margin:36px 0 20px;box-shadow:0 5px 16px rgba(20,33,61,.07);}
@@ -104,9 +106,9 @@ CSS = """
 [class*="st-key-run_complaint"] button{min-height:64px!important;height:64px;font-size:22px!important;}
 [class*="st-key-run_complaint"] button p{font-size:22px!important;color:#fff!important;}
 [class*="st-key-demo_home"] button{min-height:64px!important;height:64px;font-size:21px!important;}
-/* Equal-height example + quick-reply chips */
-[class*="st-key-example_"] button,[class*="st-key-guide_"][class*="_quick_"] button{min-height:76px!important;height:100%;font-size:20px!important;padding:16px 18px!important;}
-[class*="st-key-example_"] button p,[class*="st-key-guide_"][class*="_quick_"] button p{font-size:20px!important;}
+/* Equal-height guide quick-reply chips */
+[class*="st-key-guide_"][class*="_quick_"] button{min-height:76px!important;height:100%;font-size:20px!important;padding:16px 18px!important;}
+[class*="st-key-guide_"][class*="_quick_"] button p{font-size:20px!important;}
 [class*="st-key-open_guide_home"] button{min-height:56px!important;}
 </style>
 """
@@ -408,29 +410,29 @@ CATEGORY_SAMPLES = {
     "ecommerce": "Online order (Daraz)",
 }
 
-# v9 FINAL UI FREEZE: white category cards below the complaint box.
-# Clicking a card's button fills the textbox with that category example.
+# v10 card bugfix: 3+2 white category cards below the complaint box.
+# The button inside each card fills the textbox with that category example.
 CATEGORY_CARDS = {
     "roman": [
         ("electricity", "Bijli", "Ghalat bill, meter reading, load shedding", "Company \u2192 NEPRA"),
         ("gas", "Gas", "Zyada gas bill, meter ya supply ka masla", "Company \u2192 OGRA"),
-        ("telecom", "Telecom / Internet", "Slow internet, balance deduction, signal masla", "Operator \u2192 PTA"),
+        ("telecom", "Telecom", "Internet slow, balance deduction, signal masla", "Operator \u2192 PTA"),
         ("banking", "Banking", "Amount deduction, ATM ya account block", "Bank \u2192 Banking Mohtasib"),
-        ("ecommerce", "Online Shopping", "Khali dabba, ghalat parcel, refund na milna", "Seller \u2192 Consumer body"),
+        ("ecommerce", "Online order", "Khali dabba, ghalat parcel, refund na milna", "Seller \u2192 Consumer body"),
     ],
     "en": [
         ("electricity", "Electricity", "Wrong bill, meter reading, load shedding", "Company \u2192 NEPRA"),
         ("gas", "Gas", "High gas bill, meter or supply problem", "Company \u2192 OGRA"),
-        ("telecom", "Telecom / Internet", "Slow internet, balance deduction, signal problem", "Operator \u2192 PTA"),
+        ("telecom", "Telecom", "Internet slow, balance deduction, signal problem", "Operator \u2192 PTA"),
         ("banking", "Banking", "Amount deduction, ATM or account block", "Bank \u2192 Banking Mohtasib"),
-        ("ecommerce", "Online Shopping", "Empty box, wrong parcel, refund not received", "Seller \u2192 Consumer body"),
+        ("ecommerce", "Online order", "Empty box, wrong parcel, refund not received", "Seller \u2192 Consumer body"),
     ],
     "ur": [
         ("electricity", "بجلی", "غلط بل، میٹر ریڈنگ، لوڈ شیڈنگ", "کمپنی \u2190 نیپرا"),
         ("gas", "گیس", "زیادہ گیس بل، میٹر یا سپلائی کا مسئلہ", "کمپنی \u2190 اوگرا"),
-        ("telecom", "ٹیلی کام / انٹرنیٹ", "سست انٹرنیٹ، بیلنس کٹوتی، سگنل کا مسئلہ", "آپریٹر \u2190 پی ٹی اے"),
+        ("telecom", "ٹیلی کام", "سست انٹرنیٹ، بیلنس کٹوتی، سگنل کا مسئلہ", "آپریٹر \u2190 پی ٹی اے"),
         ("banking", "بینکنگ", "رقم کٹوتی، اے ٹی ایم یا اکاؤنٹ بلاک", "بینک \u2190 بینکنگ محتسب"),
-        ("ecommerce", "آن لائن شاپنگ", "خالی ڈبہ، غلط پارسل، رقم واپس نہ ملنا", "بیچنے والا \u2190 کنزیومر ادارہ"),
+        ("ecommerce", "آن لائن آرڈر", "خالی ڈبہ، غلط پارسل، رقم واپس نہ ملنا", "بیچنے والا \u2190 کنزیومر ادارہ"),
     ],
 }
 
@@ -458,18 +460,23 @@ def _fill_category(key: str) -> None:
 def render_category_cards() -> None:
     show(f'<div class="ss-cat-heading">{html.escape(t("categories_heading"))}</div>')
     selected = st.session_state.get("selected_category")
-    cols = st.columns(5)
-    for col, (key, name, example, path) in zip(cols, CATEGORY_CARDS[lang()]):
-        with col:
-            cls = "ss-cat-card selected" if key == selected else "ss-cat-card"
-            show(
-                f'<div class="{cls}"><div class="ss-cat-icon">'
-                f'{category_icon_html(key)}</div>'
-                f'<div class="ss-cat-name">{html.escape(name)}</div>'
-                f'<div class="ss-cat-example">{html.escape(example)}</div>'
-                f'<div class="ss-cat-path">{html.escape(path)}</div></div>')
-            st.button(t("fill_example"), key=f"category_{key}",
-                      width="stretch", on_click=_fill_category, args=(key,))
+    cards = CATEGORY_CARDS[lang()]
+    # 3 + 2 grid on the same three tracks, so cards stay wide enough
+    # for 20px+ text and the second row aligns with the first.
+    for row in (cards[:3], cards[3:]):
+        cols = st.columns(3)
+        for col, (key, name, example, path) in zip(cols, row):
+            with col:
+                state = "selected" if key == selected else "idle"
+                with st.container(key=f"catcard_{key}_{state}"):
+                    show(
+                        f'<div class="ss-cat-icon">{category_icon_html(key)}</div>'
+                        f'<div class="ss-cat-name">{html.escape(name)}</div>'
+                        f'<div class="ss-cat-example">{html.escape(example)}</div>'
+                        f'<div class="ss-cat-path">{html.escape(path)}</div>')
+                    st.button(t("fill_example"), key=f"category_{key}",
+                              width="stretch", on_click=_fill_category,
+                              args=(key,))
 
 
 def render_step_strip() -> None:
@@ -767,14 +774,6 @@ def page_new() -> None:
                 st.rerun()
     tone = st.session_state.get("tone_choice", "polite")
     render_category_cards()
-    st.markdown(f'<div class="example-label">{html.escape(t("examples"))}</div>',
-                unsafe_allow_html=True)
-    labels = list(SAMPLES)
-    cols = st.columns(len(labels))
-    for col, label in zip(cols, labels):
-        with col:
-            st.button(label, key=f"example_{label}", width="stretch",
-                      on_click=_load_sample, args=(label, False))
     render_step_strip()
     if st.session_state.pop("demo_requested", False):
         run_new_case(SAMPLES["Bijli bill (K-Electric)"], "polite")
@@ -1029,9 +1028,7 @@ with st.sidebar:
     show(
         '<div class="ss-sidebar-brand">'
         + guide_mascot_html(72, on_dark=True)
-        + '<h2>Shikayat Saathi</h2>'
-          '<p>Consumer Complaint<br>Escalation Assistant</p>'
-          '</div>'
+        + '<h2>Shikayat Saathi</h2></div>'
     )
     language_choice = st.radio(
         TEXT[st.session_state.get("ui_language", "roman")]["language"],
