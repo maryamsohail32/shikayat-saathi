@@ -1,4 +1,4 @@
-"""Shikayat Saathi v8 theme: navy ink on warm cream.
+"""Shikayat Saathi v9 FINAL UI FREEZE theme: navy ink on warm cream.
 
 Design rule: few things, large, surrounded by space. Cream page, navy
 structure, magenta only for the current step or the one main action.
@@ -37,6 +37,7 @@ FONT_IMPORT = (
 )
 
 _STATIC_CSS = """
+body{font-size:22px;}
 html,body,.stApp{font-family:'Plus Jakarta Sans',system-ui,'Segoe UI',sans-serif!important;}
 .stApp{background:var(--bg)!important;color:var(--text)!important;font-size:22px;}
 [data-testid="stAppViewContainer"],[data-testid="stMain"]{background:transparent!important;color:var(--text)!important;}
@@ -48,9 +49,9 @@ h1{font-size:clamp(48px,5vw,64px)!important;line-height:1.05!important;font-weig
 h2{font-size:clamp(34px,3vw,40px)!important;line-height:1.15!important;font-weight:800!important;}
 h3{font-size:clamp(28px,2.4vw,34px)!important;line-height:1.2!important;font-weight:800!important;}
 h4{font-size:24px!important;line-height:1.3!important;font-weight:800!important;}
-[data-testid="stMarkdownContainer"] p,li{color:var(--text)!important;font-size:22px;line-height:1.55;}
+[data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li{color:var(--text)!important;font-size:22px!important;line-height:1.55!important;}
 .stCaption,[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p{color:var(--text-mid)!important;font-size:18px!important;line-height:1.55!important;}
-label,[data-testid="stWidgetLabel"] p{color:var(--text)!important;font-size:20px!important;font-weight:700!important;}
+label,[data-testid="stWidgetLabel"] p{color:var(--text)!important;font-size:27px!important;line-height:1.3!important;font-weight:800!important;}
 a{color:var(--primary)!important;font-weight:700;}
 :focus-visible{outline:4px solid var(--accent)!important;outline-offset:3px!important;}
 hr{border-color:var(--border)!important;border-width:2px!important;}
@@ -58,41 +59,46 @@ hr{border-color:var(--border)!important;border-width:2px!important;}
 /* Sidebar: navy structure, cream text, only navigation + language + notes. */
 [data-testid="stSidebar"]{background:var(--primary)!important;border-right:0;min-width:300px!important;max-width:340px!important;width:318px!important;}
 [data-testid="stSidebar"]>div:first-child{padding:28px 24px 32px;}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:0.65rem!important;}
+[data-testid="stSidebar"] [data-testid="stElementContainer"]{margin-bottom:0!important;}
 [data-testid="stSidebar"] *{color:var(--cream);}
 [data-testid="stSidebar"] h2{color:var(--cream)!important;font-size:34px!important;}
 [data-testid="stSidebar"] p,[data-testid="stSidebar"] label,[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p{color:var(--cream)!important;}
 [data-testid="stSidebar"] .stCaption,[data-testid="stSidebar"] [data-testid="stCaptionContainer"]{color:#E8E0D2!important;font-size:18px!important;}
 .ss-sidebar-brand{padding:0 0 24px;border-bottom:2px solid rgba(244,239,230,.28);margin-bottom:24px;}
 .ss-sidebar-brand h2{margin:14px 0 6px;}
-.ss-sidebar-brand p{margin:0;color:#E8E0D2!important;line-height:1.45;font-weight:600;font-size:20px!important;}
+.ss-sidebar-brand p{margin:0;color:#E8E0D2!important;line-height:1.45;font-weight:700;font-size:21px!important;}
 .ss-sidebar-note{border:2px solid rgba(244,239,230,.34);border-radius:16px;padding:16px;background:rgba(255,255,255,.07);color:var(--cream);line-height:1.5;font-size:18px;margin-top:24px;}
 .ss-sidebar-note strong{color:#fff;}
 /* Language pill */
 [data-testid="stSidebar"] [data-testid="stRadio"]>label{display:none!important;}
 [data-testid="stSidebar"] [data-testid="stRadio"]>div{display:flex!important;gap:6px;flex-wrap:nowrap;}
-[data-testid="stSidebar"] [data-testid="stRadio"] label{display:flex;align-items:center;justify-content:center;flex:1;padding:10px 6px;border:2px solid rgba(244,239,230,.45);border-radius:999px;cursor:pointer;margin:0!important;}
-[data-testid="stSidebar"] [data-testid="stRadio"] label p{font-size:18px!important;font-weight:800!important;color:var(--cream)!important;white-space:nowrap;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{display:flex;align-items:center;justify-content:center;flex:1;min-height:52px;padding:12px 6px;border:2px solid rgba(244,239,230,.45);border-radius:999px;cursor:pointer;margin:0!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label p{font-size:20px!important;font-weight:800!important;color:var(--cream)!important;white-space:nowrap;}
 [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked){background:var(--cream);border-color:var(--cream);}
 [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) p{color:var(--primary)!important;}
-[data-testid="stSidebar"] [data-testid="stRadio"] label>div:first-child{display:none!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label>div:first-child,[data-testid="stSidebar"] [data-testid="stRadio"] label>span:first-child{display:none!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] input{position:absolute!important;opacity:0!important;width:0!important;height:0!important;}
 /* Sidebar nav buttons */
-[data-testid="stSidebar"] .stButton>button{width:100%;justify-content:flex-start;text-align:left;background:transparent!important;color:var(--cream)!important;border:2px solid transparent!important;min-height:60px;font-size:21px!important;padding:12px 16px!important;margin:4px 0;}
+[data-testid="stSidebar"] .stButton>button{width:100%;justify-content:flex-start!important;text-align:left!important;background:transparent!important;color:var(--cream)!important;border:2px solid transparent!important;min-height:60px;font-size:21px!important;padding:12px 16px!important;margin:4px 0;}
 [data-testid="stSidebar"] .stButton>button:hover{background:rgba(255,255,255,.10)!important;border-color:rgba(244,239,230,.4)!important;color:#fff!important;}
-[data-testid="stSidebar"] [class*="st-key-nav_"][class*="_active"] button{background:var(--cream)!important;color:var(--primary)!important;border-color:var(--cream)!important;}
-[data-testid="stSidebar"] [class*="st-key-nav_"][class*="_active"] button p{color:var(--primary)!important;}
+[data-testid="stSidebar"] [class*="st-key-nav_"][class*="_active"] button{background:rgba(255,255,255,.20)!important;color:#fff!important;border-color:rgba(244,239,230,.75)!important;border-left:8px solid var(--accent)!important;}
+[data-testid="stSidebar"] .stButton>button>div{justify-content:flex-start!important;text-align:left!important;width:100%;}
+[data-testid="stSidebar"] .stButton>button p{text-align:left!important;color:var(--cream)!important;font-size:21px!important;}
+[data-testid="stSidebar"] [class*="st-key-nav_"][class*="_active"] button p{color:#fff!important;}
 
 /* Buttons and inputs: projector size. */
-.stButton>button,.stDownloadButton>button,.stLinkButton>a{min-height:60px;border-radius:12px!important;border:2px solid var(--primary)!important;background:var(--card)!important;color:var(--primary)!important;font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-weight:800!important;font-size:20px!important;line-height:1.3!important;padding:14px 22px!important;white-space:normal!important;box-shadow:0 3px 10px rgba(20,33,61,.08)!important;}
-.stButton>button p,.stDownloadButton>button p,.stLinkButton>a p{color:inherit!important;font-weight:800!important;font-size:20px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;}
+.stButton>button,.stDownloadButton>button,.stLinkButton>a{min-height:60px;border-radius:12px!important;border:2px solid var(--primary)!important;background:var(--card)!important;color:var(--primary)!important;font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-weight:800!important;font-size:21px!important;line-height:1.3!important;padding:14px 22px!important;white-space:normal!important;box-shadow:0 3px 10px rgba(20,33,61,.08)!important;}
+.stButton>button p,.stDownloadButton>button p,.stLinkButton>a p{color:inherit!important;font-weight:800!important;font-size:21px!important;line-height:1.3!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;}
 .stButton>button:hover,.stDownloadButton>button:hover,.stLinkButton>a:hover{background:#EEF0F7!important;border-color:var(--primary-hover)!important;color:var(--primary-hover)!important;}
-.stButton>button[kind="primary"],.stButton>button[data-testid="stBaseButton-primary"],.stFormSubmitButton>button[kind="primaryFormSubmit"],button[data-testid="stBaseButton-primaryFormSubmit"]{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;font-size:21px!important;box-shadow:0 10px 24px rgba(181,23,107,.22)!important;}
+.stButton>button[kind="primary"],.stButton>button[data-testid="stBaseButton-primary"],.stFormSubmitButton>button[kind="primaryFormSubmit"],button[data-testid="stBaseButton-primaryFormSubmit"]{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;font-size:22px!important;min-height:64px!important;box-shadow:0 10px 24px rgba(181,23,107,.22)!important;}
 .stButton>button[kind="primary"]:hover,.stButton>button[data-testid="stBaseButton-primary"]:hover,button[data-testid="stBaseButton-primaryFormSubmit"]:hover{background:#9A1259!important;border-color:#9A1259!important;color:#fff!important;}
 .stButton>button[kind="primary"] p,.stFormSubmitButton>button[kind="primaryFormSubmit"] p,button[data-testid="stBaseButton-primaryFormSubmit"] p,button[data-testid="stBaseButton-primary"] p{color:#fff!important;}
 .stTextArea textarea,.stTextInput input,.stSelectbox div[data-baseweb="select"]>div,.stDateInput input{background:var(--card)!important;color:var(--text)!important;border:2px solid var(--border)!important;border-radius:16px!important;font-size:22px!important;line-height:1.55!important;}
-.stTextArea textarea{padding:20px!important;min-height:150px;}
+.stTextArea textarea{padding:22px!important;min-height:190px!important;font-size:22px!important;}
 .stTextInput input{padding:14px 18px!important;min-height:60px;height:60px;}
 .stTextInput>div,.stTextInput>div>div,.stTextInput .react-aria-TextField,.stTextInput .react-aria-TextField>div,.stTextInput div[data-baseweb="input"]{min-height:60px!important;height:60px!important;border-radius:16px;}
-.stTextArea textarea::placeholder,.stTextInput input::placeholder{color:var(--text-mid)!important;opacity:1;}
+.stTextArea textarea::placeholder,.stTextInput input::placeholder{color:#3F4A6B!important;opacity:1!important;font-size:21px!important;}
 .stTextArea textarea:focus,.stTextInput input:focus{border-color:var(--primary)!important;box-shadow:0 0 0 4px rgba(27,42,92,.16)!important;}
 [data-testid="stForm"]{border:0;background:transparent;padding:0;}
 [data-testid="stChatMessage"]{background:var(--card);border:2px solid var(--border);border-radius:18px;padding:10px 18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(20,33,61,.06);}
@@ -111,16 +117,17 @@ hr{border-color:var(--border)!important;border-width:2px!important;}
 [data-testid="stProgress"]>div>div>div{background:var(--primary)!important;}
 [data-testid="stExpander"]{background:var(--card);border:2px solid var(--border);border-radius:16px;margin-bottom:16px;}
 [data-testid="stExpander"] summary p{font-size:21px!important;font-weight:800!important;color:var(--text)!important;}
-.stCheckbox label p{font-size:20px!important;}
-[data-testid="stRadio"] label p{font-size:20px!important;}
+.stCheckbox label p{font-size:21px!important;line-height:1.45!important;}
+[data-testid="stRadio"] label p{font-size:21px!important;line-height:1.4!important;}
+[data-testid="stRadio"] label{min-height:52px;}
 
 /* Hero: solid navy block, cream text, subtle magenta glow in one corner. */
 .ss-hero{position:relative;overflow:hidden;border-radius:24px;padding:clamp(28px,3.4vw,44px);background:radial-gradient(520px 320px at 98% -30%,rgba(181,23,107,.42),transparent 64%),var(--primary);margin:0 0 32px;box-shadow:0 18px 40px rgba(20,33,61,.20);}
 .ss-hero h1{margin:0 0 12px;color:var(--cream)!important;}
 .ss-hero .ss-sub{color:#EDE6D8;font-size:clamp(22px,2vw,27px);line-height:1.5;max-width:58rem;font-weight:600;}
-.ss-hero .ss-stop-label{color:#D9D2C2;}
-.ss-hero .ss-stop.active .ss-stop-label{color:#fff;}
-.ss-hero .ss-stop.done .ss-stop-label{color:#EDE6D8;}
+.ss-hero .ss-stop-label{color:rgba(244,239,230,.78);font-size:20px;}
+.ss-hero .ss-stop.active .ss-stop-label{color:#FF9CCB;}
+.ss-hero .ss-stop.done .ss-stop-label{color:rgba(244,239,230,.92);}
 .ss-hero .ss-dot{border-color:rgba(244,239,230,.55);background:transparent;}
 .ss-hero .ss-stop.done .ss-dot{background:var(--cream);border-color:var(--cream);}
 .ss-hero .ss-stop.active .ss-dot{background:var(--accent);border-color:#fff;box-shadow:0 0 0 8px rgba(181,23,107,.38);}
@@ -154,7 +161,7 @@ hr{border-color:var(--border)!important;border-width:2px!important;}
 .ss-dot{width:26px;height:26px;border-radius:50%;border:4px solid var(--border);background:#fff;}
 .ss-stop.done .ss-dot{background:var(--primary);border-color:var(--primary);}
 .ss-stop.active .ss-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 8px rgba(181,23,107,.20);}
-.ss-stop-label{font-size:19px;font-weight:800;color:var(--text-mid);line-height:1.35;}
+.ss-stop-label{font-size:20px;font-weight:800;color:var(--text-mid);line-height:1.35;}
 .ss-stop.active .ss-stop-label{color:var(--accent);}
 .ss-stop.done .ss-stop-label{color:var(--primary);}
 .ss-rail{flex:1;height:5px;background:var(--border);border-radius:3px;min-width:2.4rem;margin-bottom:2rem;}
@@ -198,7 +205,7 @@ def _build_css() -> str:
 
 
 def inject_theme() -> None:
-    """Apply the v8 navy-on-cream theme. Call once near the top."""
+    """Apply the v9 frozen navy-on-cream theme. Call once near the top."""
     st.markdown(f"<style>{_build_css()}</style>", unsafe_allow_html=True)
 
 
@@ -339,7 +346,7 @@ def paper_html(text: str, urdu: bool = False) -> str:
 def category_picker(
     categories: Mapping[str, tuple[str, str]],
 ) -> str | None:
-    """Legacy helper; v8 home uses a supported-categories line instead."""
+    """Legacy helper; v9 home renders category cards in app.py instead."""
     clicked: str | None = None
     columns = st.columns(len(categories))
     for column, (key, (label, description)) in zip(columns, categories.items()):
