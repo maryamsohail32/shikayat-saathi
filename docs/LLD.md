@@ -226,3 +226,197 @@ Palette replaced across theme, diagram, pipeline, mode badge and `.streamlit/con
 Typography is one UI family, Plus Jakarta Sans, at projector sizes: body 22px, buttons/chips 20px, captions minimum 18px, section headings 34-40px, hero 56-64px, button height about 60px. Urdu UI uses Noto Naskh Arabic; Urdu letter uses Gulzar/Noto Nastaliq at 30px with line-height 2.2 RTL. Fonts load from Google Fonts with system fallbacks, so open once online before an offline demo.
 
 Home first screen is reduced to mode/PII badges, small Help button, compact navy hero, large complaint box with placeholder, one magenta “Shikayat tayyar karo” CTA, secondary outline Demo, supported-categories line and one even example row. Sidebar contains only four navigation buttons, a small RU/EN/Urdu language pill, mode badge and disclaimer; active navigation is correct and Guide highlights no menu item. Guide is a wide chat with greeting bubble, equal-height quick replies, large input and Ask button in one row, consistent language, masking and legal disclaimer. Pipeline rows are large with navy ticks and one magenta active step; letter paper, escalation ladder, Agent Trace conditional cards, evaluation metrics and How It Works diagram use the same tokens. Copy never claims the app sends or submits a complaint; verified-source claims appear only where the KB has `verified_on`, and ecommerce guidance stays labelled unverified where applicable.
+
+## v9 changes (11 Dec 2026): FINAL UI FREEZE
+
+UI design is now frozen; after v9 only bug fixes, no new design ideas.
+Cream/navy/magenta palette is unchanged. Projector sizes actually render
+large (verified by computed-style screenshot QA at 1536x864 and a 125%
+zoom equivalent): body 22px, complaint label 27px, hero title 64px,
+section headings 34-40px, buttons/chips 20-22px, captions at least 18px,
+magenta CTA 22px text at 64px height, complaint textbox 190px tall with
+22px text and a readable `#3F4A6B` placeholder/privacy line.
+
+Home order is fixed: navy hero, large complaint textbox, magenta
+"Shikayat tayyar karo" CTA + Demo, polite/firm segmented pill buttons
+(56px), heading "Aap in masalon par shikayat likh sakte hain", five white
+category cards below the textbox (2px navy border, navy line SVG icons,
+28px names, 20px examples, Company/Operator/Bank/Seller to regulator path
+lines; clicking fills the textbox with that category example; selected
+card gets the one magenta border), example chips, then the 5-step strip
+(Shikayat likhein, Agents samjhein, Sawal ka jawab, Letter tayyar,
+Escalation plan) as footer. No gradient cards. Sidebar menu items are all
+left-aligned in one button style with a lighter active highlight, the
+duplicate LLM badge was removed from the sidebar (one visible badge stays
+on the home top row), language buttons are at least 48px, and the
+disclaimer also appears as a small line in the main footer. Hero rail
+active label is magenta-pink; inactive labels stay cream at 78% opacity.
+
+Graph wording is consistent everywhere: **9 working nodes + 1 terminal
+`refer_out` node**. The Clarifier edge is `clarifier -> intake`: the
+user's answer is appended to the clarification answers and Intake/Triage
+re-extract facts. Escalation level means **the next step to take**:
+Level 1 helpline/support, Level 2 formal written company complaint,
+Level 3 regulator/consumer body. Verified-source claims appear only
+where the KB entry has `source_url` and `verified_on`; ecommerce
+Level 1-2 remain labelled unverified guidance. `docs/Testing_Plan.md`
+was added and `docs/LLD.md` completed against the actual code.
+
+
+## v9 LLD completion: module table with errors
+
+Graph shape, stated the same in every document: **9 working nodes**
+(`safety_router`, `intake`, `triage`, `completeness_check`, `clarifier`,
+`authority_router`, `drafter`, `critic`, `action_planner`) **+ 1 terminal
+`refer_out` node**. Wiring lives in `core/graph.py: build_graph()` with a
+`MemorySaver` checkpointer by default, which is what makes the Clarifier
+`interrupt()` pause/resume possible per `thread_id`.
+
+| File | Function | Input | Output | Errors / failure behaviour |
+|---|---|---|---|---|
+| `core/nodes.py` | `safety_router(state)` | `raw_text` | `in_scope`, `refer_out_reason`, trace | Threat language, known out-of-scope topics, or no category signal return `in_scope=False`; never raises on odd text |
+| `core/nodes.py` | `refer_out(state)` | `refer_out_reason` | trace only, then END | Terminal; no letter is produced |
+| `core/nodes.py` | `intake(state)` | `raw_text` + `clarification_answers` | `facts`, `fact_sources`, `completeness`, `language`, trace | Regex extraction simply leaves fields absent when not found; missing fields are handled downstream, not by exception |
+| `core/nodes.py` | `triage(state)` | text + facts | `category`, `confidence`, `severity`, `severity_reason`, updated `facts`/`fact_sources`/`completeness`, trace | No keyword winner keeps an earlier category or defaults to electricity; confidence is winning score / total score, a heuristic, not a calibrated probability |
+| `core/nodes.py` | `completeness_check(state)` | `category`, `facts` | `missing_fields`, `completeness`, trace | Delegates to `core/rules.py: missing_fields()`; required fields are company, when_started, prior_attempt_known for every category |
+| `core/nodes.py` | `clarifier(state)` | `missing_fields` | `interrupt({question, missing_fields})`; on resume `clarification_rounds+1`, `clarification_answers`, `pending_question`, trace | Pauses the graph; a useless answer still increments the round counter so the loop always terminates |
+| `core/nodes.py` | `authority_router(state)` | `category`, facts prior attempt/kind, unresolved signals | `prior_attempt`, `escalation_level`, `authority`, `authority_reason`, `escalation_ladder`, trace | KB lookup via `core/kb.py`; ecommerce Level 1-2 entries carry `source_url: null` and are labelled unverified guidance in the UI |
+| `core/nodes.py` | `drafter(state)` | facts, authority, tone, critic issues | `draft`, `draft_urdu`, `draft_method`, `llm_mode`, `llm_fallback_reason`, `pii_masked_count`, `pii_missing_tokens`, `draft_versions`, `summary_roman_urdu`, trace | Template letter is always built first; LLM polish failure keeps the template and records `no_key` / `api_error` / `empty_response` |
+| `core/nodes.py` | `critic(state)` | `draft`, facts | `critic_passed`, `critic_issues`, `critic_history`, `revision_count`, `needs_review`, trace | Deterministic checks only (below); at the revision limit it sets `needs_review=True` instead of looping forever |
+| `core/nodes.py` | `action_planner(state)` | category, level, authority, ladder | `action_plan`, `evidence_checklist`, `followup_dates`, trace | Follow-up dates are personal reminders (Day 7 / Day 15), never presented as official deadlines |
+| `core/rules.py` | `decide_level(prior_kind, unresolved, explicit_level)` | prior attempt kind | Level 1, 2 or 3 | Capped at 3; level means the next step to take, not what already happened |
+| `core/rules.py` | `route_after_safety` / `route_after_completeness` / `route_after_critic` | state | next node name | Pure functions, unit-tested without LangGraph |
+| `core/rules.py` | `critic_issues(letter, facts, allowed_extra)` | letter + facts | issue list, empty means pass | See critic checks and limits below |
+| `core/llm.py` | `polish_letter_detailed(letter, facts)` | template letter + facts | `{text, masked_count, missing_tokens, error}` | Single Groq attempt, 20s timeout, no retry loop; any exception returns `text=None, error="api_error"` and the exception text is never surfaced |
+| `core/llm.py` | `guide_answer_llm(question, language)` | guide question | answer text or `None` | PII-masked before the call; `None` on no key/failure so the deterministic guide answers instead |
+| `core/privacy.py` | `mask_pii(text)` / `unmask(text, mapping)` | raw text | masked text + in-memory mapping / restored text + dropped placeholder names | CNIC, phone, Luhn-valid card, IBAN and email become `[[TYPE_n]]` placeholders; OTP/PIN/CVV/password values are removed permanently |
+| `core/kb.py` | `authority_for(category, level)`, `ladder_for(category)` | category, level | KB entry / 3-entry ladder | Reads `data/authorities.json` (kb_version 2.0, 5 categories x 3 levels) |
+| `core/db.py` | `save_case`, `list_cases`, `get_case`, `escalate_case`, `update_status` | final state / case id | case id / rows | SQLite, schema created idempotently; saved `raw_text` is PII-masked, the mapping is never persisted |
+| `core/guide.py` | `answer_guide_smart(question, language)` | free-text question | guide answer | Deterministic intents first; unmatched questions use PII-masked Groq help when a key exists, else a helpful bounded fallback. Never invents authority contacts or legal advice |
+| `core/presentation.py` | `regenerate_case`, `build_ics`, `build_printable_html`, `whatsapp_share_url`, `mermaid_diagram` | result state | regenerated result / exports | Fact edits regenerate authority, letter, critic and plan without re-running the whole graph |
+| `core/evaluation.py`, `eval/` | `run_evaluation()`, hard-eval adapter/baseline | labeled cases | metrics, confusion matrix, failures | Self-authored sets; results are a sanity/regression check, not an independent benchmark |
+
+## v9 state schema: who writes which keys
+
+`ComplaintState` is a `TypedDict` in `core/state.py`. `trace` uses an
+`operator.add` reducer so every node appends its own entry
+(`node`, `input_summary`, `decision`, `output_summary`, `edge`,
+`latency_ms`) instead of overwriting.
+
+| Node | State keys written |
+|---|---|
+| input (`initial_state`) | `case_id`, `raw_text`, `language`, `tone`, plus defaults for every other key |
+| `safety_router` | `in_scope`, `refer_out_reason`, `trace` |
+| `refer_out` | `trace` |
+| `intake` | `facts`, `fact_sources`, `completeness`, `language`, `trace` |
+| `triage` | `category`, `confidence`, `severity`, `severity_reason`, `facts` (company hint), `fact_sources`, `completeness`, `trace` |
+| `completeness_check` | `missing_fields`, `completeness`, `trace` |
+| `clarifier` | `clarification_rounds`, `clarification_answers`, `pending_question`, `trace` |
+| `authority_router` | `prior_attempt`, `escalation_level`, `authority`, `authority_reason`, `escalation_ladder`, `trace` |
+| `drafter` | `draft`, `draft_urdu`, `draft_method`, `llm_mode`, `llm_fallback_reason`, `pii_masked_count`, `pii_missing_tokens`, `draft_versions`, `summary_roman_urdu`, `trace` |
+| `critic` | `critic_passed`, `critic_issues`, `critic_history`, `revision_count`, `needs_review`, `trace` |
+| `action_planner` | `action_plan`, `evidence_checklist`, `followup_dates`, `trace` |
+
+Facts inside `facts`: `issue_summary`, `amount_pkr`, `units`,
+`when_started`, `reference_number`, `account_ref_masked` (last 4 digits
+only), `prior_attempt_known`, `prior_attempt`, `prior_kind`
+(`informal` / `formal` / `None`), and `company` (Intake preserves an
+edited company; Triage fills it from company hints).
+
+## v9 routing functions (actual names in `core/rules.py`)
+
+- `route_after_safety(state)` returns `"intake"` when `in_scope` is true,
+  else `"refer_out"`. Graph aliases it as `_after_safety`.
+- `route_after_completeness(state)` returns `"authority_router"` when
+  `missing_fields` is empty **or** `clarification_rounds >= 2`
+  (`MAX_CLARIFICATION_ROUNDS`), else `"clarifier"`.
+- The Clarifier edge is `clarifier -> intake` (a plain edge, not
+  conditional): the resume answer is appended to
+  `clarification_answers`, then Intake and Triage re-extract facts from
+  raw text plus answers before Completeness Checker runs again.
+- `route_after_critic(state)` returns `"action_planner"` when
+  `critic_passed` is true **or** `revision_count >= 2`
+  (`MAX_REVISIONS`), else `"drafter"` for a revision pass.
+- `decide_level(prior_kind, unresolved, explicit_level=1)`: no prior
+  attempt means Level 1 (helpline/support next); prior informal attempt
+  unresolved means Level 2 (formal written company complaint next);
+  prior formal written complaint unresolved means Level 3
+  (regulator/consumer body next). Level is the next step to take.
+
+## v9 critic checks and their limits
+
+`core/rules.py: critic_issues()` is deterministic and checks exactly:
+subject line present; company name present when facts have one; the fact
+amount present unchanged; no ungrounded numbers (any number in the letter
+that appears in no fact and was not system-supplied, PII placeholders
+ignored); no threat language (Roman Urdu/English/Urdu-script patterns);
+and a clear request word (request/kindly/please/resolve/refund/correct or
+Urdu equivalent). Limits, honestly: it cannot judge tone quality, legal
+correctness, or whether the issue summary itself is accurate; a letter
+can pass the critic and still need human review, which is why the UI
+shows the critic badge and a review warning at the revision limit.
+
+## v9 LLM wrapper: output, retry, fallback
+
+There is no structured-output mode and no retry loop, by design for
+predictability. `polish_letter_detailed()` builds the deterministic
+template first, masks PII, then makes one Groq chat completion
+(default model `llama-3.3-70b-versatile`, `GROQ_MODEL` overrides,
+temperature 0.2, 20s timeout) asking for clarity/politeness only with
+facts and `[[PLACEHOLDER]]` tokens kept exact. Responses of 100
+characters or less are rejected as `empty_response`. Any exception
+returns `api_error`; no key returns `no_key`. In every failure case the
+template letter is kept and the UI badge says fallback template mode
+with the reason. The critic still checks whichever letter survives.
+
+## v9 PII masking flow
+
+Mask, then call, then unmask, all inside one function call:
+`mask_pii(letter)` and `mask_pii(json.dumps(facts))` replace CNIC,
+phone, Luhn-valid card, IBAN and email with `[[TYPE_n]]` placeholders
+and permanently remove OTP/PIN/CVV/password values. Only masked text
+leaves the machine. The mapping exists only in local memory for that
+call; it is never written to state, database, logs, or the LangGraph
+checkpointer. After the response, `unmask()` restores placeholders and
+reports any placeholder names the LLM dropped (`pii_missing_tokens`),
+which the UI warns about. Only the masked count reaches state/UI.
+The Saathi Guide LLM path masks the question the same way.
+
+## v9 sequence paths
+
+Happy path: `safety_router -> intake -> triage -> completeness_check
+-> authority_router -> drafter -> critic (pass) -> action_planner ->
+END`, streamed to the UI with `stream_mode="updates"` so the live
+pipeline shows each node and its result chip as it completes.
+
+Clarify path: `completeness_check` finds missing fields,
+`route_after_completeness` sends the graph to `clarifier`, which calls
+`interrupt()`; the UI shows the question with quick replies, the user
+answers, the UI resumes with `Command(resume=answer)` on the same
+`thread_id`, and `clarifier -> intake` loops back for re-extraction.
+Maximum 2 rounds; after that the graph proceeds with what it has.
+
+Critic revision path: `drafter -> critic` finds issues,
+`route_after_critic` returns `"drafter"`, the Drafter rebuilds the
+letter (threat phrases stripped, template regenerated) and appends a
+new `draft_versions` entry; the UI shows the v1 to v2 diff. Maximum 2
+revisions; if issues remain, `needs_review=True` and the UI warns the
+user to review before sending.
+
+Refer-out path: `safety_router -> refer_out -> END` with a plain
+reason; no letter, no fake routing.
+
+## v9 error handling table
+
+| Failure | Behaviour | User sees |
+|---|---|---|
+| No `GROQ_API_KEY` | Template letter, `llm_mode="fallback"`, reason `no_key` | "Fallback template mode" badge; app fully works |
+| Groq API error/timeout | Template letter kept, reason `api_error`, exception text never shown | Fallback badge with reason |
+| LLM returns empty/short text | Rejected as `empty_response`, template kept | Fallback badge with reason |
+| LLM drops a PII placeholder | `pii_missing_tokens` recorded | Warning to re-add own details before sending |
+| Vague/gibberish complaint | Safety Router refer-out, no category signal | Plain explanation, ask for category detail |
+| Threat language | Safety Router refer-out | Safety explanation; no letter |
+| Missing info after 2 clarifier rounds | Graph proceeds with available facts | Completeness meter shows missing fields |
+| Critic issues after 2 revisions | `needs_review=True` | Review warning with the issue list |
+| Ecommerce authority | Level 1-2 unverified guidance, Level 3 provincial body | "Unverified guidance" label; confirm province/seller channel |
+| Database | Idempotent schema creation, per-operation connections | Cases persist in My Cases; saved text is PII-masked |

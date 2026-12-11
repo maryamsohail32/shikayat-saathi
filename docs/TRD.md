@@ -4,7 +4,7 @@ Author: Maryam Sohail Ahmed | Version: 1.0 (MVP)
 
 ## 1. Architecture summary
 
-Streamlit UI -> LangGraph workflow (9 nodes, shared typed state) ->
+Streamlit UI -> LangGraph workflow (9 working nodes + 1 terminal `refer_out` node, shared typed state) ->
 tools (authority KB JSON, optional Groq LLM, report builder) ->
 SQLite persistence. Detail `HLD.md` aur `LLD.md` mein hai.
 
@@ -240,3 +240,39 @@ Palette replaced across theme, diagram, pipeline, mode badge and `.streamlit/con
 Typography is one UI family, Plus Jakarta Sans, at projector sizes: body 22px, buttons/chips 20px, captions minimum 18px, section headings 34-40px, hero 56-64px, button height about 60px. Urdu UI uses Noto Naskh Arabic; Urdu letter uses Gulzar/Noto Nastaliq at 30px with line-height 2.2 RTL. Fonts load from Google Fonts with system fallbacks, so open once online before an offline demo.
 
 Home first screen is reduced to mode/PII badges, small Help button, compact navy hero, large complaint box with placeholder, one magenta “Shikayat tayyar karo” CTA, secondary outline Demo, supported-categories line and one even example row. Sidebar contains only four navigation buttons, a small RU/EN/Urdu language pill, mode badge and disclaimer; active navigation is correct and Guide highlights no menu item. Guide is a wide chat with greeting bubble, equal-height quick replies, large input and Ask button in one row, consistent language, masking and legal disclaimer. Pipeline rows are large with navy ticks and one magenta active step; letter paper, escalation ladder, Agent Trace conditional cards, evaluation metrics and How It Works diagram use the same tokens. Copy never claims the app sends or submits a complaint; verified-source claims appear only where the KB has `verified_on`, and ecommerce guidance stays labelled unverified where applicable.
+
+## v9 changes (11 Dec 2026): FINAL UI FREEZE
+
+UI design is now frozen; after v9 only bug fixes, no new design ideas.
+Cream/navy/magenta palette is unchanged. Projector sizes actually render
+large (verified by computed-style screenshot QA at 1536x864 and a 125%
+zoom equivalent): body 22px, complaint label 27px, hero title 64px,
+section headings 34-40px, buttons/chips 20-22px, captions at least 18px,
+magenta CTA 22px text at 64px height, complaint textbox 190px tall with
+22px text and a readable `#3F4A6B` placeholder/privacy line.
+
+Home order is fixed: navy hero, large complaint textbox, magenta
+"Shikayat tayyar karo" CTA + Demo, polite/firm segmented pill buttons
+(56px), heading "Aap in masalon par shikayat likh sakte hain", five white
+category cards below the textbox (2px navy border, navy line SVG icons,
+28px names, 20px examples, Company/Operator/Bank/Seller to regulator path
+lines; clicking fills the textbox with that category example; selected
+card gets the one magenta border), example chips, then the 5-step strip
+(Shikayat likhein, Agents samjhein, Sawal ka jawab, Letter tayyar,
+Escalation plan) as footer. No gradient cards. Sidebar menu items are all
+left-aligned in one button style with a lighter active highlight, the
+duplicate LLM badge was removed from the sidebar (one visible badge stays
+on the home top row), language buttons are at least 48px, and the
+disclaimer also appears as a small line in the main footer. Hero rail
+active label is magenta-pink; inactive labels stay cream at 78% opacity.
+
+Graph wording is consistent everywhere: **9 working nodes + 1 terminal
+`refer_out` node**. The Clarifier edge is `clarifier -> intake`: the
+user's answer is appended to the clarification answers and Intake/Triage
+re-extract facts. Escalation level means **the next step to take**:
+Level 1 helpline/support, Level 2 formal written company complaint,
+Level 3 regulator/consumer body. Verified-source claims appear only
+where the KB entry has `source_url` and `verified_on`; ecommerce
+Level 1-2 remain labelled unverified guidance. `docs/Testing_Plan.md`
+was added and `docs/LLD.md` completed against the actual code.
+
