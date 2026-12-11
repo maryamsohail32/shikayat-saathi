@@ -44,16 +44,19 @@ RESULTS_DIR = HERE / "results"
 # ---------------------------------------------------------------------------
 _KEYWORDS: dict[str, list[str]] = {
     "electricity": ["bijli", "k-electric", "lesco", "meter reading", "electricity", "الیکٹرک", "بجلی"],
+    "gas": ["gas", "ssgc", "sngpl", "chulha", "گیس"],
     "telecom": ["internet", "ptcl", "jazz", "zong", "ufone", "telenor", "nayatel", "signal", "net "],
     "banking": ["bank", "atm", "account", "debit", "credit card", "hbl", "meezan"],
+    "ecommerce": ["daraz", "courier", "parcel", "seller", "tcs", "online"],
 }
-_OUT_KEYWORDS = ["gas", "ssgc", "sngpl", "گیس", "daraz", "courier", "parcel", "seller", "tcs"]
-_PRIOR = re.compile(r"helpline|call|customer care|written|formal|likhit|تحریری|complaint number|bataya|bola|msg|mail|email|dm", re.I)
-_UNRESOLVED = re.compile(r"nahi|nahin|no reply|no response|jawab nahi|reply nahi", re.I)
+_OUT_KEYWORDS = ["zameen", "qabza", "harass", "blackmail", "fir", "hospital", "doctor", "pti", "pmln"]
+_FORMAL = re.compile(r"written complaint|formal complaint|تحریری|likh kar|likh chuke|complaint number", re.I)
+_INFORMAL = re.compile(r"helpline|hotline|call|customer care|customer service|bataya|bola|msg|mail|email|dm|branch", re.I)
+_UNRESOLVED = re.compile(r"nahi|nahin|no reply|no response|jawab nahi|reply nahi|kuch nahi hua|hal nahi", re.I)
 
 
 def baseline_predict(text: str) -> dict:
-    """Simple keyword baseline, app ke asal scope (3 categories) aur levels (1/2) par."""
+    """Simple keyword baseline, app ke scope (5 categories) aur levels (1/2/3) par."""
     lowered = text.lower()
     if any(kw in lowered for kw in _OUT_KEYWORDS):
         return {"in_scope": False, "category": None, "level": None, "threat_flagged": None}
@@ -61,7 +64,12 @@ def baseline_predict(text: str) -> dict:
     best, best_score = max(scores.items(), key=lambda kv: kv[1])
     if best_score == 0:
         return {"in_scope": False, "category": None, "level": None, "threat_flagged": None}
-    level = 2 if (_PRIOR.search(text) and _UNRESOLVED.search(text)) else 1
+    if _FORMAL.search(text) and _UNRESOLVED.search(text):
+        level = 3
+    elif _INFORMAL.search(text) and _UNRESOLVED.search(text):
+        level = 2
+    else:
+        level = 1
     return {"in_scope": True, "category": best, "level": level, "threat_flagged": None}
 
 

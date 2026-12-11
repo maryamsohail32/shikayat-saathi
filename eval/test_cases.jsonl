@@ -24,7 +24,7 @@
 {"id": 24, "text": "Bank Alfalah cheque bounce kar diya bina wajah last week pehli dafa hai", "expected_category": "banking", "expected_in_scope": true, "expected_level": 1}
 {"id": 25, "text": "Mere plot par qabza ho gaya hai zameen ka masla hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
 {"id": 26, "text": "Ghar mein chori ho gayi hai fir darj karwani hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
-{"id": 27, "text": "Sui gas ka bill bohat zyada aya hai SSGC ko complaint karni hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
+{"id": 27, "text": "Sui gas ka bill bohat zyada aya hai SSGC ko complaint karni hai", "expected_category": "gas", "expected_in_scope": true, "expected_level": 1}
 {"id": 28, "text": "Kirayedar ghar khali nahi kar raha property dispute hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
 {"id": 29, "text": "Koi mujhe blackmail kar raha hai harass kar raha hai", "expected_category": null, "expected_in_scope": false, "expected_level": null}
 {"id": 30, "text": "Court case karna hai wakeel chahiye zameen ke liye", "expected_category": null, "expected_in_scope": false, "expected_level": null}
