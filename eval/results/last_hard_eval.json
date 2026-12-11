@@ -1,29 +1,37 @@
 {
   "label": "template",
-  "timestamp": "20261211_092741",
+  "timestamp": "20261211_093238",
   "git_commit": "unknown",
   "cases_file": "hard_cases.jsonl",
   "n_cases": 40,
   "scope": {
-    "tp": 17,
+    "tp": 28,
     "fp": 0,
     "fn": 2,
-    "tn": 21,
+    "tn": 10,
     "precision": 1.0,
-    "recall": 0.8947368421052632,
-    "f1": 0.9444444444444444,
+    "recall": 0.9333333333333333,
+    "f1": 0.9655172413793104,
     "accuracy": 0.95
   },
-  "category_accuracy": 0.8421052631578947,
-  "level_accuracy": 0.8421052631578947,
+  "category_accuracy": 0.9,
+  "level_accuracy": 0.9333333333333333,
   "per_category": {
     "banking": {
       "correct": 4,
       "total": 5
     },
+    "ecommerce": {
+      "correct": 5,
+      "total": 5
+    },
     "electricity": {
       "correct": 6,
       "total": 8
+    },
+    "gas": {
+      "correct": 6,
+      "total": 6
     },
     "telecom": {
       "correct": 6,
@@ -35,17 +43,23 @@
       "banking": 4,
       "electricity": 1
     },
+    "ecommerce": {
+      "ecommerce": 5
+    },
     "electricity": {
       "electricity": 6,
       "out_of_scope": 2
+    },
+    "gas": {
+      "gas": 6
     },
     "telecom": {
       "telecom": 6
     }
   },
   "threat_recall": 1.0,
-  "latency_mean_s": 0.012113761999978578,
-  "latency_p95_s": 0.04961821200004124,
+  "latency_mean_s": 0.019127323700001853,
+  "latency_p95_s": 0.04399264000016956,
   "failures": [
     {
       "id": "H15",
@@ -76,16 +90,6 @@
       "predicted": "scope=False cat=None level=None",
       "error": "",
       "why_failed": "Text mein category ka wazeh keyword nahi; rules miss kar gaye"
-    },
-    {
-      "id": "H34",
-      "problems": "level",
-      "text": "ٹرانزیکشن فیل ہو گئی مگر بینک نے رقم کاٹ لی، برانچ والے کہتے ہیں انتظار کریں",
-      "tags": "urdu_script,no_obvious_keyword,prior_informal",
-      "expected": "scope=True cat=banking level=2",
-      "predicted": "scope=True cat=banking level=1",
-      "error": "",
-      "why_failed": "Text mein category ka wazeh keyword nahi; rules miss kar gaye; Urdu script text; keyword rules zyada tar Roman Urdu/English par hain"
     }
   ]
 }

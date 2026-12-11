@@ -1,0 +1,66 @@
+{
+  "label": "kw",
+  "timestamp": "20261211_093238",
+  "git_commit": "unknown",
+  "cases_file": "hard_cases.jsonl",
+  "n_cases": 40,
+  "scope": {
+    "tp": 26,
+    "fp": 2,
+    "fn": 4,
+    "tn": 8,
+    "precision": 0.9285714285714286,
+    "recall": 0.8666666666666667,
+    "f1": 0.896551724137931,
+    "accuracy": 0.85
+  },
+  "category_accuracy": 0.8333333333333334,
+  "level_accuracy": 0.8,
+  "per_category": {
+    "banking": {
+      "correct": 3,
+      "total": 5
+    },
+    "ecommerce": {
+      "correct": 5,
+      "total": 5
+    },
+    "electricity": {
+      "correct": 7,
+      "total": 8
+    },
+    "gas": {
+      "correct": 5,
+      "total": 6
+    },
+    "telecom": {
+      "correct": 5,
+      "total": 6
+    }
+  },
+  "confusion": {
+    "banking": {
+      "banking": 3,
+      "electricity": 1,
+      "out_of_scope": 1
+    },
+    "ecommerce": {
+      "ecommerce": 5
+    },
+    "electricity": {
+      "electricity": 7,
+      "out_of_scope": 1
+    },
+    "gas": {
+      "gas": 5,
+      "out_of_scope": 1
+    },
+    "telecom": {
+      "telecom": 5,
+      "out_of_scope": 1
+    }
+  },
+  "threat_recall": null,
+  "latency_mean_s": 3.316072498478206e-05,
+  "latency_p95_s": 6.951400018806453e-05
+}
