@@ -12,7 +12,7 @@ phir regulator.
 
 ## Scope (MVP)
 
-- Categories: **electricity, telecom/internet, banking**
+- Categories: **electricity, gas, telecom/internet, banking, online shopping/courier**
 - Input: Roman Urdu / English text
 - Output: complaint letter, Roman Urdu summary, evidence checklist,
   action plan, escalation ladder, agent trace
@@ -90,7 +90,7 @@ official website par channel aur details confirm karein.
 ## Outstanding UI/UX upgrade
 
 - Live Agent Pipeline: LangGraph `stream_mode="updates"` se har agent ka step, result chip aur latency screen par dikhta hai.
-- One-click Demo mode aur bijli/telecom/banking example buttons.
+- One-click Demo mode aur bijli/gas/telecom/banking/online-shopping example buttons.
 - Agent Trace panel: input, decision, output, conditional edge/loop highlight aur latency.
 - Why-this-authority card: reason, official source aur verified date.
 - Deterministic completeness meter: tracked fields ka count, AI confidence nahi.
@@ -148,3 +148,48 @@ app ka scope sirf bijli/telecom/banking hai, is liye un cases mein
 expected behaviour refer-out rakha gaya, aur pack ka level 3 (regulator)
 app ke level 2 par map kiya gaya. Ye adaptation har case ke
 `adaptation` field mein likhi hai.
+
+## v4 changes (11 Dec 2026): 5 categories, 3 levels, rules module
+
+Scope ab **electricity, gas, telecom/internet, banking,
+online shopping/courier** hai. Escalation levels teen hain:
+**Level 1** informal/helpline/company support, **Level 2** formal
+written company complaint, **Level 3** regulator/consumer body.
+Prior informal attempt unresolved ho to Level 2, prior formal written
+complaint unresolved ho to Level 3 select hota hai
+(`core/rules.py: decide_level`).
+
+Deterministic rules ab `core/rules.py` mein hain: required fields,
+completeness field-count, routing helpers, loop limits
+(clarify max 2, critic revisions max 2), ungrounded-number grounding,
+threat-language detection aur critic issue checks. Nodes aur graph
+routing yahi module use karte hain; `tests/test_rules.py` inhein cover
+karta hai.
+
+Authority KB ab 5 categories x 3 levels hai (`data/authorities.json`,
+kb_version 2.0). Electricity/telecom/banking ke verified entries
+official sources ke sath barqarar hain. Gas: SSGC/SNGPL helpline 1199
+official pages se, formal written company complaint, phir OGRA
+(official complaint form ke mutabiq licensee ko complaint ke 90 din
+ke andar, supporting documents ke sath). Ecommerce seller/platform
+Level 1-2 general guidance hain aur **unverified** labelled hain
+(koi ek official source sab sellers ko cover nahi karta); Level 3
+provincial Consumer Protection Council/District Consumer Court hai,
+Punjab official page example ke tor par checked hai, lekin har
+province ka body/procedure alag hai, pehle apni province confirm karein.
+
+Exports asal mein ye hain: English letter .txt, Urdu letter .txt,
+complaint pack .md, printable report .html, calendar .ics, WhatsApp
+share link. DOCX/PDF export implemented nahi hai. LLM provider Groq
+hai, default model `llama-3.3-70b-versatile` (`GROQ_MODEL` se badal
+sakta hai), sirf Drafter letter polish ke liye, PII masking ke baad;
+key na ho ya API fail ho to template fallback badge ke sath chalta hai.
+LLM live test key ke baghair nahi hua.
+
+Hard evaluation (40 self-authored cases, independent benchmark nahi),
+11 Dec 2026 template mode: scope accuracy 95.0% (P 1.00 / R 0.93),
+category 90.0%, level 93.3%, 3 failures (H15 mixed category,
+H20 threat-language design decision, H31 no-obvious-keyword).
+Keyword baseline: scope 85%, category 83.3%, level 80%, 9 failures.
+Easy 30-case self-labeled set: category 25/25, scope 30/30,
+level 25/25, sirf sanity check hai.

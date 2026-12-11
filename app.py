@@ -142,6 +142,12 @@ SAMPLES = {
     "Bank deduction (HBL)": (
         "HBL account se kal Rs 15000 kat gaye hain, koi transaction maine "
         "nahi ki. ATM bhi use nahi kiya. Pehli baar complaint kar raha hun."),
+    "Gas bill (SSGC)": (
+        "SSGC ne gas ka bill Rs 6000 bheja hai jabke hum sirf geyser use "
+        "karte hain. Helpline par call ki thi lekin jawab nahi mila."),
+    "Online order (Daraz)": (
+        "Daraz se phone order kiya tha, dabba khali aya hai, amount "
+        "Rs 45000 tha. Seller jawab nahi de raha, pehli baar complaint hai."),
 }
 CANONICAL_AGENTS = ["Safety Router", "Intake", "Triage", "Completeness Checker",
                     "Clarifier", "Authority Router", "Drafter", "Critic",
@@ -246,17 +252,17 @@ def resume_case(answer: str) -> None:
 def hero() -> None:
     show(hero_html(
         "Shikayat Saathi",
-        "Aap ki shikayat, sahi jagah, sahi tareeqay se. Bijli, internet ya "
-        "banking ki shikayat Roman Urdu mein likhein. LangGraph agents formal "
+        "Aap ki shikayat, sahi jagah, sahi tareeqay se. Bijli, gas, internet, "
+        "banking ya online shopping ki shikayat Roman Urdu mein likhein. LangGraph agents formal "
         "letter, evidence checklist aur escalation plan bana denge.",
         chips=["9 LangGraph agents", "Live agent pipeline",
                "Human-in-the-loop", "Critic-checked letter",
                "Authority source links"],
-        ladder=["Company", "Formal complaint", "Regulator / Ombudsman"],
+        ladder=["Helpline / Support", "Formal written complaint", "Regulator / Consumer body"],
         active=0,
     ))
     show(mode_badge_html(llm_available()) +
-         chip_html("Scope: Bijli, Telecom, Banking", "sky"))
+         chip_html("Scope: Bijli, Gas, Telecom, Banking, Online Shopping", "sky"))
     steps = ["Shikayat likhein", "Agents samjhein", "Sawal ka jawab",
              "Letter tayyar", "Plan"]
     parts = []
@@ -269,16 +275,20 @@ def hero() -> None:
 
 CATEGORY_SAMPLES = {
     "electricity": "Bijli bill (K-Electric)",
+    "gas": "Gas bill (SSGC)",
     "telecom": "Internet (PTCL)",
     "banking": "Bank deduction (HBL)",
+    "ecommerce": "Online order (Daraz)",
 }
 
 
 def category_cards() -> None:
     clicked = category_picker({
-        "electricity": ("⚡ Bijli", "Ghalat bill, meter reading, load shedding. Company pehle, phir NEPRA."),
-        "telecom": ("📶 Telecom / Internet", "Slow internet, balance deduction, signal masla. Operator pehle, phir PTA."),
-        "banking": ("🏦 Banking", "Amount deduction, ATM, account block. Bank pehle, phir Banking Mohtasib."),
+        "electricity": ("⚡ Bijli", "Ghalat bill, meter, load shedding. Helpline, formal complaint, phir NEPRA."),
+        "gas": ("🔥 Gas", "Ghalat bill, low pressure, meter. Helpline, formal complaint, phir OGRA."),
+        "telecom": ("📶 Telecom / Internet", "Slow internet, balance deduction, signal. Support, formal complaint, phir PTA."),
+        "banking": ("🏦 Banking", "Deduction, ATM, account block. Bank support, formal complaint, phir Banking Mohtasib."),
+        "ecommerce": ("📦 Online Shopping", "Khali parcel, refund, courier delay. Seller support, formal complaint, phir provincial consumer body."),
     })
     if clicked:
         st.session_state.complaint_text = SAMPLES[CATEGORY_SAMPLES[clicked]]
@@ -536,8 +546,9 @@ def page_new() -> None:
         st.caption("Fallback template mode: API key nahi mili, letter deterministic "
                    "template se banega. API fail ho to bhi system crash nahi karta.")
     st.markdown("**Misaal try karein**")
-    cols = st.columns(4)
-    for col, label in zip(cols, list(SAMPLES) + ["Demo mode"]):
+    labels = list(SAMPLES) + ["Demo mode"]
+    cols = [c for _ in range(2) for c in st.columns(3)][:len(labels)]
+    for col, label in zip(cols, labels):
         with col:
             if st.button(label, key=f"example_{label}"):
                 if label == "Demo mode":
@@ -636,7 +647,7 @@ def page_cases() -> None:
                            mime="text/plain")
     col1, col2 = st.columns(2)
     with col1:
-        if case["escalation_level"] < 2 and st.button("Reply nahi aya, escalate karein"):
+        if case["escalation_level"] < 3 and st.button("Reply nahi aya, escalate karein"):
             db.escalate_case(int(case_id))
             st.success("Case escalate ho gaya. Naya letter banane ke liye New Complaint "
                        "mein likhein ke company ne jawab nahi diya.")
@@ -756,12 +767,12 @@ def page_how() -> None:
     st.write("Shikayat Saathi ek LangGraph multi-agent workflow hai. Har agent ka ek "
              "clear kaam hai aur sab shared typed state par kaam karte hain.")
     agents = [
-        ("Safety Router", "Scope check: bijli, telecom/internet, banking. Bahar ho to refer out."),
+        ("Safety Router", "Scope check: bijli, gas, telecom/internet, banking, online shopping/courier. Bahar ho to refer out."),
         ("Intake", "Text se amount, date, reference aur prior complaint facts nikalta hai."),
         ("Triage", "Category, company aur severity decide karta hai."),
         ("Completeness Checker", "Missing info check karta hai. Ye conditional edge hai."),
         ("Clarifier", "Graph pause karke user se sawal poochta hai. Human-in-the-loop loop, max 2 rounds."),
-        ("Authority Router", "Company level ya regulator level select karta hai, wajah ke sath."),
+        ("Authority Router", "Level 1 support, Level 2 formal written, ya Level 3 regulator/consumer body select karta hai, wajah ke sath."),
         ("Drafter", "Template letter likhta hai; Groq key ho to PII mask karke LLM polish karta hai."),
         ("Critic", "Rule-based check: invented amount, missing company, threat language, clear request. Issue ho to revision loop."),
         ("Action Planner", "Evidence checklist, action plan aur follow-up reminders banata hai."),
@@ -788,7 +799,7 @@ def page_how() -> None:
         "Authority data kahan se aya?":
             "data/authorities.json mein official source_url aur verified_on date hai. Details badal sakti hain, is liye bhejne se pehle official site check karna hai.",
         "Sab se bari limitation kya hai?":
-            "Rules unusual Roman Urdu spellings miss kar sakte hain, evaluation set sirf 30 self-labeled cases hai, aur Urdu letter template-based hai.",
+            "Rules unusual Roman Urdu spellings miss kar sakte hain, hard evaluation self-authored hai, ecommerce authority provincial hai, aur Urdu letter template-based hai.",
     }
     for question, answer in qa.items():
         with st.expander(question):
