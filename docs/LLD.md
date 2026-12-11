@@ -1,9 +1,9 @@
 # Low-Level Design: Shikayat Saathi
 
 
-![Shikayat Saathi Low-Level Design diagram](diagrams/lld-diagram.png)
+![Shikayat Saathi Low-Level Design diagram](diagrams/lld-agent-diagram.png)
 
-*Class presentation LLD: UI/input modules, shared ComplaintState, core modules, and LangGraph conditional-edge flow. Animated version: [animated-hld-lld.html](diagrams/animated-hld-lld.html). Vector version: [lld-diagram.svg](diagrams/lld-diagram.svg).*
+*Class presentation LLD (har module ke bracket explanation ke sath): [lld-agent-diagram.html](diagrams/lld-agent-diagram.html). Animated version: [animated-hld-lld.html](diagrams/animated-hld-lld.html). Vector version: [lld-diagram.svg](diagrams/lld-diagram.svg).*
 
 ```mermaid
 flowchart LR
@@ -486,3 +486,7 @@ UI state: `input_mode` defaults to `write`. `render_input_toggle()` in `app.py` 
 ## v16 visual diagrams (11 Dec 2026)
 
 Polished projector-readable LLD image and animated HTML were added under `docs/diagrams/`. The diagram shows `app.py`, `core/voice.py`, `core/guide.py`, shared `ComplaintState`, trace reducer, `core/graph.py`, `core/nodes.py`, `core/rules.py`, `core/privacy.py`, `core/llm.py`, `core/source_finder.py`, `core/kb.py` and `core/db.py`, followed by the LangGraph flow with Safety, Clarifier and Critic conditional edges/loops.
+
+## v17 changes (11 Dec 2026)
+
+- Module-based LLD diagram: UI/Input, LangGraph Core aur Support Modules, har module ke neeche bracket explanation aur routing functions. Cream/navy/magenta design.

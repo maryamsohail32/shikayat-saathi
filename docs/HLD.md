@@ -1,9 +1,9 @@
 # High-Level Design: Shikayat Saathi
 
 
-![Shikayat Saathi High-Level Design diagram](diagrams/hld-diagram.png)
+![Shikayat Saathi High-Level Design diagram](diagrams/hld-agent-diagram.png)
 
-*Class presentation HLD: user text/voice input, Streamlit UI, LangGraph agents, Whisper/LLM/KB/SQLite services, letter and Source Finder output. Animated version: [animated-hld-lld.html](diagrams/animated-hld-lld.html). Vector version: [hld-diagram.svg](diagrams/hld-diagram.svg).*
+*Class presentation HLD (agent-based, har agent ke bracket explanation ke sath): [hld-agent-diagram.html](diagrams/hld-agent-diagram.html). Animated version: [animated-hld-lld.html](diagrams/animated-hld-lld.html). Vector version: [hld-diagram.svg](diagrams/hld-diagram.svg).*
 
 ```mermaid
 flowchart LR
@@ -293,3 +293,7 @@ Input layer now has an explicit mode toggle before the LangGraph flow: typed tex
 ## v16 visual diagrams (11 Dec 2026)
 
 Polished projector-readable HLD image and animated HTML were added under `docs/diagrams/`. The diagram reflects the current system: typing/voice toggle, examples slider, transcript review, 9 working LangGraph agents plus terminal `refer_out`, Whisper, PII-masked Groq letter polish with template fallback, verified authority KB, SQLite, Source Finder, evidence checklist and escalation ladder. It does not claim complaint submission.
+
+## v17 changes (11 Dec 2026)
+
+- Agent-based HLD diagram: 9 agents 3 steps mein, har agent ke neeche bracket explanation, taake class mein parh kar samjhaya ja sake. Cream/navy/magenta design.
