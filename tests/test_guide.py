@@ -11,7 +11,7 @@ class GuideTests(unittest.TestCase):
             self.assertTrue(answer_guide(question).strip())
 
     def test_start_and_category(self):
-        self.assertIn("Agents chalao", answer_guide("Start kaise karun?"))
+        self.assertIn("Shikayat tayyar karo", answer_guide("Start kaise karun?"))
         answer = answer_guide("Meri category konsi hai?")
         for label in ["Bijli", "Gas", "Telecom", "Banking", "Online Shopping"]:
             self.assertIn(label, answer)
@@ -46,7 +46,7 @@ class LocalizedGuideTests(unittest.TestCase):
     def test_english_guide(self):
         from core.guide import answer_guide_localized, quick_replies_for, welcome_for
         self.assertIn("Saathi Guide", welcome_for("en"))
-        self.assertIn("Run agents", answer_guide_localized("How do I start?", "en"))
+        self.assertIn("Prepare my complaint", answer_guide_localized("How do I start?", "en"))
         self.assertEqual(len(quick_replies_for("en")), 6)
 
     def test_urdu_guide(self):
@@ -87,7 +87,7 @@ class NaturalGuideTests(unittest.TestCase):
         try:
             fake = MagicMock()
             fake.chat.completions.create.return_value.choices[0].message.content = (
-                "Bilkul, pehle category choose karein phir Agents chalao dabayein.")
+                "Bilkul, pehle category choose karein phir Shikayat tayyar karo dabayein.")
             with patch("groq.Groq", return_value=fake):
                 from core.guide import answer_guide_smart
                 answer = answer_guide_smart(
