@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shikayat Saathi - High-Level Design</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F4EFE6;color:#14213D;padding:28px;width:1600px}
+h1{font-size:42px;text-align:center;color:#1B2A5C}
+.sub{text-align:center;color:#B5176B;font-size:20px;font-weight:600;margin:6px 0 22px}
+.row{display:flex;gap:16px;justify-content:center;align-items:stretch;margin-bottom:14px}
+.box{background:#fff;border:2px solid #1B2A5C;border-radius:16px;padding:16px 20px;text-align:center;min-width:340px;box-shadow:0 4px 14px rgba(27,42,92,.12)}
+.box h2{font-size:24px;color:#1B2A5C}
+.box p{color:#3d4a6b;font-size:17px;margin-top:4px}
+.arrow{text-align:center;font-size:30px;color:#B5176B;line-height:1;margin:2px 0 10px;font-weight:bold}
+.graph{border:3px solid #B5176B;border-radius:22px;padding:20px 22px;background:#fff;max-width:1500px;margin:0 auto;box-shadow:0 8px 24px rgba(27,42,92,.15)}
+.graph>h2{text-align:center;font-size:28px;color:#1B2A5C;margin-bottom:4px}
+.graph>.note{text-align:center;color:#3d4a6b;font-size:17px;margin-bottom:16px}
+.group{font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#B5176B;margin:10px 0 8px}
+.agents{display:flex;gap:12px;align-items:stretch}
+.agent{flex:1;background:linear-gradient(160deg,#1B2A5C,#2c3f7d);border-radius:14px;padding:15px 12px;text-align:center;box-shadow:0 6px 18px rgba(27,42,92,.3);color:#fff}
+.agent.mid{background:linear-gradient(160deg,#24356e,#3a4f94)}
+.agent.last{background:linear-gradient(160deg,#8f1154,#B5176B)}
+.agent h3{font-size:21px}
+.agent p{font-size:16px;color:#e6e2d6;margin-top:5px;line-height:1.4}
+.arr{align-self:center;font-size:26px;color:#B5176B;font-weight:bold}
+.cond{text-align:center;color:#8f1154;font-size:16px;font-weight:600;margin-top:10px}
+.bottom{display:flex;gap:16px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.small{min-width:300px;flex:1;max-width:480px}
+.small h2{font-size:21px}
+.foot{text-align:center;color:#3d4a6b;margin-top:18px;font-size:16px}
+</style></head><body>
+<h1>Shikayat Saathi: High-Level Design</h1>
+<div class="sub">LangGraph Multi-Agent Consumer Complaint Escalation System</div>
+
+<div class="row">
+  <div class="box"><h2>User</h2><p>(complaint likh kar ya bol kar deta hai)</p></div>
+</div>
+<div class="arrow">&#8595;</div>
+<div class="row">
+  <div class="box"><h2>Streamlit UI</h2><p>(Likh kar / Bol kar toggle, examples slider, tone choose karta hai)</p></div>
+  <div class="box"><h2>Voice / Whisper</h2><p>(bolay hue ko text banata hai, user pehle edit karta hai)</p></div>
+</div>
+<div class="arrow">&#8595;</div>
+
+<div class="graph">
+  <h2>LangGraph Workflow: 9 Agents</h2>
+  <div class="note">Har agent ek kaam karta hai aur shared state (common file) aglay agent ko de deta hai</div>
+
+  <div class="group">Step 1: Shikayat ko samajhna</div>
+  <div class="agents">
+    <div class="agent"><h3>1. Safety Router</h3><p>(scope check karta hai, out of scope ho to refer out)</p></div><div class="arr">&#8594;</div>
+    <div class="agent"><h3>2. Intake Agent</h3><p>(company, area, amount, date nikalta hai)</p></div><div class="arr">&#8594;</div>
+    <div class="agent"><h3>3. Triage Agent</h3><p>(category aur urgency decide karta hai)</p></div>
+  </div>
+  <div class="arrow">&#8595;</div>
+
+  <div class="group">Step 2: Decide karna</div>
+  <div class="agents">
+    <div class="agent mid"><h3>4. Completeness Checker</h3><p>(dekhta hai koi zaroori info missing to nahi)</p></div><div class="arr">&#8594;</div>
+    <div class="agent mid"><h3>5. Clarifier Agent</h3><p>(missing info user se poochta hai, phir loop wapas)</p></div><div class="arr">&#8594;</div>
+    <div class="agent mid"><h3>6. Authority Router</h3><p>(company, formal complaint ya regulator level decide karta hai)</p></div>
+  </div>
+  <div class="cond">Conditional edges: info missing ho to Clarifier loop, scope fail ho to Refer Out</div>
+  <div class="arrow">&#8595;</div>
+
+  <div class="group">Step 3: Letter aur plan</div>
+  <div class="agents">
+    <div class="agent last"><h3>7. Drafter Agent</h3><p>(English aur Urdu mein complaint letter banata hai)</p></div><div class="arr">&#8594;</div>
+    <div class="agent last"><h3>8. Critic Agent</h3><p>(letter check karta hai, issue ho to wapas Drafter ko)</p></div><div class="arr">&#8594;</div>
+    <div class="agent last"><h3>9. Action Planner</h3><p>(evidence checklist, follow-up aur escalation plan deta hai)</p></div>
+  </div>
+  <div class="cond">Conditional edge: Critic issue pakray to letter dobara Drafter ke paas jata hai</div>
+</div>
+
+<div class="arrow" style="margin-top:12px">&#8595;</div>
+<div class="bottom">
+  <div class="box small"><h2>Official Source Finder</h2><p>(batata hai complaint kahan aur kaisay bhejein, verified official source ke sath)</p></div>
+  <div class="box small"><h2>SQLite Cases</h2><p>(case PII masked save hota hai, CNIC / OTP kabhi save nahi)</p></div>
+  <div class="box small"><h2>Evaluation</h2><p>(60 unit tests, 40 hard cases par honest results)</p></div>
+</div>
+<div class="foot">Maryam Sohail Ahmed | Python for AI, Ashri Tech (NASTP) | Sir Owais Rehmani</div>
+</body></html>

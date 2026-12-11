@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shikayat Saathi - Low-Level Design</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F4EFE6;color:#14213D;padding:28px;width:1600px}
+h1{font-size:42px;text-align:center;color:#1B2A5C}
+.sub{text-align:center;color:#B5176B;font-size:20px;font-weight:600;margin:6px 0 22px}
+.row{display:flex;gap:16px;justify-content:center;align-items:stretch;margin-bottom:14px}
+.box{background:#fff;border:2px solid #1B2A5C;border-radius:16px;padding:16px 20px;text-align:center;min-width:340px;box-shadow:0 4px 14px rgba(27,42,92,.12)}
+.box h2{font-size:24px;color:#1B2A5C;font-family:Consolas,monospace}
+.box p{color:#3d4a6b;font-size:17px;margin-top:4px}
+.arrow{text-align:center;font-size:30px;color:#B5176B;line-height:1;margin:2px 0 10px;font-weight:bold}
+.graph{border:3px solid #B5176B;border-radius:22px;padding:20px 22px;background:#fff;max-width:1500px;margin:0 auto;box-shadow:0 8px 24px rgba(27,42,92,.15)}
+.graph>h2{text-align:center;font-size:28px;color:#1B2A5C;margin-bottom:4px}
+.graph>.note{text-align:center;color:#3d4a6b;font-size:17px;margin-bottom:16px}
+.group{font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#B5176B;margin:10px 0 8px}
+.agents{display:flex;gap:12px;align-items:stretch}
+.agent{flex:1;background:linear-gradient(160deg,#1B2A5C,#2c3f7d);border-radius:14px;padding:15px 12px;text-align:center;box-shadow:0 6px 18px rgba(27,42,92,.3);color:#fff}
+.agent.mid{background:linear-gradient(160deg,#24356e,#3a4f94)}
+.agent.last{background:linear-gradient(160deg,#8f1154,#B5176B)}
+.agent h3{font-size:20px;font-family:Consolas,monospace}
+.agent p{font-size:16px;color:#e6e2d6;margin-top:5px;line-height:1.4}
+.arr{align-self:center;font-size:26px;color:#B5176B;font-weight:bold}
+.cond{text-align:center;color:#8f1154;font-size:16px;font-weight:600;margin-top:10px}
+.bottom{display:flex;gap:16px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.small{min-width:300px;flex:1;max-width:480px}
+.small h2{font-size:20px}
+.foot{text-align:center;color:#3d4a6b;margin-top:18px;font-size:16px}
+</style></head><body>
+<h1>Shikayat Saathi: Low-Level Design</h1>
+<div class="sub">Har module ka ek kaam: UI, LangGraph core aur support modules</div>
+
+<div class="graph">
+  <h2>UI / Input Layer</h2>
+  <div class="note">User jo dekhta aur use karta hai</div>
+  <div class="agents">
+    <div class="agent"><h3>app.py</h3><p>(Streamlit UI: toggle, slider, result, downloads)</p></div><div class="arr">&#8594;</div>
+    <div class="agent"><h3>core/voice.py</h3><p>(mic / upload audio ko Whisper se text banata hai)</p></div><div class="arr">&#8594;</div>
+    <div class="agent"><h3>core/guide.py</h3><p>(Saathi Guide: app ke sawalon ke jawab deta hai)</p></div>
+  </div>
+</div>
+<div class="arrow">&#8595;</div>
+
+<div class="graph">
+  <h2>LangGraph Core</h2>
+  <div class="note">Agents, shared state aur decisions yahan hote hain</div>
+
+  <div class="group">Graph aur agents</div>
+  <div class="agents">
+    <div class="agent mid"><h3>core/graph.py</h3><p>(9 nodes jorta hai, conditional edges aur loops lagata hai)</p></div><div class="arr">&#8594;</div>
+    <div class="agent mid"><h3>core/nodes.py</h3><p>(9 agents ka asal kaam: safety se action plan tak)</p></div><div class="arr">&#8594;</div>
+    <div class="agent mid"><h3>core/state.py</h3><p>(shared ComplaintState, har agent yahi parhta / likhta hai)</p></div>
+  </div>
+  <div class="cond">Routing: route_after_safety, route_after_completeness, route_after_critic</div>
+  <div class="arrow">&#8595;</div>
+
+  <div class="group">Decisions aur safety</div>
+  <div class="agents">
+    <div class="agent mid"><h3>core/rules.py</h3><p>(category, level aur missing info ke deterministic rules)</p></div><div class="arr">&#8594;</div>
+    <div class="agent mid"><h3>core/privacy.py</h3><p>(CNIC, phone, card mask karta hai, OTP / PIN delete)</p></div><div class="arr">&#8594;</div>
+    <div class="agent mid"><h3>core/llm.py</h3><p>(Groq se letter polish, key na ho to template fallback)</p></div>
+  </div>
+</div>
+<div class="arrow">&#8595;</div>
+
+<div class="graph">
+  <h2>Support Modules</h2>
+  <div class="note">Verified data, source guidance, storage aur proof</div>
+  <div class="agents">
+    <div class="agent last"><h3>data/authorities.json</h3><p>(5 categories x 3 levels, verified source aur date ke sath)</p></div><div class="arr">&#8594;</div>
+    <div class="agent last"><h3>core/source_finder.py</h3><p>(kahan / kaisay bhejein, official links aur send steps)</p></div><div class="arr">&#8594;</div>
+    <div class="agent last"><h3>db/schema.sql + core/db.py</h3><p>(SQLite tables: cases, drafts, traces, escalation events)</p></div>
+  </div>
+  <div class="arrow">&#8595;</div>
+  <div class="agents">
+    <div class="agent last"><h3>core/report.py</h3><p>(letter aur complaint pack download ke liye banata hai)</p></div><div class="arr">&#8594;</div>
+    <div class="agent last"><h3>core/evaluation.py</h3><p>(hard cases par scope, category, level measure karta hai)</p></div><div class="arr">&#8594;</div>
+    <div class="agent last"><h3>tests/</h3><p>(60 unit tests: edges, loops, PII, voice, source finder)</p></div>
+  </div>
+</div>
+
+<div class="foot">Maryam Sohail Ahmed | Python for AI, Ashri Tech (NASTP) | Sir Owais Rehmani</div>
+</body></html>
