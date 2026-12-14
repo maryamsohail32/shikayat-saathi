@@ -59,6 +59,11 @@ class ComplaintState(TypedDict, total=False):
     evidence_checklist: List[str]
     followup_dates: List[Dict[str, str]]
 
+    # Supervisor layer (Final Capstone): route + decision trace.
+    supervisor_route: List[str]
+    supervisor_decisions: Annotated[List[Dict[str, Any]], operator.add]
+    active_sub_agent: Optional[str]
+
     # Trace: reducer appends instead of overwriting, so every node can log.
     trace: Annotated[List[Dict[str, Any]], operator.add]
 
@@ -104,5 +109,8 @@ def initial_state(raw_text: str, tone: str = "polite", case_id: str = "") -> Com
         action_plan=[],
         evidence_checklist=[],
         followup_dates=[],
+        supervisor_route=[],
+        supervisor_decisions=[],
+        active_sub_agent=None,
         trace=[],
     )

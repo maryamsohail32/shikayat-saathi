@@ -1,7 +1,8 @@
 """LangGraph workflow assembly for Shikayat Saathi.
 
 Flow:
-  START -> Safety Router --(out of scope)--> Refer Out -> END
+  START -> Supervisor Agent (routes to specialized sub-agents)
+        -> Safety Router --(out of scope)--> Refer Out -> END
                 | in scope
                 v
   Intake -> Triage -> Completeness Checker
@@ -21,6 +22,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from core import nodes, rules
+from core.supervisor import supervisor_node
 from core.state import ComplaintState
 
 
@@ -33,6 +35,7 @@ _after_critic = rules.route_after_critic
 
 def build_graph(checkpointer=None):
     graph = StateGraph(ComplaintState)
+    graph.add_node("supervisor", supervisor_node)
     graph.add_node("safety_router", nodes.safety_router)
     graph.add_node("refer_out", nodes.refer_out)
     graph.add_node("intake", nodes.intake)
@@ -44,7 +47,8 @@ def build_graph(checkpointer=None):
     graph.add_node("critic", nodes.critic)
     graph.add_node("action_planner", nodes.action_planner)
 
-    graph.add_edge(START, "safety_router")
+    graph.add_edge(START, "supervisor")
+    graph.add_edge("supervisor", "safety_router")
     graph.add_conditional_edges("safety_router", _after_safety,
                                 {"intake": "intake", "refer_out": "refer_out"})
     graph.add_edge("refer_out", END)
