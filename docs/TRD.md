@@ -320,3 +320,16 @@ and Urdu Nastaliq.
 ## v15 changes (11 Dec 2026): typing/voice toggle
 
 `st.session_state.input_mode` (`write` default / `voice`) controls the home main column. `render_input_toggle()` renders language-aware large pills. Write mode renders textbox/privacy/tone/CTA/Demo; voice mode renders `render_voice_input()` only. Successful transcription sets `complaint_text`, sets `input_mode='write'`, stores a success notice and reruns so the textbox is shown for review. `_fill_category()` and `_load_sample()` also set `input_mode='write'` in callbacks before widgets instantiate.
+
+## Final Capstone upgrade (14 Dec 2026): FastAPI backend
+
+- `api/main.py`: FastAPI REST endpoints `/health`, `/agents`, `/chat`,
+  `/complaint`, `/threads/{thread_id}`, `/cases`.
+- `api/schemas.py`: Pydantic request/response validation (422 on bad
+  input, 404 on unknown thread, structured `status: error` on graph
+  failure, never a stack trace).
+- `core/service.py`: shared service layer used by the API; runs the
+  Supervisor graph with the MemorySaver checkpointer so clarification
+  answers resume the same thread.
+- `core/supervisor.py`: Supervisor routing decision, sub-agent
+  registry with tool bindings, trace annotation for UI/API.

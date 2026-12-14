@@ -297,3 +297,15 @@ Polished projector-readable HLD image and animated HTML were added under `docs/d
 ## v17 changes (11 Dec 2026)
 
 - Agent-based HLD diagram: 9 agents 3 steps mein, har agent ke neeche bracket explanation, taake class mein parh kar samjhaya ja sake. Cream/navy/magenta design.
+
+## Final Capstone upgrade (14 Dec 2026): Supervisor architecture
+
+![Capstone architecture](diagrams/capstone-architecture.png)
+
+Supervisor Agent (`core/supervisor.py`) routes each complaint to four
+specialized sub-agents with distinct tool bindings: Intake & Triage,
+Authority & Source, Drafting & Critic, and Action Planning. The
+Streamlit frontend connects to the FastAPI backend (`api/main.py`)
+when `API_URL` is set; otherwise it runs in clearly labelled direct
+mode. Conversation memory uses the LangGraph MemorySaver checkpointer
+keyed by `thread_id`.

@@ -132,3 +132,13 @@ Added `tests/test_source_finder.py`: verified electricity panel uses the KB K-El
 ## v15 changes (11 Dec 2026): typing/voice toggle tests
 
 AppTest coverage: default home shows Likh kar selected with textbox/tone/CTA and no mic; Bol kar toggle shows mic/upload/transcribe; slider fill switches to typing with filled textbox; demo/result, guide and language states still pass. Live mic/Whisper still needs Maryam's PC check.
+
+## Final Capstone tests (14 Dec 2026)
+
+`tests/test_capstone_supervisor_api.py` covers supervisor routing to
+all four sub-agents, distinct tool bindings, FastAPI health/agents/
+chat endpoints, Pydantic validation failures, unknown-thread 404, and
+checkpointer memory (clarification answer resumes the same thread).
+Full suite: 72 tests passing. Hard evaluation unchanged: scope 95.0%,
+category 90.0%, level 93.3%, 3 honest failures on 40 self-authored
+cases (sanity check, not a benchmark).
