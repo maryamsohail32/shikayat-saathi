@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import difflib
 import html
+import os
+import urllib.error
+import urllib.request
 import json
 import uuid
 from datetime import date
@@ -43,6 +46,7 @@ from core.presentation import (
 from core.report import DISCLAIMER, build_report
 from core.source_finder import build_source_panel, email_draft_url
 from core.state import initial_state
+from core.supervisor import SUB_AGENTS, annotate_trace
 
 load_dotenv()
 
@@ -409,6 +413,78 @@ def get_graph():
     return build_graph()
 
 
+# --- Final Capstone: FastAPI backend connection -------------------------
+# Set API_URL (for example http://localhost:8000) to run the frontend
+# against the FastAPI backend. Without it the app runs the LangGraph
+# workflow directly in-process, clearly labelled as direct mode.
+API_URL = os.getenv("API_URL", "").rstrip("/")
+
+
+def backend_mode_label() -> str:
+    if API_URL:
+        return f"Backend: FastAPI connected ({API_URL})"
+    return "Backend: direct mode (API_URL set nahi, LangGraph isi app mein chal raha hai)"
+
+
+def _api_chat(message: str, tone: str, thread_id=None):
+    """POST one chat turn to the FastAPI backend; None on failure."""
+    payload = json.dumps({"message": message, "tone": tone,
+                          "thread_id": thread_id}).encode("utf-8")
+    request = urllib.request.Request(
+        API_URL + "/chat", data=payload,
+        headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return None
+
+
+def _result_from_api(data: Dict[str, Any], text: str, tone: str) -> Dict[str, Any]:
+    """Convert an API ChatResponse into the result dict the UI renders."""
+    result = dict(data)
+    result["raw_text"] = text
+    result["tone"] = tone
+    result["in_scope"] = data.get("status") != "referred_out"
+    result["completeness"] = completeness_for(data.get("facts") or {})
+    result.setdefault("pii_masked_count", 0)
+    result.setdefault("draft_versions", [])
+    result.setdefault("critic_history", [])
+    result["backend_mode"] = "fastapi"
+    return result
+
+
+def supervisor_panel(result: Dict[str, Any]) -> None:
+    """Show the Supervisor route and which sub-agent/tool handled what."""
+    decisions = result.get("supervisor_decisions") or []
+    visited = result.get("sub_agents_visited") or [
+        e["sub_agent"] for e in annotate_trace(result.get("trace", []))
+        if e.get("sub_agent") and e["sub_agent"] != "supervisor"]
+    if not decisions and not result.get("trace"):
+        return
+    names = {a["id"]: a["name"] for a in SUB_AGENTS}
+    route = result.get("supervisor_route") or [a["id"] for a in SUB_AGENTS]
+    chips = []
+    for agent_id in route:
+        mark = "✓ " if agent_id in visited else ""
+        style = ("background:#B5176B;color:#FFFFFF;border-color:#B5176B;"
+                 if agent_id == result.get("active_sub_agent") else "")
+        chips.append(f'<span class="badge" style="{style}">{mark}'
+                     f'{html.escape(names.get(agent_id, agent_id))}</span>')
+    reason = decisions[0].get("reason", "") if decisions else ""
+    show('<div class="card"><strong>Supervisor Agent routing</strong> '
+         f'<span class="badge">{html.escape(backend_mode_label())}</span><br>'
+         f'<span class="small">{html.escape(reason)}</span><br><br>'
+         + " → ".join(chips) + "</div>")
+    with st.expander("Kaun se sub-agent / tool ne kya kiya?"):
+        for entry in annotate_trace(result.get("trace", [])):
+            st.markdown(
+                f"**{entry.get('node', '')}** · "
+                f"{names.get(entry.get('sub_agent', ''), entry.get('sub_agent', ''))} · "
+                f"tool: `{entry.get('tool', '')}`  \n"
+                f"{entry.get('decision', '')}")
+
+
 def _result_chip(node: str, payload: Dict[str, Any]) -> str:
     facts = payload.get("facts") or {}
     if node == "intake" and facts:
@@ -479,18 +555,43 @@ def stream_graph(graph_input: Any, config: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def run_new_case(text: str, tone: str) -> None:
+    st.session_state.stream_events = []
+    if API_URL:
+        data = _api_chat(text, tone)
+        if data is not None:
+            st.session_state.thread_id = data.get("thread_id")
+            st.session_state.result = _result_from_api(data, text, tone)
+            st.session_state.saved_case_id = None
+            st.session_state.evidence_checked = {}
+            return
+        st.warning("FastAPI backend se jawab nahi aya, direct mode mein "
+                   "chala rahi hun. Backend check karein: " + API_URL)
     thread_id = uuid.uuid4().hex
     config = {"configurable": {"thread_id": thread_id}}
     st.session_state.thread_id = thread_id
-    st.session_state.stream_events = []
-    st.session_state.result = stream_graph(initial_state(text, tone=tone), config)
+    result = stream_graph(initial_state(text, tone=tone), config)
+    result["backend_mode"] = "direct"
+    st.session_state.result = result
     st.session_state.saved_case_id = None
     st.session_state.evidence_checked = {}
 
 
 def resume_case(answer: str) -> None:
+    previous = st.session_state.get("result") or {}
+    if API_URL and previous.get("backend_mode") == "fastapi":
+        data = _api_chat(answer, previous.get("tone", "polite"),
+                         thread_id=st.session_state.get("thread_id"))
+        if data is not None:
+            st.session_state.result = _result_from_api(
+                data, previous.get("raw_text", ""), previous.get("tone", "polite"))
+            st.session_state.saved_case_id = None
+            return
+        st.warning("FastAPI backend se jawab nahi aya. Backend check karein.")
+        return
     config = {"configurable": {"thread_id": st.session_state.thread_id}}
-    st.session_state.result = stream_graph(Command(resume=answer), config)
+    result = stream_graph(Command(resume=answer), config)
+    result["backend_mode"] = "direct"
+    st.session_state.result = result
     st.session_state.saved_case_id = None
 
 
@@ -835,6 +936,7 @@ def render_source_finder(result: Dict[str, Any]) -> None:
 
 
 def show_result(result: Dict[str, Any]) -> None:
+    supervisor_panel(result)
     if not result.get("in_scope", True):
         st.warning(result.get("refer_out_reason") or "Ye case scope se bahar hai.")
         show_trace(result)
@@ -1170,8 +1272,10 @@ def page_new() -> None:
             result = st.session_state.get("result")
             if result:
                 interrupts = result.get("__interrupt__")
-                if interrupts:
-                    question = interrupts[0].value.get("question", "")
+                pending_question = result.get("pending_question")
+                if interrupts or pending_question:
+                    question = (interrupts[0].value.get("question", "")
+                                if interrupts else pending_question)
                     st.markdown('<div class="card"><strong>Letter mazboot banane ke liye '
                                 'mujhe kuch maloomat chahiye</strong> '
                                 '<span class="badge">Human-in-the-Loop</span><br>'
@@ -1441,6 +1545,9 @@ with st.sidebar:
             st.session_state.page_index = index
             st.session_state.show_guide = False
             st.rerun()
+    st.markdown(
+        f'<div class="ss-sidebar-note">{html.escape(backend_mode_label())}</div>',
+        unsafe_allow_html=True)
     st.markdown(
         f'<div class="ss-sidebar-note">{html.escape(DISCLAIMER)}</div>',
         unsafe_allow_html=True)

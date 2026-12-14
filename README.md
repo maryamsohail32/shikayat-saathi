@@ -10,6 +10,56 @@ complaint letter likhta hai, letter ko critic agent se check karwata hai,
 aur evidence checklist ke sath escalation plan deta hai: pehle company,
 phir regulator.
 
+## Final Capstone: Full-Stack Multi-Agent Application (Supervisor)
+
+![Capstone architecture](docs/diagrams/capstone-architecture.png)
+
+**Supervisor Agent** (`core/supervisor.py`) complaint parh kar route
+decide karta hai aur decision trace shared state mein likhta hai.
+Us ke neeche 4 specialized sub-agents hain, har ek ke apne worker
+nodes aur tool bindings:
+
+| Sub-agent | Worker nodes | Tools |
+|---|---|---|
+| Intake & Triage Agent | Safety, Intake, Triage, Completeness, Clarifier | fact extraction, category rules, clarifier interrupt |
+| Authority & Source Agent | Authority Router | verified authority KB, official source finder |
+| Drafting & Critic Agent | Drafter, Critic | template letter, Groq LLM polish, PII masking |
+| Action Planning Agent | Action Planner | evidence checklist, follow-up reminders, escalation ladder |
+
+- **State + memory:** shared typed state (`core/state.py`) aur LangGraph
+  `MemorySaver` checkpointer. Har conversation ka `thread_id` hai;
+  clarification ka jawab same thread par resume hota hai.
+- **Error handling:** API structured errors deta hai (Pydantic 422
+  validation, 404 unknown thread, graph failure par `status: error`),
+  stack trace kabhi user ko nahi jata.
+- **Backend:** FastAPI (`api/main.py`) with Pydantic models
+  (`api/schemas.py`): `GET /health`, `GET /agents`, `POST /chat`,
+  `POST /complaint`, `GET /threads/{thread_id}`, `GET /cases`.
+- **Frontend:** Streamlit (`app.py`). `API_URL` set ho to frontend
+  FastAPI backend se connected hota hai; warna direct mode, jo UI par
+  wazeh labelled hai. Result page par Supervisor routing panel dikhta
+  hai: kaun sa sub-agent chala, kaun sa tool use hua.
+
+### Capstone run karna (backend + frontend)
+
+```powershell
+py -m pip install -r requirements.txt
+# Terminal 1: backend
+py -m uvicorn api.main:app --port 8000
+# Terminal 2: frontend (backend se connected)
+$env:API_URL="http://localhost:8000"
+py -m streamlit run app.py --server.port 8502
+```
+
+API docs: http://localhost:8000/docs · App: http://localhost:8502
+
+### Sample prompts
+
+1. `K-Electric ne 2 mahine se ghalat bill bheja hai, 8500 rupay extra aye hain, pehle helpline par call ki thi lekin masla hal nahi hua`
+2. `PTCL internet 3 din se band hai, pehle complaint ki thi jawab nahi aya`
+3. `bijli ka bill ghalat aya hai` (Clarifier sawal poochega, jawab same thread par resume hoga)
+4. `Meri salary account mein nahi ayi, bank ko pehle written complaint bhi ki thi`
+
 ## Scope (MVP)
 
 - Categories: **electricity, gas, telecom/internet, banking, online shopping/courier**
