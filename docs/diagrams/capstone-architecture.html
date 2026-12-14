@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shikayat Saathi - Final Capstone Architecture</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F4EFE6;color:#14213D;padding:36px 44px;width:1600px}
+h1{font-size:44px;text-align:center;color:#1B2A5C}
+.sub{text-align:center;color:#4A5675;font-size:21px;margin:8px 0 26px}
+.row{display:flex;gap:18px;justify-content:center;align-items:stretch}
+.box{background:#fff;border:2px solid #1B2A5C;border-radius:16px;padding:18px 24px;text-align:center;min-width:340px;box-shadow:0 5px 16px rgba(20,33,61,.08)}
+.box h2{font-size:25px;color:#1B2A5C}
+.box p{color:#4A5675;font-size:17px;margin-top:5px;line-height:1.4}
+.arrow{text-align:center;font-size:32px;color:#B5176B;line-height:1;margin:8px 0}
+.graph{border:3px solid #1B2A5C;border-radius:24px;padding:24px;background:#FFFCF6}
+.sup{background:#1B2A5C;color:#F4EFE6;border-radius:16px;padding:20px;text-align:center;max-width:900px;margin:0 auto}
+.sup h2{font-size:30px}
+.sup p{font-size:18px;color:#D8DCEC;margin-top:5px}
+.agents{display:flex;gap:16px;margin-top:20px}
+.agent{flex:1;background:#fff;border:2px solid #CFC4B0;border-top:8px solid #1B2A5C;border-radius:16px;padding:18px 16px;text-align:center}
+.agent.hot{border-top-color:#B5176B}
+.agent h3{font-size:22px;color:#1B2A5C;line-height:1.3}
+.agent .nodes{font-size:16px;font-weight:700;color:#B5176B;margin:8px 0;line-height:1.45}
+.agent p{font-size:16px;color:#4A5675;line-height:1.45}
+.arr{align-self:center;font-size:28px;color:#B5176B;font-weight:900}
+.cond{text-align:center;color:#1B2A5C;font-weight:700;font-size:17px;margin-top:16px}
+.bottom{display:flex;gap:18px;justify-content:center;margin-top:8px}
+.small{min-width:300px}
+.small h2{font-size:21px}
+.foot{text-align:center;color:#4A5675;margin-top:22px;font-size:17px}
+</style></head><body>
+<h1>Shikayat Saathi: Final Capstone Architecture</h1>
+<div class="sub">Full-Stack Multi-Agent AI Application · LangGraph Supervisor-Subagent System</div>
+
+<div class="row">
+  <div class="box"><h2>Streamlit Frontend</h2><p>(Likh kar / Bol kar chat, examples slider,<br>supervisor routing panel, agent trace)</p></div>
+  <div class="box"><h2>FastAPI Backend</h2><p>(REST endpoints, Pydantic validation,<br>/chat · /agents · /threads · /cases)</p></div>
+</div>
+<div class="arrow">&#8595;</div>
+
+<div class="graph">
+  <div class="sup"><h2>Supervisor Agent</h2>
+  <p>(complaint parh kar route decide karta hai, decision trace likhta hai,<br>shared state + MemorySaver checkpointer, thread_id = conversation memory)</p></div>
+  <div class="agents">
+    <div class="agent"><h3>1. Intake &amp; Triage Agent</h3>
+      <div class="nodes">Safety · Intake · Triage<br>Completeness · Clarifier</div>
+      <p>Tools: fact extraction,<br>category rules,<br>clarifier interrupt</p></div>
+    <div class="arr">&#8594;</div>
+    <div class="agent"><h3>2. Authority &amp; Source Agent</h3>
+      <div class="nodes">Authority Router</div>
+      <p>Tools: verified authority KB,<br>official source finder</p></div>
+    <div class="arr">&#8594;</div>
+    <div class="agent hot"><h3>3. Drafting &amp; Critic Agent</h3>
+      <div class="nodes">Drafter · Critic</div>
+      <p>Tools: template letter,<br>Groq LLM polish, PII masking</p></div>
+    <div class="arr">&#8594;</div>
+    <div class="agent"><h3>4. Action Planning Agent</h3>
+      <div class="nodes">Action Planner</div>
+      <p>Tools: evidence checklist,<br>follow-up reminders,<br>escalation ladder</p></div>
+  </div>
+  <div class="cond">Conditional edges: out of scope &#8594; Refer Out · missing info &#8594; Clarifier loop (human-in-the-loop) · letter issue &#8594; Critic wapas Drafter ko</div>
+</div>
+
+<div class="arrow">&#8595;</div>
+<div class="bottom">
+  <div class="box small"><h2>Result</h2><p>(English/Urdu letter, official source,<br>evidence + escalation plan)</p></div>
+  <div class="box small"><h2>SQLite Cases</h2><p>(PII-masked cases, drafts,<br>agent traces save)</p></div>
+  <div class="box small"><h2>Evaluation</h2><p>(72 unit tests, 40 hard cases,<br>honest failures reported)</p></div>
+</div>
+<div class="foot">Maryam Sohail Ahmed · Python for AI, Ashri Tech (NASTP) · Sir Owais Rehmani</div>
+</body></html>
