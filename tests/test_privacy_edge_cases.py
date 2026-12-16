@@ -27,14 +27,14 @@ class PrivacyEdgeCaseTests(unittest.TestCase):
         self.assertEqual(result.total_masked, 0)
         self.assertTrue(all(count == 0 for count in result.counts.values()))
 
-    def test_repeated_phone_gets_distinct_placeholders(self):
+    def test_repeated_phone_reuses_the_same_placeholder(self):
         text = "Call 0321-7654321 or 0321-7654321 again."
         result = mask_pii(text)
         self.assertNotIn("0321-7654321", result.text)
-        self.assertIn("[PHONE_1]", result.text)
-        self.assertIn("[PHONE_2]", result.text)
-        self.assertEqual(result.counts["PHONE"], 2)
-        self.assertEqual(unmask(result.text, result.mapping), text)
+        self.assertEqual(result.text, "Call [[PHONE_1]] or [[PHONE_1]] again.")
+        restored, missing = unmask(result.text, result.mapping)
+        self.assertEqual(restored, text)
+        self.assertEqual(missing, [])
 
     def test_mixed_identifiers_are_each_counted(self):
         text = (
@@ -46,15 +46,19 @@ class PrivacyEdgeCaseTests(unittest.TestCase):
         self.assertEqual(result.counts["PHONE"], 1)
         self.assertEqual(result.counts["EMAIL"], 1)
         self.assertEqual(result.total_masked, 3)
-        self.assertEqual(unmask(result.text, result.mapping), text)
+        restored, missing = unmask(result.text, result.mapping)
+        self.assertEqual(restored, text)
+        self.assertEqual(missing, [])
 
     def test_surrounding_text_is_preserved(self):
         result = mask_pii("Refund for order 42; contact user@example.com today.")
         self.assertTrue(result.text.startswith("Refund for order 42; contact "))
         self.assertTrue(result.text.endswith(" today."))
 
-    def test_unmask_leaves_unknown_placeholders_unchanged(self):
-        self.assertEqual(unmask("Hello [PHONE_9]", {}), "Hello [PHONE_9]")
+    def test_unmask_reports_unknown_placeholders(self):
+        restored, missing = unmask("Hello [[PHONE_9]]", {})
+        self.assertEqual(restored, "Hello [[PHONE_9]]")
+        self.assertEqual(missing, ["[[PHONE_9]]"])
 
 
 if __name__ == "__main__":
