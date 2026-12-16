@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Common setup and runtime problems, and how to check each one. The app is designed to run fully offline in deterministic mode, so most issues are environment problems rather than API problems.
+Common setup and runtime problems, and how to check each one. Template drafting works without a Groq key, so most issues are environment problems rather than API problems.
 
 ## `ModuleNotFoundError` when starting the app
 
@@ -27,8 +27,8 @@ That is expected without a key. The deterministic pipeline still classifies, rou
 Run the smallest failing file first, then the whole suite:
 
 ```bash
-pytest tests/test_privacy.py -q
-pytest -q
+python -m unittest tests.test_privacy -v
+python -m unittest discover -s tests -v
 ```
 
 Privacy and routing tests use synthetic examples only. If a test needs a new example, invent one — never paste a real CNIC, phone number, or complaint into the repository.
@@ -39,4 +39,4 @@ Check the category the classifier assigned before changing routing rules: routin
 
 ## Personal data appears in generated text
 
-Stop and treat it as a bug. Redaction in `core/privacy.py` runs before any optional LLM call and again on drafted text, so a leak means a pattern is missing. Add a synthetic regression test first, then extend the pattern.
+Stop and treat it as a bug. Masking in `core/privacy.py` is meant to run before any optional LLM call, so a leak means a pattern is missing. Add a synthetic regression test first, then extend the pattern.
