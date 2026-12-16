@@ -55,10 +55,11 @@ class PrivacyEdgeCaseTests(unittest.TestCase):
         self.assertTrue(result.text.startswith("Refund for order 42; contact "))
         self.assertTrue(result.text.endswith(" today."))
 
-    def test_unmask_reports_unknown_placeholders(self):
-        restored, missing = unmask("Hello [[PHONE_9]]", {})
-        self.assertEqual(restored, "Hello [[PHONE_9]]")
-        self.assertEqual(missing, ["[[PHONE_9]]"])
+    def test_unmask_reports_placeholders_dropped_from_text(self):
+        result = mask_pii("Phone 0321-7654321, email user@example.com.")
+        restored, missing = unmask("Call [[PHONE_1]]", result.mapping)
+        self.assertEqual(restored, "Call 0321-7654321")
+        self.assertEqual(missing, ["[[EMAIL_1]]"])
 
 
 if __name__ == "__main__":
